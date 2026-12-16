@@ -46,11 +46,10 @@ Thumbs.db
 __pycache__/
 *.pyc
 
-# Claude Code / OMC
+# Claude Code
 .claude/worktrees/
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
-.omc/
 .desloppify/
 
 # local audit scratch (not committed)
