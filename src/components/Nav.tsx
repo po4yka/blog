@@ -4,7 +4,7 @@ import { Menu, X, Sun, Moon, Command } from "lucide-react";
 import { useThrottledCallback } from "@/hooks/useThrottle";
 import { useSettings, useLocale, type ThemeMode } from "@/stores/settingsStore";
 import { stagger } from "@/lib/motion";
-import { openPalette } from "@/lib/palette";
+import { openPalette } from "@/lib/shortcuts";
 import { switchTheme, centerOf, targetTheme } from "@/lib/themeTransition";
 import { MotionProvider } from "./MotionProvider";
 import { Reveal } from "./ui/Reveal";
@@ -190,6 +190,7 @@ export function Nav({ pathname: initialPathname, lang, translationSlug }: NavPro
             {/* Theme toggle */}
             <button
               onClick={cycleTheme}
+              data-preference="theme"
               data-theme-toggle
               className="flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] font-mono text-label text-muted-foreground hover:text-foreground active:opacity-70 transition-colors duration-200 cursor-pointer"
               aria-label={switchThemeLabel}
@@ -206,6 +207,7 @@ export function Nav({ pathname: initialPathname, lang, translationSlug }: NavPro
           <div className="md:hidden flex items-center gap-1">
             <button
               onClick={cycleTheme}
+              data-preference="theme"
               data-theme-toggle
               className="flex items-center justify-center text-foreground/60 hover:text-foreground active:opacity-70 min-h-[44px] min-w-[44px] transition-colors duration-200 cursor-pointer"
               aria-label={switchThemeLabel}
@@ -217,7 +219,7 @@ export function Nav({ pathname: initialPathname, lang, translationSlug }: NavPro
             <button
               ref={hamburgerRef}
               className="flex items-center justify-center text-muted-foreground hover:text-foreground active:opacity-70 min-h-[44px] min-w-[44px] transition-colors duration-200 cursor-pointer"
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={() => setMenuOpen((open) => !open)}
               aria-label={t("nav.toggleMenu")}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"

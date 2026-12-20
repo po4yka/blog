@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import { fade } from "astro:transitions";
 import BaseHead from "./BaseHead.astro";
 import ThemeScript from "./ThemeScript.astro";
+import EarlyInteractions from "./EarlyInteractions.astro";
 import { T } from "@/components/ui/T";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -39,6 +40,7 @@ const { nonce } = Astro.locals;
   <head>
     <BaseHead title={title} description={description} isHomePage={isHomePage} blogPost={blogPost} blogSlug={blogSlug} lang={lang} hasTranslation={hasTranslation} hreflangAlternates={hreflangAlternates} noindex={noindex} />
     <ThemeScript />
+    <EarlyInteractions />
     <script nonce={nonce} is:inline>
       // Sync <picture data-theme-aware> source media queries with the site's
       // manual theme override. Installs once at <head> parse time — before any
@@ -108,9 +110,12 @@ const { nonce } = Astro.locals;
     </script>
     <script>
       import { initDecode } from "@/lib/decode";
-      import { handlePaletteShortcut } from "@/lib/palette";
+      import { handleShortcut } from "@/lib/shortcuts";
       // Capture the first shortcut even while the client:idle host loads.
-      window.addEventListener("keydown", handlePaletteShortcut);
+      window.addEventListener("keydown", (event) => {
+        if (!event.defaultPrevented) handleShortcut(event);
+      });
+      document.dispatchEvent(new CustomEvent("shortcuts:ready", { detail: handleShortcut }));
       initDecode();
     </script>
   </body>

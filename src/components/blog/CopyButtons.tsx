@@ -1,5 +1,5 @@
-import { useState, useCallback } from "react";
-import { copyText } from "@/lib/clipboard";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { copyText, startCopyDownload } from "@/lib/clipboard";
 import { Link2, FileCode2 } from "lucide-react";
 import { AnimatedCheck } from "@/components/Terminal";
 import { useLocale } from "@/stores/settingsStore";
@@ -13,15 +13,18 @@ const COPY_BTN_CLASS =
 
 export function CopyLinkButton() {
   const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const [manual, setManual] = useState("");
   const { t, locale } = useLocale();
 
   const handleCopy = useCallback(async () => {
     const href = window.location.href;
     const success = await copyText(href);
+    clearTimeout(timer.current);
     setCopied(success);
     setManual(success ? "" : href);
-    if (success) setTimeout(() => setCopied(false), 2000);
+    if (success) timer.current = setTimeout(() => setCopied(false), 2000);
   }, []);
 
   return (
@@ -46,16 +49,29 @@ export function CopyMarkdownButton({ slug, lang }: { slug: string; lang: Locale 
 
   const mdUrl = markdownUrl(slug, lang);
 
+  const request = useRef<AbortController | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => {
+    request.current?.abort();
+    clearTimeout(timer.current);
+  }, [mdUrl]);
+
   const handleCopy = useCallback(async () => {
+    const download = startCopyDownload();
+    request.current = download;
+    clearTimeout(timer.current);
+    setState("idle");
     try {
-      const res = await fetch(mdUrl);
+      const res = await fetch(mdUrl, { signal: download.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const markdown = await res.text();
-      const success = await copyText(markdown);
+      if (download.signal.aborted) return;
+      const success = await copyText(markdown, download);
+      if (request.current !== download || download.signal.aborted) return;
       setState(success ? "copied" : "error");
-      if (success) setTimeout(() => setState("idle"), 2000);
+      if (success) timer.current = setTimeout(() => setState("idle"), 2000);
     } catch {
-      setState("error");
+      if (!download.signal.aborted) setState("error");
     }
   }, [mdUrl]);
 

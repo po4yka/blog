@@ -1,8 +1,8 @@
 import { m } from "motion/react";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { stagger } from "@/lib/motion";
 import { Reveal } from "@/components/ui/Reveal";
-import { getCommand, getCommandNames, run, type CommandContext } from "@/lib/commands";
+import { getCommand, getCommandNames, run } from "@/lib/commands";
 import { useSettingsStore, useLocale } from "@/stores/settingsStore";
 // Re-export shared UI primitives (defined in ui.tsx to avoid import cycles)
 export { Em, Tag } from "./ui";
@@ -120,53 +120,48 @@ export function TerminalPrompt({ delay = 0 }: { delay?: number }) {
   const [displayHistory, setDisplayHistory] = useState<{ cmd: string; output: ReactNode }[]>([]);
   const [focused, setFocused] = useState(false);
 
-  const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  const history = useRef<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number | null>(null);
   const [savedInput, setSavedInput] = useState("");
 
   const suggestion = useMemo(() => getSuggestion(input), [input]);
 
-  const theme = useSettingsStore((s) => s.theme);
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
 
-  const ctx: CommandContext = useMemo(
-    () => ({
-      history: commandHistory,
-      navigate: (path: string) => {
-        window.location.assign(path);
-      },
-      getTheme: () => theme,
-      getLocale: () => locale,
-    }),
-    [commandHistory, theme, locale],
-  );
+  const execute = useCallback((raw: string) => {
+    if (!raw) return;
+    // Several lines can arrive before a render. Each command reads the state
+    // left by its predecessor, including the history up to (but excluding) itself.
+    const output = run(raw, {
+      history: history.current,
+      navigate: (path) => window.location.assign(path),
+      getTheme: () => useSettingsStore.getState().theme,
+      getLocale: () => useSettingsStore.getState().locale,
+    });
+    history.current = [...history.current, raw];
+    setHistoryIndex(null);
+    setSavedInput("");
+    setDisplayHistory((h) => output === "__CLEAR__" ? [] : [...h.slice(-19), { cmd: raw, output }]);
+  }, []);
 
-  const handleSubmit = useCallback(
-    (e: React.SubmitEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      const raw = input.trim();
-      if (!raw) return;
+  // The visitor can type in the static input before React owns it. Adopt the
+  // current draft separately from any lines already submitted with Enter.
+  const attach = useCallback((el: HTMLInputElement | null) => {
+    if (!el) return;
+    setInput(el.value);
+    setFocused(el === document.activeElement);
+    el.dispatchEvent(new CustomEvent("terminal:ready", { detail: execute }));
+  }, [execute]);
 
-      setCommandHistory((h) => [...h, raw]);
-      setHistoryIndex(null);
-      setSavedInput("");
-
-      const output = run(raw, ctx);
-
-      if (output === "__CLEAR__") {
-        setDisplayHistory([]);
-        setInput("");
-        return;
-      }
-
-      setDisplayHistory((h) => [...h.slice(-19), { cmd: raw, output }]);
-      setInput("");
-    },
-    [input, ctx],
-  );
+  function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    execute(input.trim());
+    setInput("");
+  }
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
+      const commandHistory = history.current;
       // Without a suggestion (or with Shift) Tab must move focus, or the input is a keyboard trap.
       if (e.key === "Tab" && suggestion && !e.shiftKey) {
         e.preventDefault();
@@ -206,7 +201,7 @@ export function TerminalPrompt({ delay = 0 }: { delay?: number }) {
         return;
       }
     },
-    [suggestion, commandHistory, historyIndex, input, savedInput],
+    [suggestion, historyIndex, input, savedInput],
   );
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -238,6 +233,7 @@ export function TerminalPrompt({ delay = 0 }: { delay?: number }) {
         <span aria-hidden="true" style={{ color: "var(--emphasis)", fontWeight: 500 }}>~$</span>
         <div className="relative min-w-0 flex-1 border-b border-transparent focus-within:border-emphasis transition-colors duration-150">
           <input
+            ref={attach}
             id="terminal-input"
             value={input}
             onChange={handleChange}

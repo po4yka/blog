@@ -98,10 +98,11 @@ export function useFigureRegistry(
 export function useFigureTriggers(
   contentRef: RefObject<HTMLDivElement | null>,
   openAt: (i: number) => void,
+  count: number,
 ): void {
   useEffect(() => {
     const root = contentRef.current;
-    if (!root) return;
+    if (!root || !count) return;
 
     const imgFromTarget = (target: EventTarget | null): HTMLImageElement | null => {
       if (!(target instanceof HTMLImageElement)) return null;
@@ -126,9 +127,12 @@ export function useFigureTriggers(
 
     root.addEventListener("click", onClick);
     root.addEventListener("keydown", onKeyDown);
+    root.dataset.imagesReady = "";
+    root.dispatchEvent(new Event("image:ready"));
     return () => {
+      delete root.dataset.imagesReady;
       root.removeEventListener("click", onClick);
       root.removeEventListener("keydown", onKeyDown);
     };
-  }, [contentRef, openAt]);
+  }, [contentRef, openAt, count]);
 }

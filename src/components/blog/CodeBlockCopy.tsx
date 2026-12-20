@@ -38,7 +38,10 @@ export function CodeBlockCopy({ contentRef }: { contentRef: RefObject<HTMLDivEle
     };
 
     root.addEventListener("click", handleClick);
+    root.dataset.copyReady = "";
+    root.dispatchEvent(new Event("copy:ready"));
     return () => {
+      delete root.dataset.copyReady;
       root.removeEventListener("click", handleClick);
       timers.forEach((timer, btn) => {
         clearTimeout(timer);
