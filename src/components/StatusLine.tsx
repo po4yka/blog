@@ -23,19 +23,12 @@ function pathLabel(pathname: string): string {
  * theme, locale. Replaces the reading-progress bar, the nav LED meter and
  * the floating scroll-to-top button with one piece of chrome.
  */
-export function StatusLine({ pathname: initialPathname = "/" }: { pathname?: string }) {
+export function StatusLine({ pathname = "/" }: { pathname?: string }) {
   const { scrollY, percent } = useScrollState();
   const { theme, resolvedTheme } = useSettings();
   const { locale, t } = useLocale();
   const mounted = useClientValue(() => true, false);
-  const [pathname, setPathname] = useState(initialPathname);
   const [mode, setMode] = useState<Mode>("NORMAL");
-
-  useEffect(() => {
-    const onSwap = () => setPathname(window.location.pathname);
-    document.addEventListener("astro:after-swap", onSwap);
-    return () => document.removeEventListener("astro:after-swap", onSwap);
-  }, []);
 
   // INSERT while a text field has focus (footer shell, admin forms), NORMAL otherwise.
   useEffect(() => {

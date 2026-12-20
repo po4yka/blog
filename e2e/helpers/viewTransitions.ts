@@ -35,7 +35,7 @@ export async function installVtRecorder(page: Page): Promise<void> {
             w.__vt?.push({
               pseudo,
               name: (a as CSSAnimation).animationName ?? "",
-              duration: timing.duration ?? 0,
+              duration: typeof timing.duration === "object" ? timing.duration.to("ms").value : timing.duration ?? 0,
               delay: Number(timing.delay ?? 0),
             });
           }
