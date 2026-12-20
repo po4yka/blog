@@ -2,49 +2,92 @@ import { test, expect, type Page } from "@playwright/test";
 import { installVtRecorder, readVt, readVtCalls, supportsVt } from "./helpers/viewTransitions";
 
 test.describe("navigation", () => {
-  test("nav links navigate to correct pages", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+  // Each link gets its own test budget. On WebKit five valid transitions can
+  // exhaust the shared timeout before the final click on Home.
+  for (const [from, name, to, title] of [
+    ["/", "blog", "/blog", "Blog — Nikita Pochaev"],
+    ["/blog", "projects", "/projects", "Projects — Nikita Pochaev"],
+    ["/projects", "experience", "/experience", "Experience — Nikita Pochaev"],
+    ["/experience", "settings", "/settings", "Settings — Nikita Pochaev"],
+    ["/settings", "home", "/", "Nikita Pochaev — AI Engineer & Senior Mobile Developer"],
+  ] as const) {
+    test(`primary link from ${from} to ${to}`, async ({ page }) => {
+      await page.goto(from, { waitUntil: "domcontentloaded" });
+      const nav = page.getByRole("navigation", { name: "Primary" });
+      await expect(nav).toBeVisible();
+      await expect(nav.getByRole("link", { name: "po4yka", exact: true })).toBeVisible();
+      const current = nav.locator('a[aria-current="page"]');
+      await expect(current).toHaveAttribute("href", from);
 
-    // Click "blog" nav link and verify navigation
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "blog" }).click();
-    await expect(page).toHaveURL(/\/blog\/?$/);
-    await expect(page).toHaveTitle(/Blog — Nikita Pochaev/);
+      await nav.getByRole("link", { name, exact: true }).click();
+      await expect(page).toHaveURL(to);
+      await expect(page).toHaveTitle(title);
+      await expect(current).toHaveAttribute("href", to);
+    });
+  }
 
-    // Click "projects" nav link
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "projects" }).click();
-    await expect(page).toHaveURL(/\/projects\/?$/);
-    await expect(page).toHaveTitle(/Projects — Nikita Pochaev/);
-
-    // Click "experience" nav link
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "experience" })
-      .click();
-    await expect(page).toHaveURL(/\/experience\/?$/);
-    await expect(page).toHaveTitle(/Experience — Nikita Pochaev/);
-
-    // Click "settings" nav link
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "settings" }).click();
-    await expect(page).toHaveURL(/\/settings\/?$/);
-    await expect(page).toHaveTitle(/Settings — Nikita Pochaev/);
-
-    // Click "home" nav link to return
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "home" }).click();
-    await expect(page).toHaveURL("/");
-    await expect(page).toHaveTitle(/Nikita Pochaev/);
+  test("navigation before hydration shows the new route in the menu and status line", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error" && /hydration|React error #418/i.test(message.text())) errors.push(message.text());
+    });
+    const release = Promise.withResolvers<void>();
+    await page.route(/\/_astro\/(Nav|StatusLine)\.[^/]+\.js$/, async (route) => {
+      await release.promise;
+      await route.continue();
+    });
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    const current = nav.locator('a[aria-current="page"]');
+    const status = page.locator('astro-island[component-url*="/StatusLine."]');
+    const pending = page.locator('astro-island[ssr]').filter({ has: page.locator("nav") });
+    try {
+      await page.goto("/projects", { waitUntil: "domcontentloaded" });
+      await expect(pending).toHaveCount(1);
+      await expect(status).toHaveAttribute("ssr", "");
+      await nav.getByRole("link", { name: "experience", exact: true }).click();
+      await expect(page).toHaveURL("/experience");
+      await expect(current).toHaveText("experience");
+      await expect(status).toContainText("~/experience");
+    } finally {
+      release.resolve();
+    }
+    await expect(pending).toHaveCount(0);
+    await expect(status).not.toHaveAttribute("ssr");
+    await nav.getByRole("link", { name: "settings", exact: true }).click();
+    await expect(page).toHaveURL("/settings");
+    await expect(current).toHaveText("settings");
+    await expect(status).toContainText("~/settings");
+    expect(errors).toEqual([]);
   });
 
-  test("nav is present on all pages", async ({ page }) => {
-    const routes = ["/", "/blog", "/projects", "/experience", "/settings"];
-    for (const route of routes) {
-      await page.goto(route);
-      await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
-      // Logo/home link with "po4yka" text is in the nav
-      await expect(
-        page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /po4yka/ })
-      ).toBeVisible();
+  test("the active link follows the page when the return home is slow", async ({ page }) => {
+    await page.goto("/experience", { waitUntil: "domcontentloaded" });
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    const current = nav.locator('a[aria-current="page"]');
+    await nav.getByRole("link", { name: "settings", exact: true }).click();
+    await expect(page).toHaveURL("/settings");
+    await expect(current).toHaveText("settings");
+
+    const home = new URL("/", page.url()).href;
+    const release = Promise.withResolvers<void>();
+    await page.route(home, async (route) => {
+      await release.promise;
+      await route.continue();
+    }, { times: 1 });
+    try {
+      await Promise.all([
+        page.waitForRequest(home),
+        nav.getByRole("link", { name: "home", exact: true }).click(),
+      ]);
+      await expect(page).toHaveURL("/settings");
+      await expect(current).toHaveText("settings");
+    } finally {
+      release.resolve();
     }
+    await expect(page).toHaveURL("/");
+    await expect(current).toHaveText("home");
+    await expect(page.getByRole("heading", { level: 1, name: "Nikita Pochaev" })).toBeVisible();
   });
 
   test("browser back button works after navigation", async ({ page }) => {

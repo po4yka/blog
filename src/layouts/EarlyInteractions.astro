@@ -10,6 +10,12 @@ const { nonce } = Astro.locals;
     document.addEventListener("astro:before-swap", () => {
       pending.clear();
       choices.clear();
+      // Until hydration, keep each route's HTML paired with its own props.
+      // Otherwise Astro passes the new path to React with the old route's markup.
+      for (const island of document.querySelectorAll("astro-island[ssr][data-astro-transition-persist]")) {
+        const key = island.dataset.astroTransitionPersist;
+        if (key === "site-nav" || key === "status-line") island.removeAttribute("data-astro-transition-persist");
+      }
     });
 
     // React installs its delegated listeners at astro:hydrate. Keep the original

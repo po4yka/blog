@@ -26,20 +26,16 @@ interface NavProps {
   translationSlug?: string;
 }
 
-export function Nav({ pathname: initialPathname, lang, translationSlug }: NavProps) {
+export function Nav({ pathname: currentPathname = "/", lang, translationSlug }: NavProps) {
   const otherLang: Locale = lang === "ru" ? "en" : "ru";
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [currentPathname, setCurrentPathname] = useState(initialPathname ?? "/");
   const { theme } = useSettings();
   const { t, locale } = useLocale();
 
-  // Update pathname on View Transition navigation (Nav is persisted)
+  // Astro updates the pathname prop even if the swap precedes this effect.
   useEffect(() => {
-    const onSwap = () => {
-      setCurrentPathname(window.location.pathname);
-      setMenuOpen(false);
-    };
+    const onSwap = () => setMenuOpen(false);
     document.addEventListener("astro:after-swap", onSwap);
     return () => document.removeEventListener("astro:after-swap", onSwap);
   }, []);
