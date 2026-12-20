@@ -2,108 +2,48 @@ export const prerender = false;
 
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
+import { cfCacheGet, cfCachePut } from "@/lib/cf-cache";
 import { GITHUB_USERNAME } from "@/lib/constants";
-import type { GitHubLatestRelease } from "@/types";
-import { cfCacheGet, cfCachePut, fetchUpstream } from "@/lib/cf-cache";
+import { fetchLatestRelease, type ReleaseSnapshot } from "@/lib/github-latest-release";
 
-interface GitHubRepo {
-  name: string;
-}
+const FRESH_SECONDS = 30 * 60;
+const RETAIN_SECONDS = 24 * 60 * 60;
+const CACHE_KEY = `https://api.github.com/users/${GITHUB_USERNAME}/repos:latest-release-v3`;
 
-interface GitHubRelease {
-  tag_name: string;
-  name: string | null;
-  published_at: string;
-  html_url: string;
-}
-
-const CACHE_TTL_S = 1800; // 30 minutes
-// Reduced from 5 to limit N+1 fan-out on each cache miss.
-const MAX_REPOS_TO_CHECK = 3;
-const REPOS_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=10`;
-// Distinct cache key so it doesn't collide with the repos.ts cache entry.
-const CACHE_KEY = REPOS_URL + ":latest-release-v2";
-
-async function findLatestRelease(
-  repos: GitHubRepo[],
-  authHeader: string | undefined,
-): Promise<GitHubLatestRelease | null> {
-  const requestHeaders: Record<string, string> = {
-    Accept: "application/vnd.github+json",
-    "User-Agent": `${GITHUB_USERNAME}-blog`,
-  };
-  if (authHeader) requestHeaders["Authorization"] = authHeader;
-
-  const releaseResults = await Promise.allSettled(
-    repos.slice(0, MAX_REPOS_TO_CHECK).map(async (repo) => {
-      const url = `https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/releases/latest`;
-      const res = await fetchUpstream(url, { headers: requestHeaders }, url, true);
-      if (!res) throw new Error("Release lookup failed");
-      if (res.status === 404) {
-        await res.body?.cancel();
-        return null;
-      }
-      const release = (await res.json()) as GitHubRelease;
-      return {
-        repo: repo.name,
-        tagName: release.tag_name,
-        name: release.name,
-        publishedAt: release.published_at,
-        url: release.html_url,
-      };
-    }),
-  );
-
-  return releaseResults.reduce<GitHubLatestRelease | null>((latest, result) => {
-    if (result.status === "rejected") throw result.reason;
-    if (!result.value) {
-      return latest;
-    }
-
-    if (!latest) {
-      return result.value;
-    }
-
-    return Date.parse(result.value.publishedAt) > Date.parse(latest.publishedAt)
-      ? result.value
-      : latest;
-  }, null);
+// A cold edge can start with the public data that CI fetched before deployment.
+function buildSnapshot(): ReleaseSnapshot | undefined {
+  const value = import.meta.env.PUBLIC_RELEASE_SNAPSHOT;
+  if (value) return JSON.parse(value) as ReleaseSnapshot;
 }
 
 export const GET: APIRoute = async () => {
   const cached = await cfCacheGet(CACHE_KEY);
-  if (cached) {
-    const headers = new Headers(cached.headers);
-    headers.set("X-Cache", "HIT");
-    return new Response(cached.body, { headers });
-  }
-
-  const authHeader = env.GITHUB_TOKEN ? `Bearer ${env.GITHUB_TOKEN}` : undefined;
-
-  const requestHeaders: Record<string, string> = {
-    Accept: "application/vnd.github+json",
-    "User-Agent": `${GITHUB_USERNAME}-blog`,
-  };
-  if (authHeader) requestHeaders["Authorization"] = authHeader;
-
-  const reposRes = await fetchUpstream(REPOS_URL, { headers: requestHeaders });
-
-  let release: GitHubLatestRelease | null;
-  try {
-    if (!reposRes) throw new Error("Repository lookup failed");
-    release = await findLatestRelease(await reposRes.json() as GitHubRepo[], authHeader);
-  } catch {
-    return Response.json(null, {
-      status: 503,
-      headers: { "Cache-Control": "no-store", "X-Cache": "MISS" },
+  const edge = await cached?.json() as ReleaseSnapshot | undefined;
+  const build = buildSnapshot();
+  const snapshot = edge && (!build || edge.fetchedAt >= build.fetchedAt) ? edge : build;
+  const age = snapshot ? Math.floor((Date.now() - snapshot.fetchedAt) / 1000) : Infinity;
+  if (snapshot && age < FRESH_SECONDS) {
+    return Response.json(snapshot.release, {
+      headers: { "Cache-Control": `public, max-age=${FRESH_SECONDS - age}`, "X-Cache": snapshot === edge ? "HIT" : "BUILD" },
     });
   }
 
-  const response = Response.json(release, {
-    headers: { "Cache-Control": `public, max-age=${CACHE_TTL_S}`, "X-Cache": "MISS" },
+  const result = await fetchLatestRelease(env.GITHUB_TOKEN).catch(() => null);
+  if (!result || result.partial) {
+    // Never replace a complete snapshot with a partial result or extend its lifetime.
+    if (result?.release) {
+      return Response.json(result.release, { headers: { "Cache-Control": "no-store", "X-Cache": "PARTIAL" } });
+    }
+    if (snapshot && age < RETAIN_SECONDS) {
+      return Response.json(snapshot.release, { headers: { "Cache-Control": "no-store", "X-Cache": "STALE" } });
+    }
+    return Response.json(null, { status: 503, headers: { "Cache-Control": "no-store", "X-Cache": "MISS" } });
+  }
+
+  await cfCachePut(CACHE_KEY, Response.json({ fetchedAt: Date.now(), release: result.release }, {
+    headers: { "Cache-Control": `public, max-age=${RETAIN_SECONDS}` },
+  }));
+  return Response.json(result.release, {
+    headers: { "Cache-Control": `public, max-age=${FRESH_SECONDS}`, "X-Cache": "MISS" },
   });
-
-  await cfCachePut(CACHE_KEY, response.clone());
-
-  return response;
 };

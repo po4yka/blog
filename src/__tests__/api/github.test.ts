@@ -155,11 +155,113 @@ describe("GET /api/github/latest-release", () => {
 
   const ctx = { request: new Request("http://localhost/api/github/latest-release") } as import("astro").APIContext;
 
+  const release = {
+    repo: "my-app",
+    tagName: "v1.0.0",
+    name: "Stable",
+    publishedAt: "2025-01-15T00:00:00Z",
+    url: "https://github.com/po4yka/my-app/releases/tag/v1.0.0",
+  };
+  const githubRelease = {
+    tag_name: release.tagName, name: release.name, published_at: release.publishedAt, html_url: release.url,
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it("uses a recent build snapshot on a cold edge without spending GitHub requests", async () => {
+    vi.stubEnv("PUBLIC_RELEASE_SNAPSHOT", JSON.stringify({ fetchedAt: Date.now(), release }));
+    const GET = await getHandler();
+    const response = await GET(ctx);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("X-Cache")).toBe("BUILD");
+    expect(await response.json()).toEqual(release);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("uses the build on a cold edge during a 403 but never resets its age", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("PUBLIC_RELEASE_SNAPSHOT", JSON.stringify({ fetchedAt: Date.now(), release }));
+    vi.advanceTimersByTime(30 * 60_000);
+    mockFetch.mockImplementation(async () => new Response(null, { status: 403 }));
+    const GET = await getHandler();
+    const response = await GET(ctx);
+    expect(response.headers.get("X-Cache")).toBe("STALE");
+    expect(await response.json()).toEqual(release);
+    expect(mockFetch).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(24 * 60 * 60_000);
+    cacheStore.clear();
+    expect((await GET(ctx)).status).toBe(503);
+  });
+
+  it("does not request or publish releases for repositories without public visibility", async () => {
+    mockFetch.mockResolvedValueOnce(Response.json([{ name: "private", private: true }, { name: "unknown" }]))
+      .mockResolvedValue(Response.json(githubRelease));
+    const GET = await getHandler();
+    expect((await GET(ctx)).status).toBe(503);
+    expect(mockFetch).toHaveBeenCalledOnce();
+    expect(cacheStore.size).toBe(0);
+  });
+
+  it("keeps the last complete result through a GitHub 403 and refreshes after the failure expires", async () => {
+    vi.useFakeTimers();
+    const GET = await getHandler();
+    const repos = [{ name: release.repo, private: false }];
+    mockFetch.mockResolvedValueOnce(Response.json(repos))
+      .mockResolvedValueOnce(Response.json(githubRelease))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }));
+    expect(await (await GET(ctx)).json()).toEqual(release);
+    vi.advanceTimersByTime(31 * 60_000);
+    const stale = await GET(ctx);
+    expect(stale.status).toBe(200);
+    expect(stale.headers.get("X-Cache")).toBe("STALE");
+    expect(stale.headers.get("Cache-Control")).toBe("no-store");
+    expect(await stale.json()).toEqual(release);
+    expect(await (await GET(ctx)).json()).toEqual(release);
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+
+    for (const key of cacheStore.keys()) if (key.includes("upstream-failed")) cacheStore.delete(key);
+    vi.advanceTimersByTime(61_000);
+    mockFetch.mockResolvedValueOnce(Response.json(repos))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const recovered = await GET(ctx);
+    expect(recovered.status).toBe(200);
+    expect(await recovered.json()).toBeNull();
+    expect((await GET(ctx)).headers.get("X-Cache")).toBe("HIT");
+    expect(mockFetch).toHaveBeenCalledTimes(5);
+  });
+
+  it("does not discard a published release when another repository returns 403", async () => {
+    const repos = ["one", release.repo, "three"].map(name => ({ name, private: false }));
+    mockFetch.mockResolvedValueOnce(Response.json(repos))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }))
+      .mockResolvedValueOnce(Response.json(githubRelease))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const GET = await getHandler();
+    const response = await GET(ctx);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(release);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect([...cacheStore.keys()].every(key => key.includes("upstream-failed"))).toBe(true);
+  });
+
+  it("does not extend an expired snapshot or invent an empty result during an outage", async () => {
+    vi.stubEnv("PUBLIC_RELEASE_SNAPSHOT", JSON.stringify({ fetchedAt: Date.now() - 86_401_000, release }));
+    mockFetch.mockResolvedValueOnce(new Response(null, { status: 403 }));
+    const GET = await getHandler();
+    const response = await GET(ctx);
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(await response.json()).toBeNull();
+  });
+
   it("returns first repo with a release", async () => {
     // First fetch: list repos
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => [{ name: "my-app" }, { name: "my-lib" }],
+      json: async () => [{ name: "my-app", private: false }, { name: "my-lib", private: false }],
     });
     // Second fetch: first repo has no release (404)
     mockFetch.mockResolvedValueOnce({ ok: false, status: 404 });
@@ -190,7 +292,7 @@ describe("GET /api/github/latest-release", () => {
       if (url.includes("/users/")) {
         return Promise.resolve({
           ok: true,
-          json: async () => [{ name: "my-app" }, { name: "my-lib" }],
+          json: async () => [{ name: "my-app", private: false }, { name: "my-lib", private: false }],
         });
       }
 
@@ -238,7 +340,7 @@ describe("GET /api/github/latest-release", () => {
 
   it("does not report an outage as an empty release history", async () => {
     const GET = await getHandler();
-    mockFetch.mockResolvedValueOnce(Response.json([{ name: "one" }, { name: "two" }]))
+    mockFetch.mockResolvedValueOnce(Response.json([{ name: "one", private: false }, { name: "two", private: false }]))
       .mockResolvedValueOnce(new Response(null, { status: 404 }))
       .mockResolvedValueOnce(new Response(null, { status: 503 }));
     expect((await GET(ctx)).status).toBe(503);
@@ -248,7 +350,7 @@ describe("GET /api/github/latest-release", () => {
   it("returns null when no repos have releases", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
-      json: async () => [{ name: "no-release" }],
+      json: async () => [{ name: "no-release", private: false }],
     });
     mockFetch.mockResolvedValueOnce({ ok: false, status: 404 });
 
@@ -603,7 +705,7 @@ describe("GitHub upstream failures", () => {
     mockFetch.mockImplementation(async (url: string) =>
       url.includes("/releases/latest")
         ? { ok: false, status: 403, json: async () => ({}), body: null }
-        : { ok: true, json: async () => [{ name: "a", fork: false, archived: false }], body: null },
+        : { ok: true, json: async () => [{ name: "a", private: false, fork: false, archived: false }], body: null },
     );
     const { GET } = await import("@/pages/api/github/latest-release");
     await GET(ctx);
