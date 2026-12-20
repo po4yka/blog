@@ -1,7 +1,6 @@
 export const prerender = false;
 
 import type { APIRoute } from "astro";
-import { env } from "cloudflare:workers";
 import { GITHUB_USERNAME } from "@/lib/constants";
 import { cfCacheGet, cfCachePut, fetchUpstream } from "@/lib/cf-cache";
 
@@ -20,8 +19,12 @@ const MAX_COMMITS = 5;
 // Commit search, not the events feed: GitHub's PushEvent payloads no longer list commits.
 const UPSTREAM_URL = `https://api.github.com/search/commits?q=author:${GITHUB_USERNAME}&sort=author-date&order=desc&per_page=${MAX_COMMITS}`;
 
+// Never reuse a cached raw search response from a token-scoped request.
+const CACHE_KEY = UPSTREAM_URL + "&public-summary=1";
+
 type GitHubCommitSearch = {
   items?: Array<{
+    repository?: { private?: boolean; visibility?: string };
     sha: string;
     html_url: string;
     commit: { message: string; author: { date: string } };
@@ -41,18 +44,22 @@ function relativeTime(iso: string): string {
 }
 
 function extractCommits(search: GitHubCommitSearch): CommitSummary[] {
-  return (search.items ?? []).slice(0, MAX_COMMITS).map((c) => ({
-    hash: c.sha.slice(0, 7),
-    msg: c.commit.message.split("\n")[0]!,
-    date: relativeTime(c.commit.author.date),
-    url: c.html_url,
-  }));
+  return (search.items ?? [])
+    .filter(({ repository }) => repository?.private === false &&
+      (repository.visibility === undefined || repository.visibility === "public"))
+    .slice(0, MAX_COMMITS)
+    .map((c) => ({
+      hash: c.sha.slice(0, 7),
+      msg: c.commit.message.split("\n")[0]!,
+      date: relativeTime(c.commit.author.date),
+      url: c.html_url,
+    }));
 }
 
 export const GET: APIRoute = async () => {
-  const cached = await cfCacheGet(UPSTREAM_URL);
+  const cached = await cfCacheGet(CACHE_KEY);
   if (cached) {
-    const commits = extractCommits((await cached.json()) as GitHubCommitSearch);
+    const commits = await cached.json();
     return Response.json(commits, {
       headers: { "Cache-Control": `public, max-age=${CACHE_TTL_S}`, "X-Cache": "HIT" },
     });
@@ -62,7 +69,7 @@ export const GET: APIRoute = async () => {
     Accept: "application/vnd.github+json",
     "User-Agent": `${GITHUB_USERNAME}-blog`,
   };
-  if (env.GITHUB_TOKEN) requestHeaders["Authorization"] = `Bearer ${env.GITHUB_TOKEN}`;
+  // Anonymous search limits the upstream scope to public commits.
 
   const res = await fetchUpstream(UPSTREAM_URL, { headers: requestHeaders });
 
@@ -74,12 +81,12 @@ export const GET: APIRoute = async () => {
 
   const search = (await res.json()) as GitHubCommitSearch;
 
+  const commits = extractCommits(search);
   await cfCachePut(
-    UPSTREAM_URL,
-    Response.json(search, { headers: { "Cache-Control": `public, max-age=${CACHE_TTL_S}` } }),
+    CACHE_KEY,
+    Response.json(commits, { headers: { "Cache-Control": `public, max-age=${CACHE_TTL_S}` } }),
   );
 
-  const commits = extractCommits(search);
   return Response.json(commits, {
     headers: { "Cache-Control": `public, max-age=${CACHE_TTL_S}`, "X-Cache": "MISS" },
   });

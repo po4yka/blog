@@ -1,4 +1,5 @@
 ---
+import { BuildStats } from "@/components/Decorations/BuildStats";
 import MainLayout from "@/layouts/MainLayout.astro";
 import { ChangelogPage } from "@/components/ChangelogIsland";
 import { Architecture } from "@/components/Architecture";
@@ -6,6 +7,9 @@ import { Architecture } from "@/components/Architecture";
 <MainLayout title="Changelog — Nikita Pochaev" description="Release notes for po4yka.dev, generated from the commit history: what shipped, when, and in which build.">
   <ChangelogPage client:load />
   <div class="mt-16">
+    <BuildStats />
+  </div>
+  <div class="mt-8">
     <Architecture />
   </div>
 </MainLayout>

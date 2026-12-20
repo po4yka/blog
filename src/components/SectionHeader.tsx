@@ -43,7 +43,7 @@ export function SectionHeader({
 
   return (
     <header className={`${marks ? "reg-marks " : ""}space-y-2 pb-3 relative ${className}`}>
-      <div className="flex items-baseline justify-between gap-4 min-w-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 min-w-0">
         {/* The number and label keep their width; a long meta (often in Russian) truncates instead. */}
         <div className="flex items-baseline gap-2.5 shrink-0">
           <span
@@ -61,7 +61,7 @@ export function SectionHeader({
         </div>
         {meta && (
           <span
-            className="min-w-0 truncate text-right"
+            className="min-w-0 wrap-anywhere sm:text-right"
             style={{
               fontFamily: "var(--font-mono)",
               fontSize: 11,

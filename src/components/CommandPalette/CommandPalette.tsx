@@ -3,11 +3,12 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import "@/components/Terminal/commands/index";
 import { blogPostsMeta } from "@/data/blogMeta";
+import { postDate } from "@/lib/blog/format";
 import { postsInLocale } from "@/lib/blog/paths";
 import { projects } from "@/data/projectsData";
 import { CONTACT_EMAIL } from "@/lib/constants";
 import { run, type CommandContext } from "@/lib/commands";
-import { locales, type TranslationKey } from "@/lib/i18n";
+import { locales, type Locale, type TranslationKey } from "@/lib/i18n";
 import { filterItems, GROUP_ORDER, type PaletteGroup, type PaletteItem } from "@/lib/palette";
 import { centerOf } from "@/lib/themeTransition";
 import { getSectionIds } from "@/lib/sections";
@@ -25,10 +26,9 @@ const PAGES: { key: TranslationKey; target: string }[] = [
 
 const THEMES = ["dark", "light", "system"] as const;
 const MAX_SECTIONS = 40;
-const PAGE_TARGETS = new Set(PAGES.map((p) => p.target));
 
 /** Every row is a real entry: a route, a generated post or project, a theme or locale, the email, or a heading on this page. */
-function buildItems(t: Translate, locale: string): PaletteItem[] {
+function buildItems(t: Translate, locale: Locale): PaletteItem[] {
   const items: PaletteItem[] = [];
   for (const p of PAGES) {
     items.push({ id: `page-${p.target}`, group: "pages", title: t(p.key), command: `open ${p.target}`, keywords: [p.target] });
@@ -40,7 +40,7 @@ function buildItems(t: Translate, locale: string): PaletteItem[] {
       group: "posts",
       title: post.title,
       command: `open ${post.slug}`,
-      meta: [post.date, post.wordCount != null && `${post.wordCount.toLocaleString(locale)} ${t("palette.words")}`]
+      meta: [postDate(post, locale), post.wordCount != null && `${post.wordCount.toLocaleString(locale)} ${t("palette.words")}`]
         .filter(Boolean)
         .join(" · "),
       keywords: [post.slug, ...(post.tags ?? [])],
@@ -48,13 +48,12 @@ function buildItems(t: Translate, locale: string): PaletteItem[] {
   }
 
   for (const project of projects) {
-    // `open` checks pages first, so a project that shares a page name would only reopen the page.
-    if (!project.slug || PAGE_TARGETS.has(project.slug)) continue;
+    if (!project.slug) continue;
     items.push({
       id: `project-${project.slug}`,
       group: "projects",
       title: project.name,
-      command: `open ${project.slug}`,
+      command: `open projects/${project.slug}`,
       meta: [project.year, project.platforms.join(" / ")].filter(Boolean).join(" · "),
       keywords: [project.slug, ...project.tags, ...project.platforms],
     });
@@ -69,7 +68,7 @@ function buildItems(t: Translate, locale: string): PaletteItem[] {
   items.push({ id: "copy-email", group: "actions", title: t("palette.copyEmail"), command: "copy email", meta: CONTACT_EMAIL });
 
   for (const id of getSectionIds().slice(0, MAX_SECTIONS)) {
-    const text = document.getElementById(id)?.textContent?.replace(/\s+/g, " ").trim();
+    const text = document.getElementById(id)?.innerText?.replace(/\s+/g, " ").trim();
     if (!text) continue;
     items.push({ id: `section-${id}`, group: "sections", title: text.slice(0, 80), command: `jump ${id}` });
   }

@@ -1,6 +1,6 @@
 import { useLocale } from "@/stores/settingsStore";
 import { blogUrl, type Locale } from "@/lib/i18n";
-import { pickRelated } from "@/lib/blog/format";
+import { categoryLabel, pickRelated, postDate } from "@/lib/blog/format";
 import { CopyLinkButton, CopyMarkdownButton } from "./CopyButtons";
 import type { RelatedPost } from "./types";
 
@@ -63,13 +63,13 @@ export function PostFooter({
                   className="group flex flex-col gap-1 py-3 no-underline sm:flex-row sm:items-baseline sm:gap-4"
                 >
                   <span className="label-meta text-muted-foreground-dim shrink-0 sm:w-24 truncate">
-                    {rp.category}
+                    {categoryLabel(rp.category, lang)}
                   </span>
                   <span className="flex-1 font-sans text-[0.9375rem] leading-snug text-foreground/80 group-hover:text-foreground transition-colors duration-150 min-w-0 sm:truncate">
                     {rp.title}
                   </span>
                   <span className="label-meta text-muted-foreground-dim shrink-0 tabular-nums">
-                    {rp.isoDate ? <time dateTime={rp.isoDate}>{rp.date}</time> : <span>{rp.date}</span>}
+                    {rp.isoDate ? <time dateTime={rp.isoDate}>{postDate(rp, lang)}</time> : <span>{postDate(rp, lang)}</span>}
                   </span>
                 </a>
               </li>

@@ -1,6 +1,6 @@
 import { GITHUB_USERNAME } from "@/lib/constants";
 import { useState, useEffect, type KeyboardEvent, type PointerEvent } from "react";
-import { EVENT_FORMS, shortDay } from "@/lib/activity";
+import { EVENT_FORMS, dayFromKey, shortDay } from "@/lib/activity";
 import { useLocale } from "@/stores/settingsStore";
 import { pluralize } from "@/lib/plural";
 import type { TranslationKey } from "@/lib/i18n";
@@ -8,8 +8,7 @@ import { PanelShell } from "./_helpers";
 import { deferIdle } from "./_utils";
 import type { GitHubActivitySummary } from "@/types";
 
-const BUCKETS = 14;
-const W = (BUCKETS - 1) * 10;
+const W = 130;
 const H = 32;
 
 function formatSinceLatest(latestIso: string | null, t: (key: TranslationKey) => string): string | null {
@@ -40,7 +39,7 @@ export function ActivitySparkline({ delay = 0 }: { delay?: number }) {
       fetch("/api/github/events")
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
         .then((d: GitHubActivitySummary) => {
-          if (!Array.isArray(d?.buckets) || d.buckets.length !== BUCKETS) throw new Error("unexpected payload");
+          if (!Array.isArray(d?.buckets) || !d.buckets.length || d.dates?.length !== d.buckets.length) throw new Error("unexpected payload");
           setData(d);
           setStatus("ready");
         })
@@ -50,39 +49,42 @@ export function ActivitySparkline({ delay = 0 }: { delay?: number }) {
 
   // Dates exist only after data arrives, so the server HTML and the first client render match.
   const buckets = data?.buckets ?? [];
-  const labels = buckets.map((_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (BUCKETS - 1 - i));
-    return shortDay(d, locale);
-  });
-  const max = Math.max(...buckets, 1);
+  const labels = data?.dates.map((date) => shortDay(dayFromKey(date), locale)) ?? [];
+  const days = buckets.length;
+  const position = (i: number) => days > 1 ? i / (days - 1) : 1;
+  const max = Math.max(...buckets, 0);
   // sqrt scaling so single-event days stay visible vs. zero.
-  const ys = buckets.map((c) => H - 2 - Math.sqrt(c / max) * (H - 4));
-  const path = ys.map((y, i) => `${i === 0 ? "M" : "L"}${i * 10} ${y.toFixed(1)}`).join(" ");
-  const latest = buckets[BUCKETS - 1] ?? 0;
+  const ys = buckets.map((c) => H - 2 - Math.sqrt(c / Math.max(1, max)) * (H - 4));
+  const path = ys.map((y, i) => `${i === 0 ? "M" : "L"}${position(i) * W} ${y.toFixed(1)}`).join(" ");
+  const latest = buckets[days - 1] ?? 0;
 
   const total = data?.total ?? 0;
   const sinceLatest = formatSinceLatest(data?.latest ?? null, t)?.toLocaleUpperCase(locale) ?? null;
-  const bucketText = (i: number) => `${labels[i]} · ${plural(buckets[i]!)}`;
-  const readout =
-    active !== null && data
-      ? bucketText(active)
-      : data
-        ? `${up("activity.peak")} ${max} · ${up("activity.avg")} ${Math.round(total / BUCKETS)}${up("activity.perDay")}${sinceLatest ? ` · ${up("activity.last")} ${sinceLatest}` : ""}`
-        : up(status === "loading" ? "activity.loading" : "activity.unavailable");
+  const bucketText = (i: number) => {
+    const count = buckets[i]!;
+    const label = data?.truncated && i === 0 ? plural(count).replace(String(count), `${count}+`) : plural(count);
+    return `${labels[i]} · ${label}`;
+  };
+  const sample = locale === "ru" ? "ПОСЛЕДНИЕ 100 СОБЫТИЙ" : "LATEST 100 EVENTS";
+  const stats = data?.truncated
+    ? sample
+    : `${up("activity.peak")} ${max} · ${up("activity.avg")} ${Math.round(total / Math.max(1, days))}${up("activity.perDay")}${sinceLatest ? ` · ${up("activity.last")} ${sinceLatest}` : ""}`;
+  const readout = !data
+    ? up(status === "loading" ? "activity.loading" : "activity.unavailable")
+    : active === null ? stats : bucketText(active);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (!data) return;
-    const cur = active ?? BUCKETS - 1;
+    const cur = active ?? days - 1;
     const next =
       e.key === "ArrowLeft" ? cur - 1
       : e.key === "ArrowRight" ? cur + 1
       : e.key === "Home" ? 0
-      : e.key === "End" ? BUCKETS - 1
+      : e.key === "End" ? days - 1
       : null;
     if (next === null) return;
     e.preventDefault();
-    const clamped = Math.min(BUCKETS - 1, Math.max(0, next));
+    const clamped = Math.min(days - 1, Math.max(0, next));
     setActive(clamped);
     // Only keyboard moves are announced; pointer moves just update the visible readout.
     setAnnounce(bucketText(clamped));
@@ -90,7 +92,7 @@ export function ActivitySparkline({ delay = 0 }: { delay?: number }) {
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!data) return;
     const box = e.currentTarget.getBoundingClientRect();
-    setActive(Math.min(BUCKETS - 1, Math.max(0, Math.round(((e.clientX - box.left) / box.width) * (BUCKETS - 1)))));
+    setActive(Math.min(days - 1, Math.max(0, Math.round(((e.clientX - box.left) / box.width) * (days - 1)))));
   };
 
   return (
@@ -121,7 +123,7 @@ export function ActivitySparkline({ delay = 0 }: { delay?: number }) {
         <div
           tabIndex={data ? 0 : -1}
           role="group"
-          aria-label={t("activity.sparkLabel").replace("{n}", String(BUCKETS))}
+          aria-label={`${t("activity.sparkLabel").replace("{n}", String(days))} UTC${data?.truncated ? ` · ${sample}` : ""}`}
           aria-keyshortcuts="ArrowLeft ArrowRight Home End"
           className="relative mt-2"
           style={{ height: H }}
@@ -129,7 +131,7 @@ export function ActivitySparkline({ delay = 0 }: { delay?: number }) {
           onFocus={() => {
             if (!data) return;
             // Focus lands on today and announces it, so keyboard reading starts from a known day.
-            const start = active ?? BUCKETS - 1;
+            const start = active ?? days - 1;
             setActive(start);
             setAnnounce(bucketText(start));
           }}
@@ -158,14 +160,14 @@ export function ActivitySparkline({ delay = 0 }: { delay?: number }) {
             <span
               aria-hidden="true"
               className="absolute size-[5px] -translate-1/2 bg-foreground"
-              style={{ left: "100%", top: `${(ys[BUCKETS - 1]! / H) * 100}%` }}
+              style={{ left: "100%", top: `${(ys[days - 1]! / H) * 100}%` }}
             />
           )}
           {active !== null && (
             <span
               aria-hidden="true"
               className="absolute top-0 bottom-0 w-px bg-foreground/40 pointer-events-none"
-              style={{ left: `${(active / (BUCKETS - 1)) * 100}%` }}
+              style={{ left: `${position(active) * 100}%` }}
             />
           )}
         </div>
@@ -175,8 +177,8 @@ export function ActivitySparkline({ delay = 0 }: { delay?: number }) {
           style={{ fontFamily: "var(--font-mono)", fontSize: "max(11px, 0.6875rem)", lineHeight: 1, minHeight: 11 }}
           aria-hidden="true"
         >
-          <span>{labels[0] ?? " "}</span>
-          {data && <span className="text-foreground/80">{up("activity.today")} {latest}</span>}
+          <span>{data ? `${labels[0]} · UTC` : " "}</span>
+          {data && <span className="text-foreground/80">{up("activity.today")} {latest}{data.truncated && days === 1 ? "+" : ""}</span>}
         </div>
 
         <p className="sr-only" aria-live="polite" aria-atomic="true">
@@ -186,13 +188,13 @@ export function ActivitySparkline({ delay = 0 }: { delay?: number }) {
         {data && (
           <div className="sr-only">
             <table>
-              <caption>{t("activity.sparkCaption").replace("{n}", String(BUCKETS))}</caption>
+              <caption>{data.truncated ? sample : t("activity.sparkCaption").replace("{n}", String(days))} · UTC</caption>
               <thead>
                 <tr><th scope="col">{t("activity.day")}</th><th scope="col">{t("activity.events")}</th></tr>
               </thead>
               <tbody>
                 {buckets.map((count, i) => (
-                  <tr key={i}><th scope="row">{labels[i]}</th><td>{count}</td></tr>
+                  <tr key={i}><th scope="row">{labels[i]}</th><td>{count}{data.truncated && i === 0 ? "+" : ""}</td></tr>
                 ))}
               </tbody>
             </table>

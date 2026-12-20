@@ -18,14 +18,12 @@ import { rehypeCodeCopyLabel, transformerCodeBlock } from "./src/lib/shiki-code-
 
 const isAstroDev = process.argv.includes("dev");
 
-const BUILD_TIMESTAMP = new Date().toISOString();
-
 const postLastmod = new Map(
   blogPosts
     .filter((p) => p.isoDate)
     .flatMap((p) => {
       const base = "https://po4yka.dev/blog";
-      const date = p.isoDate;
+      const date = p.isoDateModified ?? p.isoDate;
       return p.lang === "ru"
         ? [[`${base}/ru/${p.slug}`, date]]
         : [[`${base}/${p.slug}`, date]];
@@ -89,7 +87,7 @@ export default defineConfig({
       filter: (page) => !page.includes("/admin/"),
       serialize(item) {
         const known = postLastmod.get(item.url.replace(/\/$/, ""));
-        item.lastmod = known ?? BUILD_TIMESTAMP;
+        if (known) item.lastmod = known;
         return item;
       },
       i18n: {

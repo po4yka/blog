@@ -63,13 +63,13 @@ export function AdminDashboard() {
         label="DASHBOARD"
         meta={settings?.handle}
         title="Dashboard"
-        description="Admin data in D1 compared with the deployed build of the site. Content is edited in the repository; this view mirrors the deployed content."
+        description="This table compares English post slugs, project IDs and role IDs in D1 with the deployed build. It does not compare titles or descriptions."
       />
 
-      {/* Content sync */}
+      {/* Identifier comparison */}
       <section aria-labelledby="sync-title" className="border border-border bg-card" style={{ borderRadius: 2 }}>
         <div className="flex items-baseline justify-between gap-4 px-4 py-2" style={{ borderBottom: "1px solid var(--rule)" }}>
-          <h2 id="sync-title" className="label-meta">CONTENT SYNC</h2>
+          <h2 id="sync-title" className="label-meta">CONTENT IDS</h2>
           <span className="font-mono text-muted-foreground-dim" style={meta}>
             build {buildMeta.commitHash}
           </span>
@@ -86,7 +86,7 @@ export function AdminDashboard() {
           <tbody>
             {rows.map((row, i) => {
               const d = diffs[i];
-              const status = row.failed ? "D1 unavailable" : !d ? "loading" : d.onlyD1.length + d.onlyBuild.length === 0 ? "in sync" : "drift";
+              const status = row.failed ? "D1 unavailable" : !d ? "loading" : d.onlyD1.length + d.onlyBuild.length === 0 ? "IDs match" : "drift";
               return (
                 <tr key={row.label} style={{ borderTop: "1px dashed var(--rule)" }}>
                   <th scope="row" className="px-4 py-2.5 text-left font-normal">
@@ -97,7 +97,7 @@ export function AdminDashboard() {
                   <td className="px-4 py-2.5 text-right text-foreground">{row.d1?.length ?? "…"}</td>
                   <td className="px-4 py-2.5 text-right text-foreground">{row.build.length}</td>
                   <td className={`px-4 py-2.5 ${status === "drift" ? "text-foreground font-medium" : "text-muted-foreground"}`}>
-                    {status === "drift" ? `DRIFT · ${d!.onlyD1.length} only in D1 · ${d!.onlyBuild.length} only in build` : status}
+                    {status === "drift" ? `ID MISMATCH · ${d!.onlyD1.length} only in D1 · ${d!.onlyBuild.length} only in build` : status}
                   </td>
                 </tr>
               );

@@ -31,3 +31,13 @@ export function TCount({ n, forms, decode }: { n: number; forms: Parameters<type
     </>
   );
 }
+
+/** Content from the static project and experience collections. */
+export function Localized({ en, ru }: { en: string; ru: string }) {
+  return (
+    <>
+      <span data-l="en" lang="en">{en}</span>{" "}
+      <span data-l="ru" lang="ru">{ru}</span>
+    </>
+  );
+}

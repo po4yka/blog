@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { ArrowLeft } from "lucide-react";
-import { Cmd, Em, LessViewer } from "@/components/Terminal";
+import { countReadingMinutes, markdownUrl } from "@/lib/blog/format";
+import { LessViewer } from "@/components/Terminal";
 import { ImageLightbox } from "@/components/ImageLightbox";
 import { MotionProvider } from "@/components/MotionProvider";
 import { PageLocaleProvider, useLocale, useSettings } from "@/stores/settingsStore";
 import { useScrollState } from "@/hooks/useScrollState";
 import { blogUrl, type Locale } from "@/lib/i18n";
 import type { TocItem } from "@/lib/blog/toc";
-import { countReadingMinutes } from "@/lib/blog/format";
 import { readingMinutes } from "@/lib/reading";
 import { CodeBlockCopy } from "./CodeBlockCopy";
 import { MobileToc } from "./MobileToc";
@@ -100,11 +100,6 @@ function BlogPost({ post, slug, prev, next, related, toc, children, lang: langPr
           {t("blogPost.allPosts")}
         </Reveal>
 
-        {/* Command */}
-        <Cmd>
-          less <Em>posts/{slug}.txt</Em>
-        </Cmd>
-
         {resumeAt != null && (
           <div className="flex flex-wrap items-center gap-3 font-mono text-mono-sm" role="status">
             <button
@@ -127,11 +122,11 @@ function BlogPost({ post, slug, prev, next, related, toc, children, lang: langPr
 
         {/* File viewer */}
         <LessViewer
-          filename={`posts/${slug}.txt`}
+          filename={markdownUrl(slug, lang)}
           meta={`${readingTime} ${t("blogPost.min")}`}
           delay={0.1}
           instant
-          statusLine={<PagerStatus filename={`posts/${slug}.txt`} percent={percent} />}
+          statusLine={<PagerStatus filename={markdownUrl(slug, lang)} percent={percent} />}
         >
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-10">
           <article className="blog-article min-w-0">

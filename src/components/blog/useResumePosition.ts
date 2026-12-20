@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { scrollBehavior } from "@/lib/motion";
 import { parseResume, resumeAction, resumeKey, resumeScrollTop } from "@/lib/blog/resume";
 
 // --- Reading position memory ---
@@ -29,7 +30,7 @@ export function useResumePosition(lang: string, slug: string, percent: number, r
     if (saved == null) return;
     window.scrollTo({
       top: resumeScrollTop(saved, document.documentElement.scrollHeight, window.innerHeight),
-      behavior: reduceMotion ? "auto" : "smooth",
+      behavior: reduceMotion ? "instant" : scrollBehavior(),
     });
     setSaved(null);
   }, [saved, reduceMotion]);

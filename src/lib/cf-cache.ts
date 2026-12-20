@@ -39,10 +39,10 @@ function failureKey(key: string): string {
 
 /**
  * Fetch `url` unless a failure under `cacheKey` was recorded in the last FAILURE_TTL_S seconds.
- * Returns the response when it is OK, else null, and records the failure (an error status or a
+ * Returns a successful response or an expected 404. Other failures return null (an error status or a
  * thrown fetch). Without this, every request during a GitHub outage went upstream with GITHUB_TOKEN.
  */
-export async function fetchUpstream(url: string, init: RequestInit, cacheKey: string = url): Promise<Response | null> {
+export async function fetchUpstream(url: string, init: RequestInit, cacheKey: string = url, allowNotFound = false): Promise<Response | null> {
   if (await cfCacheGet(failureKey(cacheKey))) return null;
   let res: Response | null = null;
   try {
@@ -50,7 +50,7 @@ export async function fetchUpstream(url: string, init: RequestInit, cacheKey: st
   } catch {
     // Treated as a failure below.
   }
-  if (res?.ok) return res;
+  if (res?.ok || (allowNotFound && res?.status === 404)) return res;
   // Unread, the error body would hold the connection until garbage collection.
   await res?.body?.cancel();
   await cfCachePut(failureKey(cacheKey), new Response("failed", { headers: { "Cache-Control": `max-age=${FAILURE_TTL_S}` } }));

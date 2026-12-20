@@ -245,7 +245,7 @@ export function Nav({ pathname: initialPathname, lang, translationSlug }: NavPro
             exit={{ opacity: 0, gridTemplateRows: "0fr" }}
             transition={{ duration: 0.2 }}
           >
-            <div className="min-h-0">
+            <div className="min-h-0 max-h-[calc(100dvh-2.75rem-2px-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain">
               <div className="max-w-(--grid-max) mx-auto px-(--grid-pad) py-3 flex flex-col gap-0.5">
                 {navLinks.map((link, i) => {
                   const active = isActive(link);

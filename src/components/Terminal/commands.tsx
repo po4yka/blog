@@ -1,5 +1,6 @@
+import { copyText } from "@/lib/clipboard";
 import { m } from "motion/react";
-import { useState, useCallback, useRef, type ReactNode } from "react";
+import { useState, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { duration } from "@/lib/motion";
 import { Reveal } from "@/components/ui/Reveal";
 import { AnimatedCheck } from "./AnimatedCheck";
@@ -23,6 +24,21 @@ function announce(text: string) {
   setTimeout(() => { el.textContent = text; }, 50);
 }
 
+function useCopyFeedback() {
+  const { t } = useLocale();
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = useCallback(async (text: string, successLabel: string) => {
+    const ok = await copyText(text);
+    clearTimeout(timer.current);
+    setState(ok ? "copied" : "failed");
+    announce(ok ? successLabel : t("blogPost.copyMarkdownFail"));
+    if (ok) timer.current = setTimeout(() => setState("idle"), 1200);
+  }, [t]);
+  return { copy, copied: state === "copied", failed: state === "failed", t };
+}
+
 /**
  * Command prompt. Static — no typing theatre. Click to copy.
  */
@@ -34,25 +50,11 @@ export function Cmd({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState(false);
-  const { t } = useLocale();
-
+  const { copied, failed, t, copy } = useCopyFeedback();
   const handleCopy = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    const textParts = el.querySelectorAll("[data-cmd-text]");
-    const text = Array.from(textParts)
-      .map((p) => p.textContent)
-      .join("")
-      .trim();
-    if (text) {
-      navigator.clipboard.writeText(text).then(() => {
-        setCopied(true);
-        announce(t("terminal.copied"));
-        setTimeout(() => setCopied(false), 1200);
-      });
-    }
-  }, [t]);
+    const text = ref.current?.querySelector("[data-cmd-text]")?.textContent?.trim();
+    if (text) void copy(text, t("terminal.copied"));
+  }, [copy, t]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -67,7 +69,7 @@ export function Cmd({
   return (
     <Reveal
       ref={ref}
-      className="flex items-baseline gap-2 group cursor-pointer font-mono text-mono-lg min-w-0 min-h-11 md:min-h-0 active:opacity-70"
+      className="flex flex-wrap items-baseline gap-2 group cursor-pointer font-mono text-mono-lg min-w-0 min-h-11 md:min-h-0 active:opacity-70"
       speed="fast"
       delay={delay}
       onClick={handleCopy}
@@ -103,6 +105,7 @@ export function Cmd({
       >
         {copied && <AnimatedCheck size={12} />}
       </m.span>
+      {failed && <span className="text-label text-muted-foreground">{t("blogPost.copyMarkdownFail")}</span>}
     </Reveal>
   );
 }
@@ -120,19 +123,11 @@ export function OutputBlock({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState(false);
-
+  const { copied, failed, t, copy } = useCopyFeedback();
   const handleCopy = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    const text = el.textContent?.trim();
-    if (text) {
-      navigator.clipboard.writeText(text).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1200);
-      });
-    }
-  }, []);
+    const text = ref.current?.querySelector("[data-output-text]")?.textContent?.trim();
+    if (text) void copy(text, t("blogPost.copied"));
+  }, [copy, t]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -157,7 +152,7 @@ export function OutputBlock({
       tabIndex={0}
       title="Click to copy"
     >
-      {children}
+      <div data-output-text>{children}</div>
       <span className="sr-only">(click to copy)</span>
       <m.span
         className="absolute -top-1 right-0 flex items-center select-none"
@@ -168,6 +163,7 @@ export function OutputBlock({
       >
         {copied && <AnimatedCheck size={12} />}
       </m.span>
+      {failed && <span className="text-label text-muted-foreground">{t("blogPost.copyMarkdownFail")}</span>}
     </Reveal>
   );
 }

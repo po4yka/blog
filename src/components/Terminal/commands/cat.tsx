@@ -1,3 +1,5 @@
+import { postDate, categoryLabel } from "@/lib/blog/format";
+import { t } from "@/lib/i18n";
 import { registerCommand } from "@/lib/commands";
 import { projects } from "@/data/projectsData";
 import { blogPostsMeta as blogPosts } from "@/data/blogMeta";
@@ -13,8 +15,8 @@ const allSlugs: string[] = [
 
 function renderRow(label: string, children: React.ReactNode) {
   return (
-    <div className="flex gap-4">
-      <span className="text-muted-foreground-dim shrink-0" style={{ minWidth: 80 }}>
+    <div className="flex flex-wrap gap-x-4 gap-y-0.5 min-w-0 wrap-anywhere">
+      <span className="text-muted-foreground-dim min-w-0">
         {label}
       </span>
       <span className="text-foreground/70">{children}</span>
@@ -27,6 +29,7 @@ const cat: Command = {
   description: "View file or entry details",
   completions: (partial) => allSlugs.filter((s) => s.startsWith(partial)),
   execute: (args, ctx) => {
+    const locale = ctx.getLocale() === "ru" ? "ru" : "en";
     const target = args[0];
 
     if (!target) {
@@ -34,18 +37,19 @@ const cat: Command = {
     }
 
     if (target === "README.md") {
-      return "AI Engineer & Senior Mobile Developer -- Android, Kotlin Multiplatform, AI/ML, MobileOps";
+      return t(locale, "hero.intro");
     }
 
     const project = projects.find((p) => p.slug === target);
     if (project) {
+      const copy = locale === "ru" ? project.ru : project;
       return (
         <div className="space-y-0.5">
           {renderRow("name", <Em>{project.name}</Em>)}
-          {renderRow("desc", project.description)}
+          {renderRow("desc", copy.description)}
           {renderRow("platforms", project.platforms.join(", "))}
           {renderRow("year", project.year)}
-          {renderRow("status", project.status)}
+          {renderRow("status", copy.status)}
           {renderRow(
             "tags",
             <span className="flex gap-1.5 flex-wrap">
@@ -83,8 +87,8 @@ const cat: Command = {
       return (
         <div className="space-y-0.5">
           {renderRow("title", <Em>{post.title}</Em>)}
-          {renderRow("date", post.date)}
-          {renderRow("category", post.category)}
+          {renderRow("date", postDate(post, locale))}
+          {renderRow("category", categoryLabel(post.category, locale))}
           {renderRow("summary", post.summary)}
           {renderRow(
             "tags",

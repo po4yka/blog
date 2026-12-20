@@ -46,7 +46,8 @@ describe("HeroText", () => {
 
   it("renders the whois sheet as static text with no click-to-copy control", () => {
     const whois = renderToStaticMarkup(createElement(HeroWhois));
-    expect(whois).toContain("identity.md");
+    expect(whois).toContain("Garage IT");
+    expect(whois).not.toMatch(/identity\.md|1:1|since Apr 2026/);
     expect(whois).not.toContain('role="button"');
     expect(whois).not.toContain("click to copy");
     expect(whois.match(/data-l="(en|ru)"/g)).toHaveLength(2);

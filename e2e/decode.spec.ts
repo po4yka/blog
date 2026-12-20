@@ -44,7 +44,7 @@ const readLog = (page: Page) => page.evaluate(() => (window as unknown as { __de
 
 // The final text comes from the server HTML, so a scrambled frame can never be mistaken for it.
 async function serverHash(request: APIRequestContext): Promise<string> {
-  const html = await (await request.get("/")).text();
+  const html = await (await request.get("/changelog")).text();
   return html.match(/data-decode[^>]*>([0-9a-f]{7})</)![1];
 }
 
@@ -60,7 +60,7 @@ async function walk(page: Page) {
 
 test.describe("decode", () => {
   test("server HTML carries the final values", async ({ request }) => {
-    const html = await (await request.get("/")).text();
+    const html = await (await request.get("/changelog")).text();
     expect(html).toMatch(/data-decode[^>]*>[0-9a-f]{7}</);
   });
 
@@ -74,8 +74,8 @@ test.describe("decode", () => {
   test("the build hash decodes, keeps its box, ends on the final text, and only the final text is ever its name", async ({ page, request }) => {
     const hash = await serverHash(request);
     await installRecorder(page);
-    await page.goto("/");
-    // The value decodes when it enters the viewport; below the tall hero it starts off-screen.
+    await page.goto("/changelog");
+    // The build panel follows the release notes.
     await page.locator("[data-decode]:visible", { hasText: new RegExp(`^${hash}$`) }).first().scrollIntoViewIfNeeded();
     // The page has more than one copy of the hash, and a copy further down can start decoding
     // later, so wait until every copy that started has settled.

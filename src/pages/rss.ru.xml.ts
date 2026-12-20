@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/constants";
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { blogPosts } from "@/data/blogData";
@@ -24,7 +25,7 @@ export async function GET(context: APIContext) {
       pubDate: new Date(post.isoDate ?? postIsoDate(post) ?? ""),
       link: `/blog/ru/${post.slug}`,
       categories: post.tags,
-      customData: `<author>nikkipochaev@gmail.com (Nikita Pochaev)</author><guid isPermaLink="true">${SITE_URL}/blog/ru/${post.slug}</guid>`,
+      customData: `<author>${CONTACT_EMAIL} (Nikita Pochaev)</author><guid isPermaLink="true">${SITE_URL}/blog/ru/${post.slug}</guid>`,
     })),
     customData: "<language>ru-ru</language>",
   });

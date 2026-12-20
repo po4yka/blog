@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CONTACT_EMAIL } from "@/lib/constants";
-import { Em, Cmd, LessViewer } from "./Terminal";
+import { LessViewer } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
 import { MotionProvider } from "./MotionProvider";
 import { T } from "./ui/T";
@@ -109,11 +109,7 @@ export function PrivacyPage() {
       />
 
       {/* Privacy log */}
-      <Cmd>
-        cat <Em>privacy.log</Em>
-      </Cmd>
-
-      <LessViewer filename="privacy.log" meta={<T k="privacy.sections" />}>
+      <LessViewer filename="/privacy" meta={<T k="privacy.sections" />}>
         {/* Explicit font-sans: LessViewer's content wrapper is mono, and
             prose-blog would force the serif blog voice. Neither fits this page.
             The panels span the page grid like every other page; only the text keeps a reading measure. */}

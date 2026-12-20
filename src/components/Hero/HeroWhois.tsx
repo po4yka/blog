@@ -28,21 +28,8 @@ function Whois({ lang }: { lang: Locale }) {
 export function HeroWhois() {
   return (
     <Reveal delay={0.12} className="lg:col-span-5 space-y-3">
-      {/* Static line: Cmd is a click-to-copy button and this component is never hydrated. */}
-      <div className="flex items-baseline gap-2 font-mono text-mono-lg min-w-0">
-        <span className="select-none" style={{ color: "var(--emphasis)", fontWeight: 500 }}>
-          $
-        </span>
-        <span className="text-foreground min-w-0 wrap-anywhere" style={{ opacity: 0.92 }}>
-          cd ~/po4yka &amp;&amp; cat <Em>identity.md</Em>
-        </span>
-      </div>
       <OperatorPanel
-        label="whois — po4yka"
-        titleExt="~/po4yka | main"
-        sectionNumber="01"
         delay={0.1}
-        statusLine
         instant
       >
         <Whois lang="en" />

@@ -90,7 +90,7 @@ test.describe("Theme across soft navigation", () => {
       sample();
     });
     await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "projects" }).click();
-    await expect(page.locator("#main-content")).toContainText("ls -lt");
+    await expect(page.locator("#main-content")).toContainText("ls projects");
     await page.waitForTimeout(600);
     return page.evaluate(() => [...(window as unknown as { __backgrounds: Set<string> }).__backgrounds]);
   }

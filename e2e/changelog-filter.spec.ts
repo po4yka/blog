@@ -6,8 +6,11 @@ const entries = (page: Page) => releases(page).locator("ul > li");
 
 test("the static changelog has every entry, and the filter narrows it by type", async ({ page, request }) => {
   const html = await (await request.get("/changelog/")).text();
-  const staticCount = (html.match(/github\.com\/po4yka\/blog\/commit\//g) ?? []).length;
+  // The build panel has a separate commit link outside the release list.
+  const list = html.match(/<ol\b[^>]*>[\s\S]*?<\/ol>/)?.[0] ?? "";
+  const staticCount = (list.match(/github\.com\/po4yka\/blog\/commit\//g) ?? []).length;
   expect(staticCount).toBeGreaterThan(0);
+  expect((html.match(/github\.com\/po4yka\/blog\/commit\//g) ?? []).length).toBe(staticCount + 1);
 
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto("/changelog/");

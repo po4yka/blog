@@ -1,3 +1,4 @@
+import { postIsoDate } from "./dates";
 import type { CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n";
 
@@ -25,13 +26,24 @@ export function countReadingMinutes(text: string): number {
   return Math.max(1, Math.round(words / 220));
 }
 
-/** Format "2026-04-01" -> "Apr 2026". Malformed input is returned unchanged. */
-export function formatIsoDate(iso: string): string {
+export function categoryLabel(category: string, locale: Locale) {
+  if (locale !== "ru") return category;
+  return category === "Networking" ? "Сети" : category === "Architecture" ? "Архитектура" : category;
+}
+
+export function postDate(post: { isoDate?: string; date: string }, locale: Locale) {
+  const iso = post.isoDate ?? postIsoDate(post);
+  return iso ? formatIsoDate(iso, locale) : post.date;
+}
+
+export function formatIsoDate(iso: string, locale: Locale = "en"): string {
   const parts = iso.split("-");
   if (parts.length < 2) return iso;
   const year = parts[0];
   const monthNum = parseInt(parts[1] ?? "", 10);
-  const monthNames = [
+  const monthNames = locale === "ru"
+    ? ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"]
+    : [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
   ];

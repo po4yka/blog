@@ -14,9 +14,16 @@ export type { BlogPost, Project, Role, SiteSettings };
 
 const AUTH_FLAG = "admin_authenticated";
 
+let memoryFlag = false;
+
 export function setAuthFlag(authenticated: boolean) {
-  if (authenticated) sessionStorage.setItem(AUTH_FLAG, "1");
-  else sessionStorage.removeItem(AUTH_FLAG);
+  memoryFlag = authenticated;
+  try {
+    if (authenticated) sessionStorage.setItem(AUTH_FLAG, "1");
+    else sessionStorage.removeItem(AUTH_FLAG);
+  } catch {
+    // The server cookie still controls access when storage is disabled.
+  }
 }
 
 const unauthorizedListeners = new Set<() => void>();
@@ -34,7 +41,11 @@ function signedOut() {
 }
 
 export function isAuthenticated(): boolean {
-  return typeof window !== "undefined" && sessionStorage.getItem(AUTH_FLAG) === "1";
+  try {
+    return typeof window !== "undefined" && sessionStorage.getItem(AUTH_FLAG) === "1";
+  } catch {
+    return memoryFlag;
+  }
 }
 
 export class ApiError extends Error {
@@ -82,15 +93,15 @@ export const getSettings = () => adminFetch<SiteSettings>("settings");
 // --- Auth (different base path) ---
 export async function logout(): Promise<void> {
   try {
-    await fetch("/api/auth/logout", {
+    const res = await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "same-origin",
       headers: { "X-Requested-With": "AdminPanel" },
     });
-  } catch {
-    // Best-effort: clear client state even if the request fails
+    if (!res.ok && res.status !== 401) throw new ApiError(res.status, "Sign-out failed");
+  } finally {
+    signedOut();
   }
-  setAuthFlag(false);
 }
 
 /** Revoke every admin session, on every device, this one included. Throws ApiError when the server refuses. */
@@ -104,7 +115,7 @@ export async function logoutEverywhere(): Promise<void> {
   // A session that has already expired is signed out here too, not shown an error.
   if (res.status === 401) signedOut();
   if (!res.ok) throw new ApiError(res.status, await res.text());
-  setAuthFlag(false);
+  signedOut();
 }
 
 export async function login(password: string): Promise<void> {
@@ -127,7 +138,11 @@ export async function login(password: string): Promise<void> {
 export async function getPasskeyStatus(): Promise<{ hasPasskey: boolean; allowPassword: boolean }> {
   const res = await fetch("/api/auth/passkey/status");
   if (!res.ok) throw new ApiError(res.status, "Failed to get passkey status");
-  return res.json();
+  const status = await res.json();
+  if (typeof status?.hasPasskey !== "boolean" || typeof status?.allowPassword !== "boolean") {
+    throw new ApiError(502, "Invalid passkey status");
+  }
+  return status;
 }
 
 export async function getPasskeyAuthOptions(): Promise<PublicKeyCredentialRequestOptionsJSON> {

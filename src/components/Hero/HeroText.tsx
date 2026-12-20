@@ -6,7 +6,7 @@ import { GITHUB_USERNAME } from "@/lib/constants";
 import { blogUrl, t, type Locale } from "@/lib/i18n";
 
 const CTA_BASE =
-  "inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-[2px] border font-sans text-sm transition-colors duration-200 active:opacity-70";
+  "inline-flex items-center gap-1.5 min-h-[44px] px-1.5 min-[360px]:px-2.5 sm:px-4 rounded-[2px] border font-sans text-sm transition-colors duration-200 active:opacity-70";
 const CTA_PRIMARY = `${CTA_BASE} bg-muted border-border text-foreground hover:bg-secondary`;
 // Opaque so the dither field does not show through and blur the 1px border.
 const CTA_SECONDARY = `${CTA_BASE} bg-background border-border text-muted-foreground hover:text-foreground hover:border-rule`;
@@ -51,7 +51,7 @@ export function HeroText() {
         <T k="hero.intro" />
       </p>
 
-      <Reveal delay={0.24} className="flex flex-wrap gap-3 pt-1">
+      <Reveal delay={0.24} className="flex flex-wrap gap-2 sm:gap-3 pt-1">
         {LOCALES.map((lang) => (
           <Fragment key={lang}>
             <a

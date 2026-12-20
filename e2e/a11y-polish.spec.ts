@@ -1,3 +1,5 @@
+import { pluralize } from "../src/lib/plural";
+import { roles } from "../src/data/experienceData";
 import { test, expect, type Page } from "@playwright/test";
 
 const storeLocale = (page: Page, locale: "en" | "ru") =>
@@ -30,9 +32,11 @@ test("Tab leaves the footer shell input", async ({ page }) => {
 
 test("the experience page prints real counts in its static HTML", async ({ request }) => {
   const html = await (await request.get("/experience/")).text();
-  // The count-up is gone: no number starts from 0 in the server HTML.
-  expect(html).not.toMatch(/>0<\/span>\s*positions indexed/);
-  expect(html).toMatch(/>?\d+ positions indexed/);
+  expect(roles.length).toBeGreaterThan(0);
+  for (const lang of ["en", "ru"] as const) {
+    const label = pluralize(roles.length, lang, { en: ["role", "roles"], ru: ["должность", "должности", "должностей"] });
+    expect(html).toContain(`>${label}</span>`);
+  }
 });
 
 test("filtering the blog by tag presses the tag and announces the count", async ({ page }) => {

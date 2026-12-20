@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/lib/blog/format";
 import { useLocale } from "@/stores/settingsStore";
 
 /** Category filter — flat row separated by │ */
@@ -10,7 +11,7 @@ export function CategoryFilter({
   activeCategory: string;
   onSelect: (category: string) => void;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
 
   return (
     <div role="group" aria-label={t("blog.filterByCategory")} className="flex flex-wrap items-center gap-0 pl-1">
@@ -30,7 +31,7 @@ export function CategoryFilter({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {cat === "All" ? t("blog.all") : cat}
+            {cat === "All" ? t("blog.all") : categoryLabel(cat, locale)}
           </button>
         </span>
       ))}
@@ -45,11 +46,11 @@ export function ActiveTagChip({ tag, onClear }: { tag: string; onClear: () => vo
   return (
     <div className="pl-1 flex flex-wrap items-center gap-2 font-mono text-label">
       <span className="text-muted-foreground-dim">{t("blogPost.filteredBy")}</span>
-      <span className="text-foreground/80">#{tag}</span>
+      <span className="text-foreground/80 min-w-0 wrap-anywhere">#{tag}</span>
       <button
         onClick={onClear}
         aria-label={t("blogPost.clearFilter")}
-        className="text-muted-foreground hover:text-foreground transition-colors duration-150 cursor-pointer inline-flex items-center justify-center min-h-11 min-w-11 -my-3 md:min-h-0 md:min-w-0 sm:my-0"
+        className="text-muted-foreground hover:text-foreground transition-colors duration-150 cursor-pointer inline-flex items-center justify-center min-h-11 min-w-11 md:min-h-0 md:min-w-0 sm:my-0"
       >
         ×
       </button>

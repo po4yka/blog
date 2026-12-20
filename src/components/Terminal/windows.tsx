@@ -34,7 +34,7 @@ export function RevealPanel({ delay = 0, instant = false, ...panel }: PanelProps
  *
  * Optional density props:
  *   sectionNumber — `01`, `02`… for the operator-console left-label prefix
- *   statusLine    — bottom meta line (true for default vim-style string)
+ *   statusLine    — current operation status
  *   titleExt      — right-side metadata (path, branch, mode)
  */
 export function OperatorPanel({
@@ -52,17 +52,12 @@ export function OperatorPanel({
   children: ReactNode;
   delay?: number;
   className?: string;
-  statusLine?: boolean | string | ReactNode;
+  statusLine?: string;
   titleExt?: string;
   /** Skip the entrance fade. Use for above-the-fold LCP content. */
   instant?: boolean;
 }) {
   const resolvedLabel = label ?? "";
-
-  const defaultStatus = resolvedLabel
-    ? `${resolvedLabel}  ·  1:1  ·  main`
-    : `1:1  ·  main`;
-  const statusContent = statusLine === true ? defaultStatus : statusLine || null;
 
   const hasHeader = resolvedLabel || sectionNumber || titleExt;
   const body = (
@@ -103,17 +98,17 @@ export function OperatorPanel({
         {body}
       </Reveal>
 
-      {statusContent && (
+      {statusLine && (
         <div
-          className="px-4 py-1.5 font-mono text-xs select-none truncate"
+          className="px-4 py-1.5 font-mono text-xs wrap-anywhere"
           style={{
             borderTop: "1px solid var(--rule)",
             color: "var(--muted-foreground-dim)",
             letterSpacing: "0.06em",
           }}
-          aria-hidden="true"
+          role="status"
         >
-          {statusContent}
+          {statusLine}
         </div>
       )}
     </>
@@ -199,7 +194,7 @@ export function LessViewer({
   delay?: number;
   /** Skip the panel and body fades. Use for the LCP body of a post. */
   instant?: boolean;
-  /** Bottom pager bar, mirroring OperatorPanel's statusLine treatment. */
+  /** Bottom pager bar with the actual reading position. */
   statusLine?: ReactNode;
 }) {
   return (
@@ -207,7 +202,7 @@ export function LessViewer({
        container, so position:sticky children (blog TOC) keep sticking. */
     <RevealPanel delay={delay} clip="clip" instant={instant}>
       <div className="relative flex items-baseline justify-between gap-3 px-4 py-2">
-        <span className="label-meta truncate">{filename}</span>
+        <span className="label-meta min-w-0 wrap-anywhere">{filename}</span>
         {meta && (
           <span
             className="shrink-0 font-mono"
@@ -228,7 +223,7 @@ export function LessViewer({
 
       {statusLine && (
         <div
-          className="px-4 py-1.5 font-mono text-xs select-none truncate"
+          className="px-4 py-1.5 font-mono text-xs wrap-anywhere"
           style={{
             borderTop: "1px solid var(--rule)",
             color: "var(--muted-foreground-dim)",

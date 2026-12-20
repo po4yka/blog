@@ -1,11 +1,11 @@
 import { Reveal } from "./ui/Reveal";
 import { Zap, ZapOff, RotateCcw, Sun, Moon, Monitor, Keyboard, Grid3x3, Sparkles, type LucideIcon } from "lucide-react";
 import { switchTheme, centerOf } from "@/lib/themeTransition";
-import { useSettings, useLocale, type Effects, type FontSize, type ThemeMode } from "@/stores/settingsStore";
+import { useSettings, useTemporaryPreferences, useLocale, type Effects, type FontSize, type ThemeMode } from "@/stores/settingsStore";
 import type { TranslationKey } from "@/lib/i18n";
 import { useClientValue } from "@/hooks/useClientValue";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
-import { Cmd, Em, OperatorPanel } from "./Terminal";
+import { OperatorPanel } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
 import { MotionProvider } from "./MotionProvider";
 import { T } from "./ui/T";
@@ -95,6 +95,7 @@ function SettingRow({
 
 export function Settings() {
   const live = useSettings();
+  const temporary = useTemporaryPreferences();
   const { setReduceMotion, setEffects, setFontSize, setKeyboardShortcuts, setGridGuides, resetPreferences } = live;
   const { locale: liveLocale, setLocale, t: tt } = useLocale();
 
@@ -132,15 +133,13 @@ export function Settings() {
         number="09"
         label="SETTINGS"
         heading={<T k="settings.heading" />}
-        meta={<T k="settings.storedLocally" />}
+        meta={temporary ? undefined : <T k="settings.storedLocally" />}
       />
+      {temporary && (
+        <p role="status">{locale === "ru" ? "Настройки действуют до перезагрузки страницы." : "Preferences will reset when you reload the page."}</p>
+      )}
 
-      {/* Settings command */}
-      <Cmd>
-        cat <Em>/etc/preferences.conf</Em>
-      </Cmd>
-
-      <OperatorPanel label="preferences.conf" titleExt="~/settings" delay={0.05}>
+      <OperatorPanel delay={0.05}>
         {/* OperatorPanel's body is mono; settings are UI copy, so they are sans (DESIGN.md: mono only for code and terminal output). */}
         <Reveal className="space-y-6 font-sans" speed="slow">
           <SettingRow

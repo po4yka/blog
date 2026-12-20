@@ -22,7 +22,7 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] }, testMatch: /(theme|navigation|reveal)\.spec\.ts/, expect: { timeout: 15_000 } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] }, testMatch: /(theme|navigation|reveal)\.spec\.ts/, expect: { timeout: 15_000 } },
     // Linux-only screenshot baselines; enabled in the CI `visual` job with VISUAL=1.
-    ...(process.env.VISUAL ? [{ name: "visual", testMatch: /visual\.spec\.ts/ }] : []),
+    ...(process.env.VISUAL === "1" ? [{ name: "visual", testMatch: /visual\.spec\.ts/ }] : []),
   ],
   webServer: {
     command: process.env.CI

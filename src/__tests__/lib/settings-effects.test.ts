@@ -19,6 +19,12 @@ describe("effects preference", () => {
     expect(migratePreferences(null).effects).toBe("full");
   });
 
+  it("does not allow corrupt preferences to replace store actions", () => {
+    const state = migratePreferences({ locale: "invalid", setTheme: false, theme: "other", gridGuides: false });
+    expect(state).toMatchObject({ locale: "en", theme: "system", gridGuides: false });
+    expect(state).not.toHaveProperty("setTheme");
+  });
+
   it("applyToDOM sets data-effects for reduced and off and clears it for full", () => {
     const dataset: Record<string, string | undefined> = {};
     vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });

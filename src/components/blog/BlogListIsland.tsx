@@ -1,16 +1,14 @@
 import { useEffect } from "react";
 import { m, AnimatePresence } from "motion/react";
-import { BootBlock, Cmd, Em } from "@/components/Terminal";
+import { Cmd, Em } from "@/components/Terminal";
 import { SectionHeader } from "@/components/SectionHeader";
 import { MotionProvider } from "@/components/MotionProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { useLocale } from "@/stores/settingsStore";
+import { PageLocaleProvider, useLocale } from "@/stores/settingsStore";
 import type { BlogPostMeta } from "@/types";
 
-import { T, TCount } from "@/components/ui/T";
 import { pluralize } from "@/lib/plural";
 import { ease, duration, stagger } from "@/lib/motion";
-import type { Locale } from "@/lib/i18n";
 import { BlogStats } from "./BlogStats";
 import { ActiveTagChip, CategoryFilter } from "./Filters";
 import { PostRow } from "./PostRow";
@@ -27,11 +25,18 @@ const POST_FORMS: Parameters<typeof pluralize>[2] = {
   ru: ["пост", "поста", "постов"],
 };
 
-export function BlogListIsland({ posts, categories, lang: langProp }: BlogListIslandProps) {
+export function BlogListIsland(props: BlogListIslandProps) {
+  return (
+    <PageLocaleProvider value={props.lang === "ru" ? "ru" : "en"}>
+      <BlogList {...props} />
+    </PageLocaleProvider>
+  );
+}
+
+function BlogList({ posts, categories }: BlogListIslandProps) {
   const { t, locale } = useLocale();
-  const { activeCategory, setActiveCategory, activeTag, selectTag, clearTag, filtered } =
+  const { activeCategory, setActiveCategory, activeTag, selectTag, clearTag, clearFilters, filtered } =
     usePostFilters(posts);
-  const lang = (langProp ?? "en") as Locale;
   useCoverArrival();
 
   return (
@@ -42,14 +47,14 @@ export function BlogListIsland({ posts, categories, lang: langProp }: BlogListIs
         level={1}
         number="07"
         label="WRITING"
-        heading={<T k="blog.heading" />}
-        meta={<TCount n={posts.length} forms={POST_FORMS} />}
+        heading={t("blog.heading")}
+        meta={pluralize(posts.length, locale, POST_FORMS)}
       />
 
       {/* Post listing */}
       <div className="space-y-5">
         <Cmd>
-          ls -lt <Em>./posts/</Em>
+          ls <Em>posts</Em>
         </Cmd>
 
         <CategoryFilter categories={categories} activeCategory={activeCategory} onSelect={setActiveCategory} />
@@ -83,7 +88,7 @@ export function BlogListIsland({ posts, categories, lang: langProp }: BlogListIs
                 >
                   <PostRow
                     post={post}
-                    lang={lang}
+                    lang={locale}
                     featuredLabel={t("blog.featured")}
                     minLabel={t("blogPost.min")}
                   />
@@ -91,7 +96,13 @@ export function BlogListIsland({ posts, categories, lang: langProp }: BlogListIs
               ))}
             </m.ul>
           </AnimatePresence>
-          {filtered.length === 0 && <BootBlock lines={[{ status: "WARN", text: t("blog.noPosts") }]} />}
+          {filtered.length === 0 && (
+            <p>{t("blog.noPosts")}{" "}
+              <button type="button" className="min-h-11 underline cursor-pointer" onClick={clearFilters}>
+                {locale === "ru" ? "Сбросить фильтры" : "Clear filters"}
+              </button>
+            </p>
+          )}
         </div>
       </div>
 

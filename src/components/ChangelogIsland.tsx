@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { changelog } from "@/data/changelog";
-import { Cmd, Em, Tag } from "./Terminal";
+import { Tag } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
 import { MotionProvider } from "./MotionProvider";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -47,9 +47,6 @@ export function ChangelogPage() {
         description={t("changelog.description")}
       />
 
-      <Cmd>
-        git log <Em>--format=release</Em> | head -{changelog.length}
-      </Cmd>
 
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex flex-wrap gap-2" role="group" aria-label={t("changelog.filter")}>

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { isValidElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { projects } from "@/data/projectsData";
 import { blogPostsMeta } from "@/data/blogMeta";
 import { getAllCommands, getCommand, getCommandNames, parseLine, run, type CommandContext } from "@/lib/commands";
 import { postPath, postsInLocale } from "@/lib/blog/paths";
@@ -57,6 +58,16 @@ describe("open", () => {
     navigate.mockClear();
     run(`open ${en.slug}`, ctx("en"));
     expect(navigate).toHaveBeenCalledWith(`/blog/${en.slug}`);
+  });
+
+  it("routes every project to its own anchor, including the blog project", () => {
+    for (const project of projects) {
+      run(`open projects/${project.slug}`, ctx());
+      expect(navigate).toHaveBeenLastCalledWith(`/projects#${project.slug}`);
+    }
+    run("open ratatoskr", ctx());
+    expect(navigate).toHaveBeenLastCalledWith("/projects#ratatoskr");
+    expect(run("ls", ctx())).not.toMatch(/resume.log|links.toml/);
   });
 
   it("reports a missing target", () => {

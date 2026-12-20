@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { persist, subscribeWithSelector } from "zustand/middleware";
+import { persist, subscribeWithSelector, type PersistStorage } from "zustand/middleware";
 import { t, defaultLocale, type Locale, type TranslationKey } from "@/lib/i18n";
 import { applyReducedMotion, onSystemReducedMotionChange } from "@/lib/motion";
 import { applyLocale } from "@/lib/localeDom";
@@ -10,8 +10,6 @@ export type ThemeMode = "light" | "dark" | "system";
 export type FontSize = "default" | "large" | "compact";
 /** Visual effects: the hero field runs (full), shows as a still (reduced) or is removed (off). Independent of reduceMotion. */
 export type Effects = "full" | "reduced" | "off";
-
-const EFFECTS: readonly Effects[] = ["full", "reduced", "off"];
 
 export interface SitePreferences {
   theme: ThemeMode;
@@ -52,10 +50,18 @@ const defaults: SitePreferences = {
   effects: "full",
 };
 
-/** Persisted state of any older version, brought to the current shape: every stored field is kept, new ones take their defaults. */
+/** Validate stored fields on every load, including data from the current version. */
 export function migratePreferences(persisted: unknown): SitePreferences {
   const p = persisted && typeof persisted === "object" ? (persisted as Partial<SitePreferences>) : {};
-  return { ...defaults, ...p, effects: EFFECTS.includes(p.effects as Effects) ? (p.effects as Effects) : "full" };
+  return {
+    theme: p.theme === "dark" || p.theme === "light" ? p.theme : "system",
+    locale: p.locale === "ru" ? "ru" : "en",
+    fontSize: p.fontSize === "large" || p.fontSize === "compact" ? p.fontSize : "default",
+    effects: p.effects === "reduced" || p.effects === "off" ? p.effects : "full",
+    reduceMotion: typeof p.reduceMotion === "boolean" ? p.reduceMotion : defaults.reduceMotion,
+    keyboardShortcuts: p.keyboardShortcuts !== false,
+    gridGuides: p.gridGuides !== false,
+  };
 }
 
 function getSystemTheme(): "light" | "dark" {
@@ -85,6 +91,53 @@ export function applyToDOM(prefs: Pick<SitePreferences, "theme" | "reduceMotion"
   else root.dataset.effects = prefs.effects;
 }
 
+const storageListeners = new Set<() => void>();
+let temporary = false;
+
+function setTemporary(value: boolean) {
+  if (temporary === value) return;
+  temporary = value;
+  storageListeners.forEach((notify) => notify());
+}
+
+function subscribeStorage(notify: () => void) {
+  storageListeners.add(notify);
+  return () => storageListeners.delete(notify);
+}
+
+export function useTemporaryPreferences() {
+  return useSyncExternalStore(subscribeStorage, () => temporary, () => false);
+}
+
+// Access to the storage object itself can throw. Keep Zustand's in-memory state usable.
+const storage: PersistStorage<SitePreferences> = {
+  getItem(name) {
+    if (typeof window === "undefined") return null;
+    try {
+      const raw = window.localStorage.getItem(name);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      setTemporary(true);
+      return null;
+    }
+  },
+  setItem(name, value) {
+    try {
+      window.localStorage.setItem(name, JSON.stringify(value));
+      setTemporary(false);
+    } catch {
+      setTemporary(true);
+    }
+  },
+  removeItem(name) {
+    try {
+      window.localStorage.removeItem(name);
+    } catch {
+      setTemporary(true);
+    }
+  },
+};
+
 export const useSettingsStore = create<SettingsStore>()(
   subscribeWithSelector(
     persist(
@@ -101,8 +154,10 @@ export const useSettingsStore = create<SettingsStore>()(
       }),
       {
         name: "site_preferences",
+        storage,
         partialize: ({ theme, reduceMotion, fontSize, locale, keyboardShortcuts, gridGuides, effects }) => ({ theme, reduceMotion, fontSize, locale, keyboardShortcuts, gridGuides, effects }),
         migrate: migratePreferences,
+        merge: (stored, current) => ({ ...current, ...migratePreferences(stored) }),
         version: 4,
       },
     ),
@@ -111,17 +166,21 @@ export const useSettingsStore = create<SettingsStore>()(
 
 // Apply DOM side-effects on every state change
 if (typeof window !== "undefined") {
-  // Apply on initial load (wait for persist middleware to rehydrate)
-  if (useSettingsStore.persist.hasHydrated()) {
-    const { theme, reduceMotion, fontSize, locale, gridGuides, effects } = useSettingsStore.getState();
-    applyToDOM({ theme, reduceMotion, fontSize, gridGuides, effects });
-    applyLocale(locale);
-  } else {
-    useSettingsStore.persist.onFinishHydration((state) => {
-      applyToDOM({ theme: state.theme, reduceMotion: state.reduceMotion, fontSize: state.fontSize, gridGuides: state.gridGuides, effects: state.effects });
-      applyLocale(state.locale);
-    });
-  }
+  const applyPreferences = () => {
+    const state = useSettingsStore.getState();
+    applyToDOM(state);
+    applyLocale(state.locale);
+  };
+  applyPreferences();
+  // The swap replaces the html attributes. Use the live state, even if a write failed.
+  document.addEventListener("astro:before-swap", (event) => {
+    const { theme } = useSettingsStore.getState();
+    const resolved = theme === "system" ? getSystemTheme() : theme;
+    const root = (event as import("astro:transitions/client").TransitionBeforeSwapEvent).newDocument.documentElement;
+    root.classList.toggle("dark", resolved === "dark");
+    root.classList.toggle("light", resolved === "light");
+  });
+  document.addEventListener("astro:after-swap", applyPreferences);
 
   // Subscribe to future changes
   useSettingsStore.subscribe(

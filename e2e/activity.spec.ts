@@ -12,7 +12,7 @@ async function mockGitHub(page: Page) {
     r.fulfill({ json: [{ date: date(0), count: 3 }, { date: date(1), count: 1 }, { date: date(9), count: 1 }] }),
   );
   await page.route("**/api/github/events", (r) =>
-    r.fulfill({ json: { buckets: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3], total: 5, latest: day(0) } }),
+    r.fulfill({ json: { dates: Array.from({ length: 14 }, (_, i) => day(13 - i).slice(0, 10)), truncated: false, buckets: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3], total: 5, latest: day(0) } }),
   );
 }
 
