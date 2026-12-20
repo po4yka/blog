@@ -142,7 +142,7 @@ export function TerminalPrompt({ delay = 0 }: { delay?: number }) {
   );
 
   const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
+    (e: React.SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
       const raw = input.trim();
       if (!raw) return;
@@ -220,7 +220,7 @@ export function TerminalPrompt({ delay = 0 }: { delay?: number }) {
         {displayHistory.map((h, i) => (
           <m.div
             key={i}
-            className="space-y-0.5"
+            className="space-y-0.5 min-w-0 wrap-anywhere"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.15 }}
@@ -236,7 +236,7 @@ export function TerminalPrompt({ delay = 0 }: { delay?: number }) {
 
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
         <span aria-hidden="true" style={{ color: "var(--emphasis)", fontWeight: 500 }}>~$</span>
-        <div className="relative flex-1 border-b border-transparent focus-within:border-emphasis transition-colors duration-150">
+        <div className="relative min-w-0 flex-1 border-b border-transparent focus-within:border-emphasis transition-colors duration-150">
           <input
             id="terminal-input"
             value={input}
@@ -254,7 +254,7 @@ export function TerminalPrompt({ delay = 0 }: { delay?: number }) {
           />
           {suggestion && input && (
             <span
-              className="pointer-events-none absolute top-0 left-0 text-base md:text-mono font-mono whitespace-pre"
+              className="pointer-events-none absolute top-0 left-0 text-base md:text-mono font-mono max-w-full overflow-hidden whitespace-pre"
               style={{ color: "var(--muted-foreground-dim)" }}
               aria-hidden="true"
             >

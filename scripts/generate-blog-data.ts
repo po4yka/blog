@@ -19,6 +19,7 @@ interface FrontMatter {
   tags: string[];
   category: string;
   featured?: boolean;
+  readingTime?: number;
 }
 
 export function countWords(content: string): number {
@@ -227,6 +228,7 @@ function generateBlogPostEntry(entry: BlogEntry, withContent = true): string {
   lines.push(`      "${escapeForDoubleQuotedString(fm.summary)}",`);
   lines.push(`    tags: [${fm.tags.map((t) => `"${escapeForDoubleQuotedString(t)}"`).join(", ")}],`);
   lines.push(`    category: "${escapeForDoubleQuotedString(fm.category)}",`);
+  if (fm.readingTime != null) lines.push(`    readingTime: ${fm.readingTime},`);
   if (fm.featured === true) {
     lines.push("    featured: true,");
   } else if (fm.featured === false) {

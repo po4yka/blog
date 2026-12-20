@@ -56,8 +56,8 @@ const grep: Command = {
       return (
         <div className="space-y-0.5">
           {found.map((p) => (
-            <div key={p.slug} className="flex gap-4">
-              <span className="text-foreground font-medium shrink-0" style={{ minWidth: 140 }}>
+            <div key={p.slug} className="flex flex-wrap gap-x-4 gap-y-0.5 min-w-0 wrap-anywhere">
+              <span className="text-foreground font-medium min-w-0">
                 {p.slug}
               </span>
               <span className="text-muted-foreground">
@@ -70,7 +70,7 @@ const grep: Command = {
     }
 
     if (target === "projects") {
-      const found = projects.filter(
+      const found = projects.map((p) => ctx.getLocale() === "ru" ? { ...p, ...p.ru } : p).filter(
         (p) =>
           matches(p.name, keyword) ||
           matches(p.description, keyword) ||
@@ -84,8 +84,8 @@ const grep: Command = {
       return (
         <div className="space-y-0.5">
           {found.map((p) => (
-            <div key={p.slug} className="flex gap-4">
-              <span className="text-foreground font-medium shrink-0" style={{ minWidth: 140 }}>
+            <div key={p.slug} className="flex flex-wrap gap-x-4 gap-y-0.5 min-w-0 wrap-anywhere">
+              <span className="text-foreground font-medium min-w-0">
                 {p.slug}
               </span>
               <span className="text-muted-foreground">

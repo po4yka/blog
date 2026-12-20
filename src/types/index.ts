@@ -113,6 +113,8 @@ export interface TagStat {
 
 export interface GitHubActivitySummary {
   buckets: number[];
+  dates: string[];
+  truncated: boolean;
   total: number;
   latest: string | null;
 }
@@ -130,6 +132,7 @@ export interface GitHubProjectRelease {
   repo: string;
   /** Non-draft releases, capped at 100 by the upstream page size. */
   count: number;
+  hasMore: boolean;
   tagName: string;
   publishedAt: string;
   url: string;

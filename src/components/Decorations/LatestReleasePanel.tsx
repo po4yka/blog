@@ -31,8 +31,8 @@ type ReleaseState =
   | { status: "loading" | "none" | "unavailable" }
   | { status: "ready"; release: GitHubLatestRelease };
 
-// Fixed body height (three rows plus padding) so the hero strip never shifts.
-const BODY_CLASS = "px-5 py-3 min-h-24";
+// Reserve space for the sample description and the three release rows.
+const BODY_CLASS = "px-5 py-3 min-h-40 lg:min-h-32";
 
 const STATUS_KEY = {
   loading: "release.loading",
@@ -56,11 +56,13 @@ export function LatestReleasePanel({ delay = 0 }: { delay?: number }) {
     });
   }, []);
 
+  const scope = locale === "ru" ? "Среди трёх последних обновлённых репозиториев" : "From the three most recently pushed repositories";
   if (state.status !== "ready") {
     return (
       <PanelShell label={t("release.label")} labelRight={"\u00a0"} delay={delay}>
         <div className={BODY_CLASS}>
           <span className="text-muted-foreground text-mono-sm">{t(STATUS_KEY[state.status])}</span>
+          <p className="text-label text-muted-foreground">{scope}</p>
         </div>
       </PanelShell>
     );
@@ -88,6 +90,7 @@ export function LatestReleasePanel({ delay = 0 }: { delay?: number }) {
         className={`block group relative ${BODY_CLASS}`}
       >
         <div className="space-y-1.5">
+          <p className="text-label text-muted-foreground">{scope}</p>
           <div className="flex items-baseline justify-between gap-4 min-w-0">
             <span className="text-muted-foreground/80 text-mono-sm shrink-0">{t("release.repo")}</span>
             <span className="text-foreground/90 text-mono-sm text-right truncate min-w-0" title={release.repo}>

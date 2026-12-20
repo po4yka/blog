@@ -40,28 +40,36 @@ export function AdminLogin() {
 
   const signingOut = (location.state as { signOut?: boolean } | null)?.signOut === true;
 
+  const [failure, setFailure] = useState<"status" | "logout" | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
+    let active = true;
     if (!signingOut) return;
-    // Clear the flag so a reload or a later sign-in does not sign out again.
-    void logout().then(() => navigate(location.pathname, { replace: true, state: null }));
-  }, [signingOut, logout, navigate, location.pathname]);
+    void logout().then(() => {
+      if (active) navigate(location.pathname, { replace: true, state: null });
+    }).catch(() => {
+      if (active) setFailure("logout");
+    });
+    return () => { active = false; };
+  }, [signingOut, logout, navigate, location.pathname, attempt]);
 
   useEffect(() => {
-    if (isAuthenticated && !signingOut) navigate(target, { replace: true });
-  }, [isAuthenticated, signingOut, navigate, target]);
-
-  useEffect(() => {
-    getPasskeyStatus()
-      .then((s) => {
+    if (signingOut) return;
+    let active = true;
+    if (isAuthenticated) {
+      navigate(target, { replace: true });
+    } else {
+      void getPasskeyStatus().then((s) => {
+        if (!active) return;
         setStatus(s);
-        if (!s.hasPasskey || !webAuthn) setShowPasswordForm(true);
-      })
-      .catch(() => {
-        // Status unknown: offer the password form; the server still decides.
-        setStatus({ hasPasskey: false, allowPassword: true });
-        setShowPasswordForm(true);
+        setShowPasswordForm(!s.hasPasskey || !webAuthn);
+      }).catch(() => {
+        if (active) setFailure("status");
       });
-  }, [webAuthn]);
+    }
+    return () => { active = false; };
+  }, [signingOut, navigate, isAuthenticated, target, webAuthn, attempt]);
 
   const run = async (kind: Exclude<Busy, null>, attempt: () => Promise<{ success: boolean; error?: string }>) => {
     setError(null);
@@ -76,7 +84,7 @@ export function AdminLogin() {
     }
   };
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     void run("password", () => login(password));
   };
@@ -84,28 +92,38 @@ export function AdminLogin() {
   const passkeyReady = !!status?.hasPasskey && webAuthn;
   const passwordForm = showPasswordForm && !!status?.allowPassword;
 
-  const statusLine = !status
-    ? "AUTH · CHECKING"
-    : busy === "passkey"
-      ? "AUTH · WAITING FOR PASSKEY"
-      : busy === "password"
-        ? "AUTH · VERIFYING"
-        : invalidCount > 0
-          ? `AUTH · REFUSED × ${invalidCount}`
-          : "AUTH · READY";
+  function authStatus() {
+    if (failure) return "AUTH · UNAVAILABLE";
+    if (signingOut) return "SIGNING OUT";
+    if (!status) return "AUTH · CHECKING";
+    if (!passkeyReady && !status.allowPassword) return "AUTH · UNAVAILABLE";
+    if (busy === "passkey") return "AUTH · WAITING FOR PASSKEY";
+    if (busy === "password") return "AUTH · VERIFYING";
+    return invalidCount ? `AUTH · REFUSED × ${invalidCount}` : "AUTH · READY";
+  }
 
   return (
-    <AuthShell label="SIGN IN" status={statusLine}>
-      <InfoTable
+    <AuthShell label="SIGN IN" status={authStatus()}>
+      {failure ? (
+        <div role="alert">
+          <p className="mb-4">{failure === "logout"
+            ? "The panel is locked. The server did not confirm sign-out. Your session may still be active."
+            : "Could not load sign-in methods."}</p>
+          <button type="button" className={secondaryButton} style={buttonStyle}
+            onClick={() => { setFailure(null); setAttempt((n) => n + 1); }}>
+            {failure === "logout" ? "Retry sign-out" : "Try again"}
+          </button>
+        </div>
+      ) : !signingOut && <InfoTable
         fieldCodes
         rows={[
           { label: "Passkey", value: status ? (status.hasPasskey ? "registered" : "none registered") : "…" },
           { label: "WebAuthn", value: webAuthn ? "supported" : "not supported here" },
           { label: "Password", value: status ? (status.allowPassword ? "fallback on" : "off") : "…" },
         ]}
-      />
+      />}
 
-      {status && (
+      {status && !signingOut && !failure && (
         <div
           key={invalidCount}
           className={`mt-6 ${invalidCount > 0 ? "form-flash" : ""}`}

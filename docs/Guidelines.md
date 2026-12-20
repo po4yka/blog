@@ -138,7 +138,7 @@ The site should feel like a **well-used workstation**, not a freshly opened one.
 
 **Information density inside operator panels:**
 - IBM 3270-style field codes: `[01] FIELD ......: value` format in InfoTable (fieldCodes mode)
-- Optional status bar at the bottom of a panel (statusLine prop). With `true` it shows `label · 1:1 · main` (just `1:1 · main` when there is no label); pass a string or node for real content. The `-- NORMAL --` / `-- INSERT --` mode text belongs to the global `StatusLine`, not to panels
+- A panel can show the current operation in `statusLine`. Keep the editor mode in the global `StatusLine`. Copyable commands must work in the site terminal.
 - Secondary metadata in panel header right slot: `title | ~/path | branch` (titleExt prop)
 
 **List and content formatting:**
@@ -175,7 +175,7 @@ The site should feel like a **well-used workstation**, not a freshly opened one.
 ## Good layout patterns
 
 - split hero: text + visual / artifact
-- project rows as a tree list with a plate and a hover spec sheet
+- project rows with a visible description and a plate caption only when the plate is visible
 - editorial stacked sections
 - image-text asymmetric modules
 - experience roles on a rail with the dates on the left
@@ -372,8 +372,8 @@ This section should immediately explain who the site belongs to, using the termi
 ### Hero structure
 
 1. **Identity** -- name, role line, short intro, and CTAs.
-2. **`whois` panel** -- `$ cd ~/po4yka && cat identity.md`, then an InfoTable inside the `whois — po4yka` OperatorPanel (numbered `01`, like the plain `01 / IDENTITY` label above the name).
-3. **Operator panels** -- real-data panels (latest post, build, activity, release). Must remain secondary to the identity content.
+2. **Profile panel**. Show company, location, handle and availability once, in an InfoTable.
+3. **Operator panels**. Give the latest article half the desktop strip. Show the activity and release samples beside it. Keep build data on the changelog page.
 
 ### Must include
 

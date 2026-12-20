@@ -8,6 +8,7 @@ const INPUT_FILE = path.resolve("src/content/experience.json");
 const OUTPUT_FILE = path.resolve("src/data/experienceData.ts");
 
 interface RoleJSON {
+  ru: { title: string; description: string; period: string; location: string; highlights: string[] };
   id: string;
   period: string;
   company: string;
@@ -20,6 +21,7 @@ interface RoleJSON {
 }
 
 interface SkillGroupJSON {
+  labelRu: string;
   label: string;
   items: string[];
 }
@@ -50,6 +52,7 @@ function appendStringArrayBlock(lines: string[], label: string, values: string[]
 function generateRoleEntry(r: RoleJSON): string {
   const lines: string[] = [];
   lines.push(`${indent(1)}{`);
+  lines.push(`${indent(2)}ru: ${JSON.stringify(r.ru)},`);
   lines.push(`${indent(2)}id: "${escapeDoubleQuoted(r.id)}",`);
   lines.push(`${indent(2)}period: "${escapeDoubleQuoted(r.period)}",`);
   lines.push(`${indent(2)}company: "${escapeDoubleQuoted(r.company)}",`);
@@ -70,7 +73,7 @@ function generateRoleEntry(r: RoleJSON): string {
 }
 
 function generateSkillEntry(s: SkillGroupJSON): string {
-  return `${indent(1)}{ label: "${escapeDoubleQuoted(s.label)}", items: ${stringifyStringArray(s.items)} },`;
+  return `${indent(1)}{ label: "${escapeDoubleQuoted(s.label)}", labelRu: ${JSON.stringify(s.labelRu)}, items: ${stringifyStringArray(s.items)} },`;
 }
 
 export function generateExperienceDataSource(): string {
@@ -86,11 +89,11 @@ import type { Role, SkillGroup } from "@/types";
 
 export type { Role, SkillGroup };
 
-export const roles: Role[] = [
+export const roles: Array<Role & { ru: { title: string; description: string; period: string; location: string; highlights: string[] } }> = [
 ${roleEntries}
 ];
 
-export const skills: SkillGroup[] = [
+export const skills: Array<SkillGroup & { labelRu: string }> = [
 ${skillEntries}
 ];
 `;

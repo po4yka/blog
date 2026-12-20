@@ -4,14 +4,15 @@ import type { Role, SkillGroup } from "@/types";
 
 export type { Role, SkillGroup };
 
-export const roles: Role[] = [
+export const roles: Array<Role & { ru: { title: string; description: string; period: string; location: string; highlights: string[] } }> = [
   {
+    ru: {"period":"апр 2026 — сейчас","title":"Инженер по ИИ","description":"Разрабатываю Copilot для инвестиционной платформы. Отвечаю за архитектуру ассистента и инфраструктуру для запуска моделей.","highlights":["Разделил задачи между группами по 3–4 агента, чтобы ограничить распространение ошибок. Для координации использую Temporal, LangGraph и PydanticAI.","Вынес расчёты и проверку правил в MCP-серверы на Go и Python.","Сравнил Bifrost, APISIX и Kong и выбрал Bifrost для маршрутизации запросов к моделям.","Развернул Langfuse для анализа запросов и настроил Claude Code для команды."],"location":"Тбилиси, Грузия"},
     id: "garage-ai",
     period: "Apr 2026 — Present",
     company: "Garage IT",
     title: "AI Engineer",
     description:
-      "Building Copilot, a multi-agent assistant for a regulated multi-asset investment platform. Own the agent architecture, self-hosted LLM infrastructure, and AI platform decisions.",
+      "I design Copilot for a regulated investment platform and run the infrastructure that hosts its language models.",
     tags: ["LangGraph", "PydanticAI", "Temporal", "vLLM", "Python"],
     highlights: [
       "Designing a layered multi-agent system with Temporal, LangGraph, and PydanticAI, capped at 3-4 agents per cluster based on error-propagation research",
@@ -22,6 +23,7 @@ export const roles: Role[] = [
     location: "Tbilisi, Georgia",
   },
   {
+    ru: {"period":"дек 2024 — сейчас","title":"Старший Android-разработчик","description":"Переработал главную Activity на 1 500 строк и перевёл выпуск приложения с Ruby на Kotlin. Настроил правила работы с ассистентами для разработки.","highlights":["Разделил главную Activity на 15 независимых плагинов жизненного цикла и исправил более 10 регрессий, приводивших к сбоям.","Унифицировал навигацию в трёх вариантах приложения и перенёс более 80 экранов в общий код.","За восемь недель заменил Fastlane утилитами на Kotlin и включил кеш конфигурации Gradle.","Описал в AGENTS.md правила для Claude Code, Gemini CLI и Codex в трёх репозиториях."],"location":"Тбилиси, Грузия"},
     id: "garage-senior",
     period: "Dec 2024 — Present",
     company: "Garage IT",
@@ -38,6 +40,7 @@ export const roles: Role[] = [
     location: "Tbilisi, Georgia",
   },
   {
+    ru: {"period":"ноя 2022 — дек 2024","title":"Android-разработчик","description":"Работал над инвестиционным приложением для трёх регулируемых рынков. Отвечал за сборку, выпуск версий и внутренние инструменты.","highlights":["За два года разделил монолит на более чем 15 модулей Gradle.","Руководил переходом с RxJava на корутины Kotlin в слое данных. Миграцию включали через Firebase Remote Config.","За шесть недель написал бота для управления CI/CD из Slack на Python, Flask и Slack Bolt."],"location":"Тбилиси, Грузия"},
     id: "garage-android",
     period: "Nov 2022 — Dec 2024",
     company: "Garage IT",
@@ -53,12 +56,13 @@ export const roles: Role[] = [
     location: "Tbilisi, Georgia",
   },
   {
+    ru: {"period":"фев 2022 — ноя 2022","title":"Android-разработчик","description":"Разрабатывал Клипы внутри основного приложения ВКонтакте.","highlights":["Руководил разделением монолита Клипов на отдельные SDK.","Внедрил управление зависимостями через собственную обёртку над Dagger 2.","С помощью Android Profiler сократил время отклика на 2% и потребление памяти на 11%."],"location":"Санкт-Петербург, Россия"},
     id: "vk-mid",
     period: "Feb 2022 — Nov 2022",
     company: "VK",
     title: "Android Developer",
     description:
-      "Middle Android Developer on VK Clips, a short-form video product inside the VK super-app.",
+      "I worked on VK Clips inside the main VK app.",
     tags: ["Kotlin", "Dagger 2", "Material Design", "Modularization"],
     highlights: [
       "Led the transition from a monolithic codebase to a modularized architecture, splitting VK Clips into separate SDKs",
@@ -68,12 +72,13 @@ export const roles: Role[] = [
     location: "Saint Petersburg, Russia",
   },
   {
+    ru: {"period":"мар 2021 — фев 2022","title":"Младший Android-разработчик","description":"Работал над интерфейсом и настройками приватности VK Клипов.","highlights":["Ускорил работу ключевых элементов интерфейса на 30%. Это помогло увеличить удержание пользователей на 20%.","Реализовал управление приватностью и данными пользователей для видео.","Разработал интерфейс видеоподборок. Вовлечённость выросла на 7%."],"location":"Санкт-Петербург, Россия"},
     id: "vk-junior",
     period: "Mar 2021 — Feb 2022",
     company: "VK",
     title: "Junior Android Developer",
     description:
-      "Junior Android Developer on VK Clips, a short-form video service at VK.",
+      "I built the video collections interface and privacy controls for VK Clips.",
     tags: ["Kotlin", "Android SDK", "UI Performance"],
     highlights: [
       "Accelerated key UI elements by 30%, contributing to a 20% increase in user retention",
@@ -83,6 +88,7 @@ export const roles: Role[] = [
     location: "Saint Petersburg, Russia",
   },
   {
+    ru: {"period":"фев 2021 — июн 2021","title":"Стажёр по Android-разработке","description":"На стажировке занимался автоматизацией тестов и кроссплатформенной разработкой.","highlights":["Сделал Android-приложение для D&D с характеристиками персонажей, справочником и виртуальными кубиками.","Работал в команде из четырёх человек по Agile."],"location":"Санкт-Петербург, Россия"},
     id: "epam",
     period: "Feb 2021 — Jun 2021",
     company: "EPAM Systems",
@@ -97,6 +103,7 @@ export const roles: Role[] = [
     location: "Saint Petersburg, Russia",
   },
   {
+    ru: {"period":"сен 2020 — мар 2021","title":"Младший Android-разработчик, неполный день","description":"Сделал Android-приложение для университетских курсов на Kotlin с архитектурой MVVM.","highlights":["Использовал раннюю версию Jetpack Compose, LiveData и Data Binding. Обучил пятерых коллег работе с Jetpack.","Подключил Moodle через REST API и корутины Kotlin.","За первый месяц приложением пользовались более 50 студентов. 75% отзывов были положительными."],"location":"Санкт-Петербург, Россия"},
     id: "leti",
     period: "Sep 2020 — Mar 2021",
     company: "LETI",
@@ -113,12 +120,12 @@ export const roles: Role[] = [
   },
 ];
 
-export const skills: SkillGroup[] = [
-  { label: "Languages", items: ["Kotlin", "Python", "Go", "Rust", "TypeScript"] },
-  { label: "Android", items: ["Jetpack Compose", "Coroutines/Flow", "Koin", "OkHttp/Retrofit", "Gradle", "KSP", "R8"] },
-  { label: "iOS", items: ["Swift", "SwiftUI"] },
-  { label: "AI/ML", items: ["LangGraph", "PydanticAI", "Temporal", "vLLM", "Langfuse", "MCP", "Claude Code", "PyTorch", "On-device ML"] },
-  { label: "Backend", items: ["Flask", "FastAPI", "Slack Bolt", "Google Play API", "Firebase"] },
-  { label: "DevOps", items: ["GitLab CI", "Docker", "Kubernetes", "Helm", "OpenTelemetry", "GKE"] },
-  { label: "Tools", items: ["Android Studio", "Obsidian", "Git", "Macrobenchmark", "Baseline Profiles"] },
+export const skills: Array<SkillGroup & { labelRu: string }> = [
+  { label: "Languages", labelRu: "Языки", items: ["Kotlin", "Python", "Go", "Rust", "TypeScript"] },
+  { label: "Android", labelRu: "Android", items: ["Jetpack Compose", "Coroutines/Flow", "Koin", "OkHttp/Retrofit", "Gradle", "KSP", "R8"] },
+  { label: "iOS", labelRu: "iOS", items: ["Swift", "SwiftUI"] },
+  { label: "AI/ML", labelRu: "ИИ и машинное обучение", items: ["LangGraph", "PydanticAI", "Temporal", "vLLM", "Langfuse", "MCP", "Claude Code", "PyTorch", "On-device ML"] },
+  { label: "Backend", labelRu: "Бэкенд", items: ["Flask", "FastAPI", "Slack Bolt", "Google Play API", "Firebase"] },
+  { label: "DevOps", labelRu: "DevOps", items: ["GitLab CI", "Docker", "Kubernetes", "Helm", "OpenTelemetry", "GKE"] },
+  { label: "Tools", labelRu: "Инструменты", items: ["Android Studio", "Obsidian", "Git", "Macrobenchmark", "Baseline Profiles"] },
 ];

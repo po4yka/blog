@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, adminFetch, onUnauthorized } from "@/admin/api";
+import { ApiError, adminFetch, logout, onUnauthorized } from "@/admin/api";
 
 const storage = new Map<string, string>();
 vi.stubGlobal("sessionStorage", {
@@ -31,5 +31,25 @@ describe("adminFetch on 401", () => {
     await expect(adminFetch("posts")).rejects.toMatchObject({ status: 503 });
     expect(listener).not.toHaveBeenCalled();
     unsubscribe();
+  });
+});
+
+describe("sign-out confirmation", () => {
+  it.each([204, 401, 503, 0])("locks the UI and reports the actual outcome for %i", async (status) => {
+    storage.set("admin_authenticated", "1");
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      if (!status) throw new Error("offline");
+      return new Response(null, { status });
+    }));
+    const lock = vi.fn();
+    const unsubscribe = onUnauthorized(lock);
+    try {
+      if (status === 204 || status === 401) await expect(logout()).resolves.toBeUndefined();
+      else await expect(logout()).rejects.toThrow();
+      expect(lock).toHaveBeenCalledOnce();
+      expect(storage.has("admin_authenticated")).toBe(false);
+    } finally {
+      unsubscribe();
+    }
   });
 });

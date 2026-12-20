@@ -16,7 +16,7 @@ interface GitHubRelease {
 }
 
 const CACHE_TTL_S = 1800; // 30 minutes
-const CACHE_KEY = `https://api.github.com/users/${GITHUB_USERNAME}/repos:project-releases`;
+const CACHE_KEY = `https://api.github.com/users/${GITHUB_USERNAME}/repos:project-releases-v2`;
 const REPO_LINK = new RegExp(`^https://github\\.com/${GITHUB_USERNAME}/([^/#?]+)/?$`, "i");
 
 /** Repos referenced from the projects list; one upstream call per repo on a cache miss. */
@@ -33,13 +33,14 @@ function projectRepos(): string[] {
 
 async function fetchReleases(repo: string, headers: Record<string, string>): Promise<GitHubProjectRelease | null> {
   const res = await fetchUpstream(`https://api.github.com/repos/${GITHUB_USERNAME}/${repo}/releases?per_page=100`, { headers });
-  if (!res) return null;
+  if (!res) throw new Error("Release lookup failed");
   const releases = ((await res.json()) as GitHubRelease[]).filter((r) => !r.draft);
   const latest = releases[0];
   if (!latest) return null;
   return {
     repo,
     count: releases.length,
+    hasMore: /rel="next"/.test(res.headers?.get("link") ?? ""),
     tagName: latest.tag_name,
     publishedAt: latest.published_at,
     url: latest.html_url,
@@ -70,8 +71,9 @@ export const GET: APIRoute = async () => {
     byRepo[repo] = r?.status === "fulfilled" ? r.value : null;
   });
 
+  const partial = results.some((result) => result.status === "rejected");
   const response = Response.json(byRepo, {
-    headers: { "Cache-Control": `public, max-age=${CACHE_TTL_S}`, "X-Cache": "MISS" },
+    headers: { "Cache-Control": `public, max-age=${partial ? 60 : CACHE_TTL_S}`, "X-Cache": "MISS" },
   });
   await cfCachePut(CACHE_KEY, response.clone());
   return response;

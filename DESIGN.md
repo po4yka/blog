@@ -158,7 +158,7 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 - Header row: 32px tall, hairline `border-bottom: 1px solid var(--rule)`
 - Header left: `<span class="label-meta">{sectionNumber} / {LABEL}</span>`
 - Header right: `titleExt` in `--font-mono` 11px `--muted-foreground-dim`
-- Opt-in prop: `statusLine` (vim-style bottom bar)
+- Use `statusLine` only for an actual operation status. Show a copyable command only if the terminal accepts it. Report success after the clipboard write completes.
 
 **Terminal kit** (`src/components/Terminal/`)
 - `Em` is emphasis text: `--emphasis` at weight 500 (`Terminal/ui.tsx`).
@@ -261,9 +261,9 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 - Component: `src/components/ui/Plate.tsx`, on the home project rows (32px) and on `/projects` entries (96px, 12 px a cell, so each entry opens with its mark at the size of a real identity plate). Hidden below `sm`
 - Source: `plateArt` in `src/lib/plate.ts`, rendered as an inline SVG in the server HTML. Each is an 8x8 1-bit mark: a silhouette plus an ordered-dithered inside (`ditherField` in `src/lib/dither.ts`), mirrored on the vertical axis
-- Seeds (rule A8): the project's first platform picks the silhouette (backend: a rack, tooling: a hex nut, android: a phone, web: a browser window, anything else: a diamond), so projects of one kind look related; the FNV-1a hash of the slug picks the inside. A plate is an identity mark, not a metric. Its caption prints both seeds as `<kind> · seed <slug>`; the slug is text, because a hex digest beside a year reads as a commit hash (the `/projects` meta row and the `MARK` line of the home spec sheet)
+- Seeds (rule A8): the project's first platform picks the silhouette (backend: a rack, tooling: a hex nut, android: a phone, web: a browser window, anything else: a diamond), so projects of one kind look related; the FNV-1a hash of the slug picks the inside. A plate is an identity mark, not a metric. Its caption prints both seeds as `<kind> · seed <slug>`; the slug is text, because a hex digest beside a year reads as a commit hash on `/projects` and the home page. Hide the caption when the plate is hidden
 - Colour: the strokes are `currentColor`, so a plate is `var(--foreground)` at reduced opacity in both themes, with no fill colour of its own
-- Hover and keyboard focus (rule A3): the pixels a higher density adds dissolve in one Bayer rank at a time (`plate-late`, 40 ms per rank), by opacity alone; they leave at once. The caption decodes at the same moment (`data-decode="hover"`, see "Decode"). On the home rows the description and a spec sheet (`STACK`, `PLATFORMS`, `REPO` when a GitHub link exists, `MARK`) share one grid cell and swap by opacity, so the row height never changes. The spec sheet repeats `projects.json` fields and is `aria-hidden`
+- Hover and keyboard focus (rule A3): the pixels a higher density adds dissolve in one Bayer rank at a time (`plate-late`, 40 ms per rank), by opacity alone; they leave at once. The caption decodes at the same moment (`data-decode="hover"`, see "Decode"). Home rows keep the name, year and description visible. The project page groups implementation notes and tools under a native disclosure. Links stay visible.
 - Budget: 0 KB runtime JS beyond the decode script, under 1 KB of markup per plate
 
 ### Not Found Page
@@ -292,7 +292,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 ### Activity Heatmap and Sparkline
 
-- Components: `ActivityCalendar` (home, 53 weeks) and `ActivitySparkline` (hero strip, 14 days) in `src/components/Decorations/`. Data: `/api/github/calendar` is the GitHub contribution calendar (GraphQL `contributionsCollection`, needs `GITHUB_TOKEN`; dates are in the GitHub profile time zone, so the grid can differ from the profile graph by a day at the edges); `/api/github/events` is the latest 100 public GitHub events. The heatmap header says "GitHub contributions"
+- Components: `ActivityCalendar` (home, 53 weeks) and `ActivitySparkline` (hero strip, up to 14 UTC dates) in `src/components/Decorations/`. Data: `/api/github/calendar` is the GitHub contribution calendar (GraphQL `contributionsCollection`, needs `GITHUB_TOKEN`; dates are in the GitHub profile time zone, so the grid can differ from the profile graph by a day at the edges); `/api/github/events` returns at most 100 public GitHub events. If a full page ends inside the date range, show only the observed dates, label the sample, mark the first count as a lower bound and omit the average. The heatmap header says "GitHub contributions"
 - Heatmap: one `aria-hidden` SVG of 13px cells on a 16px pitch, Sunday-first columns; days after today are not drawn. The SVG stretches to the panel width and never renders below 1:1; a narrower panel scrolls the grid, starting at today. A month label that starts in the last two columns is dropped so it is never cut off. The sparkline is one SVG path with the latest value labelled `TODAY n`
 - Readout: a mono line above the chart shows the hovered or focused day (`MAR 14 · 3 CONTRIBUTIONS` on the heatmap, `· 3 EVENTS` on the sparkline), and the totals otherwise. The chart is one tab stop; arrow keys, Home and End move a cursor (a 1.5px outline on a cell, or a 1px guide on the sparkline). A visually hidden table holds every value for screen readers
 - States: the frame and chart box render before data arrives, so the height never changes. Loading and fetch failure show `LOADING` or `ACTIVITY UNAVAILABLE` in the readout, inside the same frame
@@ -300,7 +300,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 ### Experience Timeline
 
-- Component: the role list in `ExperiencePageIsland.tsx` (`/experience`), an `ol` inside the `resume.log` panel
+- Component: the role list in `ExperiencePageIsland.tsx` (`/experience`), an `ol` inside the work history panel
 - Rail: one 1px `var(--border)` hairline through a 9px square node per role. The node is filled with `var(--foreground)` while the role runs (`— Present`), hollow otherwise. Both are `aria-hidden`; the dates are text
 - From `sm`: a 9rem date column (start, end, location in mono) left of the rail, and the title, company and body right of it. Below `sm`: the rail sits at the left edge, and the dates stack above the title
 - No motion on the rail
@@ -348,7 +348,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - Source: `CoverArt` (`src/components/blog/CoverArt.tsx`) renders `coverArt` from `src/lib/cover.ts` as an inline SVG in the server HTML: a 184x20 1-bit minimap, one group per block, its pixels split by Bayer rank and its rule or frame as one stroke. `coverPixels` gives the same pixels as a raster for the OG card
 - Seed (rule A8): the post's outline, read from its MDX by `articleOutline` in `scripts/generate-blog-data.ts` and stored as `outline` in `blogData.ts` (tokens such as `h2 p38 f14 c6`). The x axis is reading order. Each block takes columns in proportion to its estimated rendered height in lines (prose and lists from their word count, code from its line count, a figure 14 lines), at least 3 columns, with one paper column between blocks
 - Marks: an h2 is a full-height 1-column rule, an h3 a shorter one, deeper headings match the content height; prose is a light ordered dither, code a dense one, a list rows of dots, a figure an empty frame. One cover per language, like the OG images
-- Section numbers: under the cover, `01`, `02`... in `.label-meta` at the column of each h2 rule, each a link to its heading (the h2 items of the TOC). A number closer than 12 columns to the previous one is left out; its rule stays
+- Each visible section number links to its heading. Below `sm` the numbers wrap in separate 44 × 44 px targets. At wider sizes align the numbers to the cover columns. Omit a number within 12 columns of its predecessor and keep its rule.
 - Caption: `cover: <words>, <sections>, <figures>, <code blocks>` in `.label-meta`, with localized plurals; a kind the post does not have is left out
 - Colour: strokes in `currentColor` at `var(--foreground)` 60%
 - Print-in (once, on load): rules draw top to bottom (`cover-stroke`, `--dur-base`, `--ease-step-8`), frames trace round 160 ms later, then the dither appears rank by rank, sparse pixels first (`dither-in`, 30 ms per rank), each block delayed by its position, so the cover prints in reading order in about 900 ms. Dense code settles last. A post opened from the blog list does not print again (`html[data-cover-arrived]`)
@@ -387,14 +387,14 @@ Two styles, both flat with a `2px` radius (never pill-shaped):
 - **Whitespace:** generous. Panels need breathing room. Never pack sections tightly.
 
 **Grid column assignments:**
-- Hero: from 1024px the name is one line across cols 1–12 (it is the page's one display moment and the only element that uses the full grid as type); under it, identity (role, intro, meta strip, CTAs) cols 1–7 and the `whois` spec-sheet panel cols 8–12; a 4-up strip of real-data panels (latest post, build, activity, release) sits below the split. Only the two content panels render on mobile. The name is on two lines (given name, family name) at `--step-6` (`.display-name`). The hero is static server markup in `src/components/Hero/` with no island on the identity path, so the name is in the HTML in both languages and the `h1` paints at once with no reveal. Only `ActivitySparkline` and `LatestReleasePanel` (both `client:visible`) are islands; the sparkline draws its dated labels only after its data arrives, so the static HTML never bakes in the build date. Both fetch from GitHub, and neither hydrates on mobile, where both are hidden
+- Hero: from 1024px the name is one line across cols 1–12 (it is the page's one display moment and the only element that uses the full grid as type); under it, identity (role, intro, meta strip, CTAs) cols 1–7 and the `whois` spec-sheet panel cols 8–12; the latest post spans half the strip beside GitHub activity and releases. Below `sm` only the post remains. The build panel follows the release notes on `/changelog`. The name is on two lines (given name, family name) at `--step-6` (`.display-name`). The hero is static server markup in `src/components/Hero/` with no island on the identity path, so the name is in the HTML in both languages and the `h1` paints at once with no reveal. Only `ActivitySparkline` and `LatestReleasePanel` (both `client:visible`) are islands; the sparkline draws its dated labels only after its data arrives, so the static HTML never bakes in the build date. Both fetch from GitHub, and neither hydrates on mobile, where both are hidden
 - Blog post: two-track layout on `lg+` — article column (capped at 46rem prose) + `14rem` sticky TOC sidebar (`lg:grid-cols-[minmax(0,1fr)_14rem] gap-10`). Below `lg` the sidebar hides and the article spans full width of the `LessViewer` panel, prose still capped at 46rem. The TOC is built at build time from the headings, so it is in the static HTML. On `lg+` the active item shows a 1px `--emphasis` line on its left edge that grows with the scroll position inside that section (`--section-progress`). Below `lg` a fixed bottom bar shows the active section and a "Contents" button that opens a native `<dialog>` bottom sheet with the same list. A 1px reading progress rail (`.progress-rail`) at the top of the viewport shows the scroll position of the post. The post body has no entrance fade (`LessViewer instant`), because it is the largest contentful paint element. On touch devices (`hover: none`) the heading permalinks are always visible and have a 44px tap target.
-- Project list: a single-column tree list on the home page; on `/projects` a sticky index (3 cols) beside the entry list (9 cols)
+- Project list: a single column on the home page and on `/projects` a sticky index (3 cols) beside the entry list (9 cols)
 - Experience timeline: a 9rem date column left of the rail, entries right of it (see "Experience Timeline")
 
 **Good layout patterns:**
 - Split hero: identity display + operator sidebar (desktop only)
-- Project rows as a tree list with a plate and a hover spec sheet
+- Project rows with a short description and a plate with its caption from `sm`
 - Experience roles on a rail with the dates on the left
 - Editorial stacked blog list with strong metadata
 
@@ -498,9 +498,9 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 | Element | Mobile | Desktop |
 |---------|--------|---------|
 | Hero `whois` panel | Stacked below the identity | Cols 8–12 |
-| Hero panel strip | Latest post and build only; the GitHub-fed sparkline and release panel are hidden below `sm` | 4-up strip below the split |
+| Hero panel strip | Latest post only below `sm` | Latest post on the left, activity above releases on the right |
 | Hero layout | Stacked, identity-first, two-line name | One-line display name across 12 columns; under it identity text left + `whois` right |
-| Projects | Single-column tree list (home), entry list (`/projects`) | Tree list (home); sticky index plus entry list (`/projects`) |
+| Projects | Single column, with technical details on `/projects` | Plates and captions on both lists, sticky index on `/projects` |
 | Navigation | Hamburger → `var(--mobile-menu-bg)` overlay | Horizontal with border-bottom rule |
 | Blog post body | Full width, prose capped at 46rem; fixed bottom TOC bar with a bottom sheet | Article + 14rem sticky TOC; prose capped at 46rem |
 | Font size | Same on every width: 15px compact / 16px default / 17px large (Settings) | Same |

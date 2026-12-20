@@ -9,13 +9,18 @@ import {
   getPasskeyAuthOptions,
   verifyPasskeyAuth,
 } from "@/admin/api";
+import { useQueryClient } from "@tanstack/react-query";
 import { startAuthentication } from "@simplewebauthn/browser";
 
 export function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState(checkAuth);
 
   // An expired session answers 401; without this the pages stayed up and showed the raw error.
-  useEffect(() => onUnauthorized(() => setIsAuthenticated(false)), []);
+  const client = useQueryClient();
+  useEffect(() => onUnauthorized(() => {
+    setIsAuthenticated(false);
+    client.clear();
+  }), [client]);
 
   const login = useCallback(async (password: string): Promise<{ success: boolean; error?: string }> => {
     try {

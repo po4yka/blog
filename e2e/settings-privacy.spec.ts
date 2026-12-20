@@ -44,11 +44,11 @@ test.describe("settings at 375px", () => {
   test("reset keeps its label and announces the result in a status line", async ({ page }) => {
     await page.goto("/settings/");
     await expect(page.locator('astro-island[component-url*="SettingsIsland"]')).not.toHaveAttribute("ssr", { timeout: 10_000 });
-    const reset = page.getByRole("button", { name: "$ reset --defaults" });
+    const reset = page.getByRole("button", { name: "Reset preferences" });
     const box = (await reset.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
     await reset.click();
-    await expect(reset).toHaveText("$ reset --defaults");
+    await expect(reset).toHaveText("Reset preferences");
     await expect(page.getByRole("status")).toHaveText(/restored/i);
   });
 });

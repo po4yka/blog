@@ -1,20 +1,8 @@
 import { projects } from "@/data/projectsData";
-import { Tag } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
-import { T } from "./ui/T";
+import { Localized, T, TCount } from "./ui/T";
 import { Plate } from "./ui/Plate";
 import { plateCaption } from "@/lib/plate";
-
-/** "owner/name" of the first GitHub link, or undefined: the spec sheet prints only real fields. */
-function repoOf(links: { href: string }[]): string | undefined {
-  for (const { href } of links) {
-    const m = /^https:\/\/github\.com\/([^/#?]+\/[^/#?]+)/.exec(href);
-    if (m) return m[1];
-  }
-  return undefined;
-}
-
-const SPEC_KEY = "text-muted-foreground-dim mr-2";
 
 /** Server-only (no client directive): static HTML with both languages, no JS. */
 export function Projects() {
@@ -27,87 +15,32 @@ export function Projects() {
         number="04"
         label="PROJECTS"
         heading={<T k="projects.heading" />}
-        meta={`${projects.length} RECORDS`}
+        meta={<TCount n={projects.length} forms={{ en: ["project", "projects"], ru: ["проект", "проекта", "проектов"] }} />}
         id="projects-heading"
       />
       <div className="col-body space-y-0">
-          {homeProjects.map((project, i) => {
-            const isLast = i === homeProjects.length - 1;
-            const branch = isLast ? "└──" : "├──";
-            const cont = isLast ? "   " : "│  ";
-            return (
-            <a
-              key={project.slug}
-              href={`/projects#${project.slug}`}
-              className="group flex items-start gap-2 py-4 border-b border-border last:border-b-0 -mx-2 px-2 hover:bg-card transition-colors duration-150 rounded-[2px]"
-            >
-              <Plate slug={project.slug ?? project.id} platform={project.platforms[0]} size={32} className="hidden sm:block mt-0.5" />
+        {homeProjects.map((project) => (
+          <a
+            key={project.slug}
+            href={`/projects#${project.slug}`}
+            className="group flex items-start gap-2 py-4 border-b border-border last:border-b-0 -mx-2 px-2 hover:bg-card transition-colors duration-150 rounded-[2px]"
+          >
+            <Plate slug={project.slug ?? project.id} platform={project.platforms[0]} size={32} className="hidden sm:block mt-0.5" />
 
-              {/* Tree branch prefix */}
-              <span
-                className="shrink-0 text-muted-foreground-dim transition-colors duration-200 font-mono text-mono-sm pt-0.5 select-none"
-                aria-hidden="true"
-              >
-                {branch}
-              </span>
-
-              {/* Content */}
-              <div className="flex-1 min-w-0">
-                {/* First line: platform · name · year */}
-                <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-muted-foreground font-mono text-mono-sm shrink-0 letter-wide" aria-hidden="true">
-                    [{project.platforms[0]?.toLowerCase() ?? ""}]
-                  </span>
-                  <span className="text-foreground/80 group-hover:text-foreground transition-colors duration-200 truncate text-sm font-sans">
-                    {project.name}
-                  </span>
-                  <span className="text-muted-foreground-dim font-mono text-mono-sm" aria-hidden="true">·</span>
-                  <span className="text-muted-foreground font-mono text-mono-sm shrink-0">{project.year}</span>
-                  {project.featured && (
-                    <>
-                      <span className="text-muted-foreground-dim font-mono text-mono-sm" aria-hidden="true">·</span>
-                      <Tag variant="highlight"><T k="projects.featured" /></Tag>
-                    </>
-                  )}
-                </div>
-                {/* Second line: continuation + description */}
-                <div className="flex items-start gap-1.5 mt-0.5">
-                  <span
-                    className="shrink-0 text-muted-foreground-dim font-mono text-mono-sm select-none"
-                    aria-hidden="true"
-                  >
-                    {cont} └─
-                  </span>
-                  {/* Description first, spec sheet under it; both stay visible on hover and focus. */}
-                  <div className="min-w-0 flex-1 max-w-[70ch]">
-                    <p className="text-muted-foreground font-sans text-sm leading-[1.55] line-clamp-2">
-                      {project.description}
-                    </p>
-                    {/* overflow-wrap: anywhere lets the unbroken REPO path wrap at 320px instead of widening the page. */}
-                    <dl className="mt-1.5 m-0 font-mono text-mono-sm leading-[1.55] text-muted-foreground min-w-0 [overflow-wrap:anywhere]">
-                      <div>
-                        <dt className={`inline ${SPEC_KEY}`}>STACK</dt>
-                        <dd className="inline m-0">{project.tags.join(" · ")}</dd>
-                      </div>
-                      <div>
-                        <dt className={`inline ${SPEC_KEY}`}>PLATFORMS</dt>
-                        <dd className="inline m-0 mr-3">{project.platforms.join(" / ")}</dd>
-                        {repoOf(project.links) && (
-                          <>
-                            <dt className={`inline ${SPEC_KEY}`}>REPO</dt>
-                            <dd className="inline m-0 mr-3">{repoOf(project.links)}</dd>
-                          </>
-                        )}
-                        <dt className={`inline ${SPEC_KEY}`}>MARK</dt>
-                        <dd className="inline m-0" data-decode="hover">{plateCaption(project.slug ?? project.id, project.platforms[0])}</dd>
-                      </div>
-                    </dl>
-                  </div>
-                </div>
+            <div className="flex-1 min-w-0 wrap-anywhere">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-medium group-hover:underline underline-offset-4">{project.name}</span>
+                <span className="label-meta">{project.year}</span>
               </div>
-            </a>
-            );
-          })}
+              <p className="mt-1 text-muted-foreground text-sm leading-relaxed max-w-[70ch]">
+                <Localized en={project.description} ru={project.ru.description} />
+              </p>
+              <span className="hidden sm:block mt-2 label-meta text-muted-foreground-dim" data-decode="hover">
+                {plateCaption(project.slug ?? project.id, project.platforms[0])}
+              </span>
+            </div>
+          </a>
+        ))}
       </div>
 
       {/* View all link */}

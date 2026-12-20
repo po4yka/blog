@@ -22,7 +22,7 @@ const CACHE_TTL_S = 1800; // 30 minutes
 const MAX_REPOS_TO_CHECK = 3;
 const REPOS_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=10`;
 // Distinct cache key so it doesn't collide with the repos.ts cache entry.
-const CACHE_KEY = REPOS_URL + ":latest-release";
+const CACHE_KEY = REPOS_URL + ":latest-release-v2";
 
 async function findLatestRelease(
   repos: GitHubRepo[],
@@ -36,29 +36,27 @@ async function findLatestRelease(
 
   const releaseResults = await Promise.allSettled(
     repos.slice(0, MAX_REPOS_TO_CHECK).map(async (repo) => {
-      // A repo without releases answers 404, which is remembered like a failure: still no release.
-      const res = await fetchUpstream(
-        `https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/releases/latest`,
-        { headers: requestHeaders },
-      );
-
-      if (res) {
-        const release = (await res.json()) as GitHubRelease;
-        return {
-          repo: repo.name,
-          tagName: release.tag_name,
-          name: release.name,
-          publishedAt: release.published_at,
-          url: release.html_url,
-        };
+      const url = `https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/releases/latest`;
+      const res = await fetchUpstream(url, { headers: requestHeaders }, url, true);
+      if (!res) throw new Error("Release lookup failed");
+      if (res.status === 404) {
+        await res.body?.cancel();
+        return null;
       }
-
-      return null;
+      const release = (await res.json()) as GitHubRelease;
+      return {
+        repo: repo.name,
+        tagName: release.tag_name,
+        name: release.name,
+        publishedAt: release.published_at,
+        url: release.html_url,
+      };
     }),
   );
 
   return releaseResults.reduce<GitHubLatestRelease | null>((latest, result) => {
-    if (result.status !== "fulfilled" || !result.value) {
+    if (result.status === "rejected") throw result.reason;
+    if (!result.value) {
       return latest;
     }
 
@@ -90,14 +88,16 @@ export const GET: APIRoute = async () => {
 
   const reposRes = await fetchUpstream(REPOS_URL, { headers: requestHeaders });
 
-  if (!reposRes) {
+  let release: GitHubLatestRelease | null;
+  try {
+    if (!reposRes) throw new Error("Repository lookup failed");
+    release = await findLatestRelease(await reposRes.json() as GitHubRepo[], authHeader);
+  } catch {
     return Response.json(null, {
-      headers: { "Cache-Control": "public, max-age=60", "X-Cache": "MISS" },
+      status: 503,
+      headers: { "Cache-Control": "no-store", "X-Cache": "MISS" },
     });
   }
-
-  const repos = (await reposRes.json()) as GitHubRepo[];
-  const release = await findLatestRelease(repos, authHeader);
 
   const response = Response.json(release, {
     headers: { "Cache-Control": `public, max-age=${CACHE_TTL_S}`, "X-Cache": "MISS" },

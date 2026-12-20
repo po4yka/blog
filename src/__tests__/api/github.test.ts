@@ -93,6 +93,23 @@ describe("GET /api/github/events", () => {
 
   const ctx = { request: new Request("http://localhost/api/github/events") } as import("astro").APIContext;
 
+  it("uses UTC midnights and does not fill unknown days on a full page", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-05-01T00:05:00Z"));
+      const events = Array.from({ length: 100 }, (_, i) => ({
+        created_at: i ? "2026-04-30T23:59:00Z" : "2026-05-01T00:01:00Z",
+      }));
+      mockFetch.mockResolvedValueOnce(Response.json(events));
+      const GET = await getHandler();
+      expect(await (await GET(ctx)).json()).toMatchObject({
+        truncated: true, dates: ["2026-04-30", "2026-05-01"], buckets: [99, 1], total: 100,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("aggregates events into 14-day buckets", async () => {
     const now = new Date();
     const events = [
@@ -219,6 +236,15 @@ describe("GET /api/github/latest-release", () => {
     expect(mockFetch).toHaveBeenCalledTimes(3);
   });
 
+  it("does not report an outage as an empty release history", async () => {
+    const GET = await getHandler();
+    mockFetch.mockResolvedValueOnce(Response.json([{ name: "one" }, { name: "two" }]))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    expect((await GET(ctx)).status).toBe(503);
+    expect([...cacheStore.keys()].every((key) => key.includes("upstream-failed"))).toBe(true);
+  });
+
   it("returns null when no repos have releases", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
@@ -243,8 +269,26 @@ describe("GET /api/github/commits", () => {
 
   // Shape of GET /search/commits as returned by GitHub (fields the route reads).
   function searchItem(sha: string, message: string, date: string, repo = "po4yka/blog") {
-    return { sha, html_url: `https://github.com/${repo}/commit/${sha}`, commit: { message, author: { date } } };
+    return { repository: { private: false }, sha, html_url: `https://github.com/${repo}/commit/${sha}`, commit: { message, author: { date } } };
   }
+
+  it("publishes and caches only explicitly public summaries without credentials", async () => {
+    setMockEnv({ GITHUB_TOKEN: "test-token" });
+    const hit = searchItem("abc1234567", "subject\n\nbody", new Date().toISOString());
+    mockFetch.mockResolvedValueOnce(Response.json({ items: [
+      { ...hit, repository: { private: true } },
+      { ...hit, repository: { private: false, visibility: "internal" } },
+      { ...hit, repository: undefined }, hit,
+    ] }));
+    const GET = await getHandler();
+    const first = await (await GET(ctx)).json();
+    expect(first).toEqual([{ hash: "abc1234", msg: "subject", date: "just now", url: hit.html_url }]);
+    expect(mockFetch.mock.calls[0]![1].headers).not.toHaveProperty("Authorization");
+    expect(await [...cacheStore.values()][0]!.clone().json()).toEqual(first);
+    expect(await (await GET(ctx)).json()).toEqual(first);
+    expect(mockFetch).toHaveBeenCalledOnce();
+    resetMockEnv();
+  });
 
   it("maps commit search results to short hash, first line, relative date and URL", async () => {
     const now = Date.now();
@@ -567,9 +611,23 @@ describe("GitHub upstream failures", () => {
     expect(releaseCalls()).toBeGreaterThan(0);
     const first = releaseCalls();
 
-    // The aggregate is cached too; drop it so only the failure entries remain.
+    // The failed aggregate must not be cached as an empty release history.
     for (const key of [...cacheStore.keys()]) if (!key.includes("upstream-failed")) cacheStore.delete(key);
     await GET(ctx);
     expect(releaseCalls()).toBe(first);
+  });
+});
+
+describe("project release counts", () => {
+  it("marks a paginated count and gives partial results only a short cache lifetime", async () => {
+    const { GET } = await import("@/pages/api/github/releases");
+    mockFetch.mockImplementation(async (url: string) =>
+      url.includes("/RIPDPI/")
+        ? Response.json(Array.from({ length: 100 }, () => ({ draft: false, tag_name: "v1" })),
+          { headers: { Link: '<https://example.com/page2>; rel="next"' } })
+        : new Response(null, { status: 503 }));
+    const response = await GET({} as import("astro").APIContext);
+    expect((await response.json()).RIPDPI).toMatchObject({ count: 100, hasMore: true });
+    expect(response.headers.get("Cache-Control")).toContain("max-age=60");
   });
 });

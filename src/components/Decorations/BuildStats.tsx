@@ -64,11 +64,6 @@ export function BuildStats({ delay = 0 }: { delay?: number }) {
   return (
     <PanelShell
       label={<T k="hero.buildLabel" />}
-      labelRight={
-        <a href="/changelog" className="hit-44 underline decoration-dotted underline-offset-2 hover:text-foreground transition-colors duration-150">
-          <T k="hero.buildChangelog" />
-        </a>
-      }
       delay={delay}
     >
       <div className="px-5 py-3 space-y-1.5">

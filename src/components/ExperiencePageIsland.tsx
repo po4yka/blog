@@ -1,8 +1,8 @@
 import { Reveal } from "./ui/Reveal";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Cmd, Em, OperatorPanel } from "./Terminal";
+import { OperatorPanel } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
-import { T } from "./ui/T";
+import { T, TCount } from "./ui/T";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { roles, skills, type Role, type SkillGroup } from "@/data/experienceData";
 import { MotionProvider } from "./MotionProvider";
@@ -24,7 +24,7 @@ function RoleEntry({
   onTagHover: (tag: string | null) => void;
 }) {
   const [start, end] = role.period.split(" — ");
-  const current = end === "Present";
+  const current = end === "Present" || end === "сейчас";
   return (
     <div className="relative py-5 pl-7 sm:pl-0 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-8">
       {/* Rail node: filled for a role that is still running. */}
@@ -200,7 +200,7 @@ function TagConnections({
 export function ExperiencePage() {
   const [hoveredTag, setHoveredTag] = useState<string | null>(null);
   const rolesContainerRef = useRef<HTMLDivElement>(null);
-  const { t } = useLocale();
+  const { locale } = useLocale();
 
   const handleTagHover = useCallback((tag: string | null) => {
     setHoveredTag(tag);
@@ -215,15 +215,12 @@ export function ExperiencePage() {
         number="05"
         label="EXPERIENCE"
         heading={<T k="experience.heading" />}
-        meta={`${roles.length} ${t("experiencePage.positionsIndexed")}`}
+        meta={<TCount n={roles.length} forms={{ en: ["role", "roles"], ru: ["должность", "должности", "должностей"] }} />}
       />
 
-      {/* Resume log */}
+      {/* Work history */}
       <div className="space-y-4">
-        <Cmd>
-          cat <Em>resume.log</Em>
-        </Cmd>
-        <OperatorPanel label="resume.log" titleExt="~/experience | main" sectionNumber="05" delay={0.05} statusLine>
+        <OperatorPanel delay={0.05}>
           <div ref={rolesContainerRef} className="relative">
             <TagConnections containerRef={rolesContainerRef} hoveredTag={hoveredTag} />
             {/* Timeline rail: one hairline through every role's node. */}
@@ -234,7 +231,7 @@ export function ExperiencePage() {
             <ol className="list-none m-0 p-0">
               {roles.map((role) => (
                 <li key={role.period} className="border-b border-border/50 last:border-b-0">
-                  <RoleEntry role={role} hoveredTag={hoveredTag} onTagHover={handleTagHover} />
+                  <RoleEntry role={locale === "ru" ? { ...role, ...role.ru } : role} hoveredTag={hoveredTag} onTagHover={handleTagHover} />
                 </li>
               ))}
             </ol>
@@ -244,13 +241,10 @@ export function ExperiencePage() {
 
       {/* Skills */}
       <div className="space-y-4">
-        <Cmd>
-          cat <Em>/etc/skills.conf</Em>
-        </Cmd>
-        <OperatorPanel label="skills.conf" titleExt="~/experience | main" sectionNumber="05" delay={0.05} statusLine>
+        <OperatorPanel label={locale === "ru" ? "Навыки" : "Skills"} delay={0.05}>
           <Reveal className="space-y-1" speed="slow">
             {skills.map((group) => (
-              <SkillsSection key={group.label} group={group} />
+              <SkillsSection key={group.label} group={locale === "ru" ? { ...group, label: group.labelRu } : group} />
             ))}
           </Reveal>
         </OperatorPanel>

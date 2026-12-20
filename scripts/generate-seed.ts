@@ -6,6 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { postIsoDate } from "../src/lib/blog/dates.js";
+import { countWords } from "./generate-blog-data.js";
+import { readingMinutes } from "../src/lib/reading.js";
 import { CONTACT_EMAIL } from "../src/lib/constants.js";
 
 const BLOG_DIR = path.resolve("src/content/blog");
@@ -25,13 +27,7 @@ interface BlogFrontMatter {
   tags: string[];
   category: string;
   featured?: boolean;
-}
-
-/** Count words in content the same way generate-blog-data.ts does. */
-function countWords(content: string): number {
-  const stripped = content.replace(/```[\s\S]*?```/g, " ").replace(/`[^`]*`/g, " ");
-  const tokens = stripped.split(/\s+/).filter((t) => /\w/.test(t));
-  return tokens.length;
+  readingTime?: number;
 }
 
 interface BlogSeedEntry {
@@ -62,7 +58,7 @@ function collectBlogEntries(): BlogSeedEntry[] {
         lang,
         fm,
         body,
-        readingTime: Math.ceil(wordCount / 200),
+        readingTime: readingMinutes({ wordCount, readingTime: fm.readingTime }) ?? 0,
       });
     }
   }
@@ -77,6 +73,7 @@ interface ProjectJSON {
   tags: string[];
   links: { type: string; href: string }[];
   featured?: boolean;
+  readingTime?: number;
 }
 
 interface RoleJSON {

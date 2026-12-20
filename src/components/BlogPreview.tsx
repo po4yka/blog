@@ -1,8 +1,8 @@
+import { postDate } from "@/lib/blog/format";
 import { Fragment } from "react";
 import { blogPostsMeta as blogPosts } from "@/data/blogMeta";
-import { Em, Tag } from "./Terminal";
+import { Tag } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
-import { Reveal } from "./ui/Reveal";
 import { T } from "./ui/T";
 import { blogUrl, t, type Locale } from "@/lib/i18n";
 import { CoverArt } from "./blog/CoverArt";
@@ -60,7 +60,7 @@ function PreviewRow({ post, index, lang, dataL }: { post: GroupedPost; index: nu
             {String(index + 1).padStart(3, "0")}
           </span>
           <span className="text-muted-foreground-dim shrink-0 font-mono text-mono-sm select-none" aria-hidden="true">│</span>
-          <span className="text-muted-foreground shrink-0 font-mono text-label">{post.date}</span>
+          <span className="text-muted-foreground shrink-0 font-mono text-label">{postDate(post, lang)}</span>
           {isRecentlyPublished(post.isoDate) && (
             <>
               <span className="text-muted-foreground-dim shrink-0 font-mono text-mono-sm select-none" aria-hidden="true">│</span>
@@ -115,17 +115,6 @@ export function BlogPreview() {
         meta={`${totalPosts} POSTS`}
         id="blog-heading"
       />
-      {/* A static prompt line: the section ships no JS, so no click-to-copy. */}
-      {/* Kept quieter than the post titles: the prompt is chrome, the titles are content. */}
-      <Reveal speed="fast" className="col-body flex items-baseline gap-2 font-mono text-mono-sm min-w-0">
-        <span className="select-none text-muted-foreground" aria-hidden="true">
-          $
-        </span>
-        <span className="text-muted-foreground min-w-0 wrap-anywhere">
-          ls -t <Em>./posts/</Em> | head -3
-        </span>
-      </Reveal>
-
       <div className="col-body space-y-0">
         {previewPosts.map((post, i) => (
           // The border sits on the wrapper, so the last post keeps last:border-b-0

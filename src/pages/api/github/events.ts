@@ -16,23 +16,29 @@ const BUCKET_DAYS = 14;
 const UPSTREAM_URL = `https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=100`;
 
 function buildBuckets(events: GitHubEvent[]): GitHubActivitySummary {
+  const day = 86_400_000;
   const now = Date.now();
+  const today = Math.floor(now / day);
   const buckets = Array<number>(BUCKET_DAYS).fill(0);
-
+  const dates = buckets.map((_, i) =>
+    new Date((today - BUCKET_DAYS + 1 + i) * day).toISOString().slice(0, 10));
   let total = 0;
   let latest: string | null = null;
-
+  let oldest = BUCKET_DAYS - 1;
   for (const event of events) {
-    const ts = new Date(event.created_at).getTime();
-    const daysAgo = Math.floor((now - ts) / (1000 * 60 * 60 * 24));
-    if (daysAgo >= 0 && daysAgo < BUCKET_DAYS) {
-      buckets[BUCKET_DAYS - 1 - daysAgo]!++;
+    const ts = Date.parse(event.created_at);
+    const index = BUCKET_DAYS - 1 - (today - Math.floor(ts / day));
+    if (ts <= now && index >= 0) {
+      buckets[index]!++;
+      oldest = Math.min(index, oldest);
       total++;
-      if (!latest) latest = event.created_at;
+      if (!latest || ts > Date.parse(latest)) latest = event.created_at;
     }
   }
-
-  return { buckets, total, latest };
+  // On a full page even the first observed day may only be partially covered.
+  const truncated = events.length === 100 && total === events.length;
+  const start = truncated ? oldest : 0;
+  return { buckets: buckets.slice(start), dates: dates.slice(start), truncated, total, latest };
 }
 
 export const GET: APIRoute = async () => {

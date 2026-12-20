@@ -1,3 +1,4 @@
+import { postDate } from "@/lib/blog/format";
 import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useLocale } from "@/stores/settingsStore";
 import { blogUrl, type Locale } from "@/lib/i18n";
@@ -41,7 +42,7 @@ export function PostPager({
           <span className="font-sans text-foreground/80 hover:text-foreground" style={titleStyle}>
             {prev.title}
           </span>
-          <span className="label-meta">{prev.date}</span>
+          <span className="label-meta">{postDate(prev, lang)}</span>
         </a>
       ) : (
         <span aria-hidden="true" className="hidden sm:block" />
@@ -65,7 +66,7 @@ export function PostPager({
           <span className="font-sans text-foreground/80 hover:text-foreground" style={titleStyle}>
             {next.title}
           </span>
-          <span className="label-meta">{next.date}</span>
+          <span className="label-meta">{postDate(next, lang)}</span>
         </a>
       ) : (
         <span aria-hidden="true" className="hidden sm:block" />

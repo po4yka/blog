@@ -1,5 +1,5 @@
 ---
-import { BuildStats, LatestPostPanel } from "@/components/Decorations";
+import { LatestPostPanel } from "@/components/Decorations";
 import { ActivitySparkline } from "@/components/Decorations/ActivitySparkline";
 import { LatestReleasePanel } from "@/components/Decorations/LatestReleasePanel";
 import { DitherField } from "./DitherField";
@@ -15,11 +15,11 @@ import { HeroWhois } from "./HeroWhois";
     <DitherField client:idle />
   </div>
 
-  <!-- Operator strip: latest post and build are static; the sparkline and the release panel hydrate when visible (the sparkline draws its dated labels only after its data arrives, so SSR never bakes in the build date).
-       Mobile keeps the two static ones; the GitHub-fed pair returns from sm. -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-(--grid-gap)">
-    <LatestPostPanel delay={0.15} />
-    <BuildStats delay={0.2} />
+  <!-- Keep the newest article visible at every width. GitHub data loads on larger screens. -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-(--grid-gap)">
+    <div class="sm:col-span-2 lg:col-span-1 lg:row-span-2 min-w-0">
+      <LatestPostPanel delay={0.15} />
+    </div>
     <div class="hidden sm:block">
       <ActivitySparkline client:visible delay={0.25} />
     </div>

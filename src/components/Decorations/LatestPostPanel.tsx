@@ -1,3 +1,4 @@
+import { postDate, categoryLabel } from "@/lib/blog/format";
 import { blogPostsMeta as blogPosts } from "@/data/blogMeta";
 import type { BlogPostMeta } from "@/types";
 import { blogUrl, type Locale } from "@/lib/i18n";
@@ -18,19 +19,19 @@ function PostLink({ post, lang }: { post: BlogPostMeta; lang: Locale }) {
       data-l={lang}
       lang={lang}
     >
-      <p className="text-foreground/85 text-mono-sm leading-snug group-hover:text-foreground transition-colors duration-150 line-clamp-2">
+      <p className="display-serif display-serif-row text-foreground leading-snug wrap-anywhere group-hover:underline underline-offset-4">
         {post.title}
       </p>
 
-      <p className="mt-2 text-muted-foreground text-xs leading-relaxed line-clamp-2">
+      <p className="mt-2 text-muted-foreground font-sans text-sm leading-relaxed">
         {post.summary}
       </p>
 
       <div className="mt-3 flex items-center gap-2 flex-wrap text-label text-muted-foreground-dim">
         {iso ? (
-          <time dateTime={iso}>{post.date.toUpperCase()}</time>
+          <time dateTime={iso}>{postDate(post, lang).toUpperCase()}</time>
         ) : (
-          <span>{post.date.toUpperCase()}</span>
+          <span>{postDate(post, lang).toUpperCase()}</span>
         )}
         {minutes !== null && (
           <>
@@ -72,7 +73,7 @@ export function LatestPostPanel({ delay = 0 }: { delay?: number }) {
         <>
           <span data-l="en">{byLang("en").category}</span>{" "}
           <span data-l="ru" lang="ru">
-            {byLang("ru").category}
+            {categoryLabel(byLang("ru").category, "ru")}
           </span>
         </>
       }

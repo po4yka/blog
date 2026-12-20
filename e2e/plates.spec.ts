@@ -5,16 +5,16 @@ test.use({ viewport: { width: 1280, height: 800 } });
 const rowHeights = (page: import("@playwright/test").Page) =>
   page.locator("#projects a.group").evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height));
 
-test("home rows show a plate, keep the description and spec sheet visible, and hover dissolves the plate without moving layout", async ({ page }) => {
+test("home rows show a plate, keep the description and caption visible, and hover dissolves the plate without moving layout", async ({ page }) => {
   await page.goto("/");
   const rows = page.locator("#projects a.group");
   await rows.first().scrollIntoViewIfNeeded();
   await expect(rows.first().locator("svg.plate-art")).toBeVisible();
 
   const before = await rowHeights(page);
-  const spec = rows.first().locator("dl");
+  const spec = rows.first().locator("[data-decode=hover]");
   const late = rows.first().locator(".plate-late").first();
-  // Description and spec sheet are both readable without hover, and hover hides neither.
+  // Description and caption are both readable without hover, and hover hides neither.
   await expect(rows.first().locator("p")).toHaveCSS("opacity", "1");
   await expect(spec).toHaveCSS("opacity", "1");
   await expect(late).toHaveCSS("opacity", "0");
@@ -22,8 +22,8 @@ test("home rows show a plate, keep the description and spec sheet visible, and h
   await expect(late).toHaveCSS("opacity", "1");
   await expect(rows.first().locator("p")).toHaveCSS("opacity", "1");
   await expect(spec).toHaveCSS("opacity", "1");
-  await expect(spec).toContainText("STACK");
-  await expect(spec).toContainText(/MARK\s*[a-z]+ · seed [a-z0-9-]+/);
+  await expect(rows.first()).not.toContainText("STACK");
+  await expect(spec).toContainText(/[a-z]+ · seed [a-z0-9-]+/);
   expect(await rowHeights(page)).toEqual(before);
 
   // Keyboard focus shows the same state as hover.

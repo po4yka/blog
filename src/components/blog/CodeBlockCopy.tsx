@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/clipboard";
 import { useEffect, type RefObject } from "react";
 
 // --- Copy-to-clipboard for code fences ---
@@ -22,17 +23,18 @@ export function CodeBlockCopy({ contentRef }: { contentRef: RefObject<HTMLDivEle
 
     const handleClick = (event: MouseEvent) => {
       const btn = (event.target as Element).closest<HTMLButtonElement>("button[data-copy-code]");
-      if (!btn || !root.contains(btn) || !navigator.clipboard) return;
+      if (!btn || !root.contains(btn)) return;
       // line numbers are CSS counters, so the code text holds only the code
       const code = btn.closest(".code-block")?.querySelector("pre code")?.textContent ?? "";
-      navigator.clipboard
-        .writeText(code)
-        .then(() => {
-          setLabel(btn, true);
-          clearTimeout(timers.get(btn));
-          timers.set(btn, setTimeout(() => setLabel(btn, false), 1500));
-        })
-        .catch(() => { /* clipboard unavailable */ });
+      copyText(code).then((ok) => {
+        setLabel(btn, ok);
+        if (!ok) {
+          btn.textContent = document.documentElement.lang === "ru" ? "Ошибка" : "Copy failed";
+          btn.setAttribute("aria-label", btn.textContent);
+        }
+        clearTimeout(timers.get(btn));
+        timers.set(btn, setTimeout(() => setLabel(btn, false), 1500));
+      });
     };
 
     root.addEventListener("click", handleClick);

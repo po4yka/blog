@@ -1,13 +1,12 @@
 import { useLocale } from "@/stores/settingsStore";
 import type { Locale } from "@/lib/i18n";
-import { alsoAsLinks, formatIsoDate, isUpdated, postTitleStyle } from "@/lib/blog/format";
+import { alsoAsLinks, categoryLabel, coverTransitionStyle, formatIsoDate, isUpdated, postDate, postTitleStyle } from "@/lib/blog/format";
 import type { PostMeta } from "./types";
 import { useMemo, useState, type RefObject } from "react";
 import { useClientValue } from "@/hooks/useClientValue";
 import { COVER_W, coverArt, coverCaption, coverSections, countsLabel, sectionCounts } from "@/lib/cover";
 import type { TocItem } from "@/lib/blog/toc";
 import { CoverArt } from "./CoverArt";
-import { coverTransitionStyle } from "@/lib/blog/format";
 
 /** Separator dots show from sm up: on a phone the rows wrap, and a dot then hangs at the end of a line. */
 const SEP = "hidden sm:inline";
@@ -53,7 +52,7 @@ export function PostHeader({
             {...(post.isoDate ? { dateTime: post.isoDate } : {})}
             className="text-foreground/80"
           >
-            {post.date}
+            {postDate(post, lang)}
           </time>
         </span>
         {showUpdated && (
@@ -62,14 +61,14 @@ export function PostHeader({
             <span>
               {t("blogPost.updated")}{" "}
               <time dateTime={post.isoDateModified} className="text-foreground/80">
-                {formatIsoDate(post.isoDateModified!)}
+                {formatIsoDate(post.isoDateModified!, lang)}
               </time>
             </span>
           </>
         )}
         <span aria-hidden="true" className={SEP}>·</span>
         <span>
-          {t("blogPost.category")} <span className="text-foreground/80">{post.category}</span>
+          {t("blogPost.category")} <span className="text-foreground/80">{categoryLabel(post.category, lang)}</span>
         </span>
       </div>
       {/* Tag list in header — clickable, routes to list with ?tag= filter */}
@@ -177,7 +176,7 @@ function PostCover({
         onBlock={onBlock}
       />
       {paired.length > 0 && (
-        <nav aria-label={label} className="relative mt-1 h-4 label-meta">
+        <nav aria-label={label} className="relative mt-1 flex flex-wrap sm:block sm:h-11 label-meta">
           {paired.map((section, i) => {
             const x = columns[i]!;
             if (i > 0 && x - columns[i - 1]! < MIN_LABEL_GAP) return null;
@@ -187,9 +186,8 @@ function PostCover({
                 key={section.id}
                 href={`#${section.id}`}
                 aria-label={`${n} ${section.text}`}
-                // The ::before pads the hit area to 44 px high without moving the digits.
-                className={`absolute top-0 no-underline transition-colors duration-150 before:absolute before:-inset-x-1.5 before:-inset-y-3.5 before:content-[''] ${hot === i ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                style={{ left: `${(x / COVER_W) * 100}%` }}
+                className={`flex size-11 shrink-0 items-center justify-center sm:absolute sm:top-0 sm:w-5 no-underline transition-colors duration-150 ${hot === i ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                style={{ left: `min(${(x / COVER_W) * 100}%, calc(100% - 1.25rem))` }}
                 onPointerEnter={() => setHot(i)}
                 onPointerLeave={() => setHot(null)}
                 onFocus={() => setHot(i)}

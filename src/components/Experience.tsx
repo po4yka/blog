@@ -1,7 +1,7 @@
 import { roles } from "@/data/experienceData";
 
 import { SectionHeader } from "./SectionHeader";
-import { T } from "./ui/T";
+import { Localized, T, TCount } from "./ui/T";
 
 /** Server-only (no client directive): static HTML with both languages, no JS. */
 export function Experience() {
@@ -11,7 +11,7 @@ export function Experience() {
         number="05"
         label="EXPERIENCE"
         heading={<T k="experience.heading" />}
-        meta={`${roles.length} ROLES`}
+        meta={<TCount n={roles.length} forms={{ en: ["role", "roles"], ru: ["должность", "должности", "должностей"] }} />}
         id="experience-heading"
       />
       <div className="col-body space-y-0">
@@ -34,17 +34,10 @@ export function Experience() {
                     >
                       {current ? "●" : "○"}
                     </span>
-                    {/* Column divider */}
-                    <span
-                      className="shrink-0 text-muted-foreground-dim font-mono text-mono-sm select-none"
-                      aria-hidden="true"
-                    >
-                      │
-                    </span>
                     <span
                       className="text-foreground/80 text-sm font-medium font-sans"
                     >
-                      {role.title}
+                      <Localized en={role.title} ru={role.ru.title} />
                     </span>
                     <span className="text-muted-foreground-dim font-mono text-mono-sm select-none" aria-hidden="true">
                       ·
@@ -59,27 +52,15 @@ export function Experience() {
                   <span
                     className="lg:hidden text-muted-foreground font-mono text-mono-sm tabular-nums"
                   >
-                    {role.period}
+                    <Localized en={role.period} ru={role.ru.period} />
                   </span>
                 </div>
                 <p
                   className="mt-1.5 text-muted-foreground font-sans text-mono max-w-[70ch]"
                   style={{ lineHeight: 1.7 }}
                 >
-                  {role.description}
+                  <Localized en={role.description} ru={role.ru.description} />
                 </p>
-                {role.tags && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {role.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-muted-foreground bg-muted px-1.5 py-0.5 cursor-default text-label rounded-[2px]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
 
               {/* Desktop timeline rail: period right-aligned against a continuous hairline */}
@@ -88,7 +69,7 @@ export function Experience() {
                 style={{ borderLeft: "1px solid var(--rule)" }}
               >
                 <span className="text-muted-foreground font-mono text-mono-sm tabular-nums">
-                  {role.period}
+                  <Localized en={role.period} ru={role.ru.period} />
                 </span>
               </div>
             </div>

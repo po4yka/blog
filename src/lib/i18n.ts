@@ -39,7 +39,7 @@ const en = {
   // hero
   "hero.heading": "Nikita Pochaev -- AI Engineer & Senior Mobile Developer",
   "hero.name": "Nikita Pochaev",
-  "hero.subtitle": "AI Engineer & Senior Mobile Developer — Android, Kotlin Multiplatform",
+  "hero.subtitle": "AI Engineer & Senior Android Developer",
   "hero.startingSession": "Starting session",
   "hero.detected": "detected",
   "hero.toolchainReady": "toolchain ready",
@@ -49,12 +49,12 @@ const en = {
   "hero.role": "AI Engineer & Senior Mobile Developer",
   "hero.infoHandle": "handle",
   "hero.infoCompany": "company",
-  "hero.companyValue": "Garage IT \u00b7 since Apr 2026",
+  "hero.companyValue": "Garage IT",
   "hero.infoBase": "location",
   "hero.baseValue": "Tbilisi, Georgia \u00b7 UTC+4",
   "hero.infoStatus": "status",
   "hero.statusValue": "open to collaboration",
-  "hero.intro": "I build Android and Kotlin Multiplatform apps and the systems that ship them: CI pipelines, release automation, developer tooling, and lately the AI layer around all of it.",
+  "hero.intro": "I build apps with Kotlin Multiplatform, automate releases and work on an assistant for an investment platform.",
   "hero.ctaBlog": "Read the blog",
   "hero.ctaProjects": "Projects",
 
@@ -85,18 +85,18 @@ const en = {
   // projects (home section)
   "projects.heading": "Selected Projects",
   "projects.featured": "featured",
-  "projects.viewAll": "$ ls ./projects/ \u2014 view all\u00a0\u2192",
+  "projects.viewAll": "All projects →",
   "projects.viewAllLabel": "View all projects",
 
   // experience (home section)
   "experience.heading": "Experience",
-  "experience.viewAll": "$ git log --author=po4yka \u2014 full history\u00a0\u2192",
+  "experience.viewAll": "Full work history →",
   "experience.viewAllLabel": "View all experience",
 
   // blog preview (home section)
   "blogPreview.heading": "Latest Posts",
   "blogPreview.new": "new",
-  "blogPreview.viewAll": "$ ls ./posts/ \u2014 all posts\u00a0\u2192",
+  "blogPreview.viewAll": "All posts →",
   "blogPreview.viewAllLabel": "View all blog posts",
 
   // links
@@ -149,7 +149,7 @@ const en = {
 
   // settings
   "settings.heading": "Settings",
-  "settings.storedLocally": "Visitor preferences \u2014 stored locally",
+  "settings.storedLocally": "Saved in this browser",
   "settings.theme": "theme",
   "settings.dark": "dark",
   "settings.light": "light",
@@ -200,7 +200,6 @@ const en = {
   "hero.buildDeploy": "Deploy",
   "hero.buildCommit": "Commit",
   "hero.buildContent": "Content",
-  "hero.buildChangelog": "changelog",
   "hero.latestPostLabel": "LATEST POST",
   "hero.latestPostRead": "READ",
   "release.label": "RELEASES",
@@ -250,7 +249,7 @@ const en = {
   "settings.gridDesc": "shows column lines and section marks behind the page, on wide screens only",
   "settings.gridOn": "shown",
   "settings.gridOff": "hidden",
-  "settings.resetDefaults": "$ reset --defaults",
+  "settings.resetDefaults": "Reset preferences",
   "settings.defaultsRestored": "defaults restored",
 
   // 404
@@ -310,8 +309,6 @@ const en = {
   "footer.copyright": "Nikita Pochaev",
 
   // experience page
-  "experiencePage.positionsIndexed": "positions indexed",
-  "experiencePage.cvComingSoon": "$ wget po4yka.dev/cv.pdf \u2014 coming soon",
   "experiencePage.comingSoon": "coming soon",
 
   // projects page
@@ -351,7 +348,7 @@ const ru: TranslationKeys = {
   // hero
   "hero.heading": "\u041d\u0438\u043a\u0438\u0442\u0430 \u041f\u043e\u0447\u0430\u0435\u0432 -- AI-\u0438\u043d\u0436\u0435\u043d\u0435\u0440 \u0438 Senior Mobile Developer",
   "hero.name": "\u041d\u0438\u043a\u0438\u0442\u0430 \u041f\u043e\u0447\u0430\u0435\u0432",
-  "hero.subtitle": "AI-\u0438\u043d\u0436\u0435\u043d\u0435\u0440 \u0438 Senior Mobile Developer \u2014 Android, Kotlin Multiplatform",
+  "hero.subtitle": "Инженер по ИИ и старший Android-разработчик",
   "hero.startingSession": "\u0417\u0430\u043f\u0443\u0441\u043a \u0441\u0435\u0441\u0441\u0438\u0438",
   "hero.detected": "\u043e\u0431\u043d\u0430\u0440\u0443\u0436\u0435\u043d",
   "hero.toolchainReady": "\u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b",
@@ -361,12 +358,12 @@ const ru: TranslationKeys = {
   "hero.role": "AI-\u0438\u043d\u0436\u0435\u043d\u0435\u0440 \u0438 Senior Mobile Developer",
   "hero.infoHandle": "\u043d\u0438\u043a",
   "hero.infoCompany": "\u043a\u043e\u043c\u043f\u0430\u043d\u0438\u044f",
-  "hero.companyValue": "Garage IT \u00b7 \u0441 \u0430\u043f\u0440\u0435\u043b\u044f 2026",
+  "hero.companyValue": "Garage IT",
   "hero.infoBase": "\u0433\u043e\u0440\u043e\u0434",
   "hero.baseValue": "\u0422\u0431\u0438\u043b\u0438\u0441\u0438, \u0413\u0440\u0443\u0437\u0438\u044f \u00b7 UTC+4",
   "hero.infoStatus": "\u0441\u0442\u0430\u0442\u0443\u0441",
   "hero.statusValue": "\u043e\u0442\u043a\u0440\u044b\u0442 \u043a \u0441\u043e\u0442\u0440\u0443\u0434\u043d\u0438\u0447\u0435\u0441\u0442\u0432\u0443",
-  "hero.intro": "\u0414\u0435\u043b\u0430\u044e Android- \u0438 Kotlin Multiplatform-\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f \u0438 \u0441\u0438\u0441\u0442\u0435\u043c\u044b, \u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0438\u0445 \u0434\u043e\u0441\u0442\u0430\u0432\u043b\u044f\u044e\u0442: CI-\u043f\u0430\u0439\u043f\u043b\u0430\u0439\u043d\u044b, \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0437\u0430\u0446\u0438\u044e \u0440\u0435\u043b\u0438\u0437\u043e\u0432, \u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0434\u043b\u044f \u0440\u0430\u0437\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a\u043e\u0432, \u0430 \u0441 \u043d\u0435\u0434\u0430\u0432\u043d\u0438\u0445 \u043f\u043e\u0440 \u0438 AI-\u0441\u043b\u043e\u0439 \u043f\u043e\u0432\u0435\u0440\u0445 \u0432\u0441\u0435\u0433\u043e \u044d\u0442\u043e\u0433\u043e.",
+  "hero.intro": "Делаю приложения на Kotlin Multiplatform, автоматизирую релизы и разрабатываю ассистента для инвестиционной платформы.",
   "hero.ctaBlog": "\u0427\u0438\u0442\u0430\u0442\u044c \u0431\u043b\u043e\u0433",
   "hero.ctaProjects": "\u041f\u0440\u043e\u0435\u043a\u0442\u044b",
 
@@ -397,18 +394,18 @@ const ru: TranslationKeys = {
   // projects (home section)
   "projects.heading": "\u0418\u0437\u0431\u0440\u0430\u043d\u043d\u044b\u0435 \u043f\u0440\u043e\u0435\u043a\u0442\u044b",
   "projects.featured": "\u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u0435",
-  "projects.viewAll": "$ ls ./projects/ \u2014 \u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0432\u0441\u0435\u00a0\u2192",
+  "projects.viewAll": "Все проекты →",
   "projects.viewAllLabel": "\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0432\u0441\u0435 \u043f\u0440\u043e\u0435\u043a\u0442\u044b",
 
   // experience (home section)
   "experience.heading": "\u041e\u043f\u044b\u0442",
-  "experience.viewAll": "$ git log --author=po4yka \u2014 \u043f\u043e\u043b\u043d\u0430\u044f \u0438\u0441\u0442\u043e\u0440\u0438\u044f\u00a0\u2192",
+  "experience.viewAll": "Весь опыт работы →",
   "experience.viewAllLabel": "\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0432\u0435\u0441\u044c \u043e\u043f\u044b\u0442",
 
   // blog preview (home section)
   "blogPreview.heading": "\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0435 \u043f\u043e\u0441\u0442\u044b",
   "blogPreview.new": "\u043d\u043e\u0432\u043e\u0435",
-  "blogPreview.viewAll": "$ ls ./posts/ \u2014 \u0432\u0441\u0435 \u043f\u043e\u0441\u0442\u044b\u00a0\u2192",
+  "blogPreview.viewAll": "Все статьи →",
   "blogPreview.viewAllLabel": "\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0432\u0441\u0435 \u043f\u043e\u0441\u0442\u044b",
 
   // links
@@ -461,7 +458,7 @@ const ru: TranslationKeys = {
 
   // settings
   "settings.heading": "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438",
-  "settings.storedLocally": "\u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u044f \u043f\u043e\u0441\u0435\u0442\u0438\u0442\u0435\u043b\u044f \u2014 \u0445\u0440\u0430\u043d\u044f\u0442\u0441\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e",
+  "settings.storedLocally": "Хранятся в этом браузере",
   "settings.theme": "\u0442\u0435\u043c\u0430",
   "settings.dark": "\u0442\u0435\u043c\u043d\u0430\u044f",
   "settings.light": "\u0441\u0432\u0435\u0442\u043b\u0430\u044f",
@@ -512,7 +509,6 @@ const ru: TranslationKeys = {
   "hero.buildDeploy": "\u0414\u0435\u043f\u043b\u043e\u0439",
   "hero.buildCommit": "\u041a\u043e\u043c\u043c\u0438\u0442",
   "hero.buildContent": "\u041a\u043e\u043d\u0442\u0435\u043d\u0442",
-  "hero.buildChangelog": "\u0436\u0443\u0440\u043d\u0430\u043b \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0439",
   "hero.latestPostLabel": "\u041f\u041e\u0421\u041b\u0415\u0414\u041d\u0418\u0419 \u041f\u041e\u0421\u0422",
   "hero.latestPostRead": "\u0427\u0418\u0422\u0410\u0422\u042c",
   "release.label": "\u0420\u0415\u041b\u0418\u0417\u042b",
@@ -554,7 +550,7 @@ const ru: TranslationKeys = {
   "settings.default": "\u043e\u0431\u044b\u0447\u043d\u044b\u0439",
   "settings.large": "\u043a\u0440\u0443\u043f\u043d\u044b\u0439",
   "settings.language": "\u044f\u0437\u044b\u043a",
-  "settings.resetDefaults": "$ reset --defaults",
+  "settings.resetDefaults": "Сбросить настройки",
   "settings.defaultsRestored": "\u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0441\u0431\u0440\u043e\u0448\u0435\u043d\u044b",
   "settings.shortcuts": "\u0433\u043e\u0440\u044f\u0447\u0438\u0435 \u043a\u043b\u0430\u0432\u0438\u0448\u0438",
   "settings.shortcutsDesc": "\u0432\u043a\u043b\u044e\u0447\u0430\u0435\u0442 \u043d\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044e \u043e\u0434\u0438\u043d\u043e\u0447\u043d\u044b\u043c\u0438 \u043a\u043b\u0430\u0432\u0438\u0448\u0430\u043c\u0438 (j, k, g, t, ?)",
@@ -622,8 +618,6 @@ const ru: TranslationKeys = {
   "footer.copyright": "\u041d\u0438\u043a\u0438\u0442\u0430 \u041f\u043e\u0447\u0430\u0435\u0432",
 
   // experience page
-  "experiencePage.positionsIndexed": "\u043f\u043e\u0437\u0438\u0446\u0438\u0439 \u043f\u0440\u043e\u0438\u043d\u0434\u0435\u043a\u0441\u0438\u0440\u043e\u0432\u0430\u043d\u043e",
-  "experiencePage.cvComingSoon": "$ wget po4yka.dev/cv.pdf \u2014 \u0441\u043a\u043e\u0440\u043e",
   "experiencePage.comingSoon": "\u0441\u043a\u043e\u0440\u043e",
 
   // projects page

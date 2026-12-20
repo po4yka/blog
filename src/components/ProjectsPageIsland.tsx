@@ -8,7 +8,7 @@ function GithubIcon({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
-import { Cmd, Em, Tag, OperatorPanel } from "./Terminal";
+import { Cmd, Em, OperatorPanel } from "./Terminal";
 import { Panel } from "./ui/Panel";
 import { Plate } from "./ui/Plate";
 import { plateCaption } from "@/lib/plate";
@@ -54,7 +54,7 @@ function ReleaseLine({ release, locale, t }: { release: GitHubProjectRelease; lo
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${release.repo} ${release.tagName} (${t("links.opensNewWindow")})`}
-      className="hit-44 inline-flex flex-wrap items-baseline gap-x-2 font-mono text-mono-sm text-muted-foreground hover:text-foreground transition-colors duration-150 tabular-nums"
+      className="min-h-11 md:min-h-0 max-w-full wrap-anywhere inline-flex flex-wrap items-center gap-x-2 font-mono text-mono-sm text-muted-foreground hover:text-foreground transition-colors duration-150 tabular-nums"
     >
       <span>
         {tag ? (
@@ -68,45 +68,42 @@ function ReleaseLine({ release, locale, t }: { release: GitHubProjectRelease; lo
         {release.prerelease && <span className="text-muted-foreground-dim"> {t("projects.prerelease")}</span>}
       </span>
       <span aria-hidden="true" className="text-muted-foreground-dim">·</span>
-      <span>{pluralize(release.count, locale, RELEASE_FORMS)}</span>
+      <span>{release.hasMore ? `${release.count}+ ${locale === "ru" ? "релизов" : "releases"}` : pluralize(release.count, locale, RELEASE_FORMS)}</span>
       <span aria-hidden="true" className="text-muted-foreground-dim">·</span>
       <span>{monthYear(release.publishedAt, locale)}</span>
     </a>
   );
 }
 
-function ProjectEntry({ project, releases, last }: { project: Project; releases: ReleaseMap; last: boolean }) {
+function ProjectEntry({ project, releases }: { project: (typeof projects)[number]; releases: ReleaseMap }) {
   const { t, locale } = useLocale();
+  const copy = locale === "ru" ? project.ru : project;
+  const linkLabel = (name: string) => locale === "ru"
+    ? name.replace("backend", "сервер").replace("client", "клиент").replace("web", "веб")
+    : name;
   const release = repoNames(project).map((r) => releases[r]).find((r): r is GitHubProjectRelease => !!r);
   // Decode is set after mount: a scrambled frame before hydration ends is a mismatch (src/lib/decode.ts).
   const mounted = useClientValue(() => true, false);
 
   return (
-    <div id={project.slug} className="py-5 border-b border-dashed border-rule last:border-b-0 group scroll-mt-20 flex gap-6">
+    <div id={project.slug} className="py-5 group scroll-mt-20 flex gap-6">
       <Plate slug={project.slug ?? project.id} platform={project.platforms[0]} size={96} className="hidden sm:block mt-1" />
       <div className="flex-1 min-w-0">
       {/* Title row */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-baseline gap-3 flex-wrap">
-          <span
-            className="text-muted-foreground-dim shrink-0 text-label"
-            aria-hidden="true"
-          >
-            {last ? "└──" : "├──"}
-          </span>
           <h2
             className="text-foreground/85 group-hover:text-foreground transition-colors duration-150 font-sans text-mono-lg font-medium"
           >
             {project.name}
           </h2>
-          {project.featured && <Tag variant="highlight">{t("projects.featured")}</Tag>}
           {project.status && (
             <span className="text-muted-foreground text-label">
-              {project.status}
+              {copy.status}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground text-label">
             {project.platforms.join(" / ")}
           </span>
@@ -123,38 +120,21 @@ function ProjectEntry({ project, releases, last }: { project: Project; releases:
       </div>
 
       {/* Description */}
-      <p className="mt-2 text-foreground/80 group-hover:text-foreground transition-colors duration-150 pl-6 font-sans text-mono max-w-[70ch]" style={{ lineHeight: 1.75 }}>
-        {project.description}
+      <p className="mt-2 text-foreground/80 group-hover:text-foreground transition-colors duration-150 font-sans text-sm max-w-[70ch]" style={{ lineHeight: 1.75 }}>
+        {copy.description}
       </p>
 
-      {/* Long description */}
-      {project.longDescription && (
-        <p className="mt-2 text-muted-foreground pl-6 font-sans text-mono-sm max-w-[70ch]" style={{ lineHeight: 1.7 }}>
-          {project.longDescription}
-        </p>
-      )}
+      <details className="mt-1 font-sans text-sm">
+        <summary className="cursor-pointer py-3 text-muted-foreground hover:text-foreground">
+          {locale === "ru" ? "Технические подробности" : "Technical details"}
+        </summary>
+        <p className="text-foreground/80 leading-relaxed max-w-[70ch]">{copy.longDescription}</p>
+        <p className="mt-2 text-muted-foreground wrap-anywhere">{project.tags.join(" · ")}</p>
+      </details>
 
-      {release && (
-        <div className="mt-2.5 pl-6">
-          <ReleaseLine release={release} locale={locale} t={t} />
-        </div>
-      )}
-
-      {/* Tags + links */}
-      <div className="mt-3 pl-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-2 py-0.5 text-muted-foreground bg-muted cursor-default text-xs"
-              style={{ borderRadius: "2px" }}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-        <span className="flex-1" />
-        <div className="flex items-center gap-3">
+      {release && <ReleaseLine release={release} locale={locale} t={t} />}
+      {project.links.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4">
           {project.links.map((link) => (
             <a
               key={link.href}
@@ -162,16 +142,16 @@ function ProjectEntry({ project, releases, last }: { project: Project; releases:
               className="inline-flex items-center gap-1 min-h-11 md:min-h-0 text-muted-foreground hover:text-foreground hover:underline transition-colors duration-150 text-label"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${project.name}: ${link.type} (${t("links.opensNewWindow")})`}
+              aria-label={`${project.name}: ${linkLabel(link.type)} (${t("links.opensNewWindow")})`}
               data-umami-event="click-project-link"
               data-umami-event-target={`${project.name}:${link.type}`}
             >
               {link.type.startsWith("GitHub") ? <GithubIcon size={11} /> : <ExternalLink size={10} />}
-              {link.type}
+              {linkLabel(link.type)}
             </a>
           ))}
         </div>
-      </div>
+      )}
       </div>
     </div>
   );
@@ -204,7 +184,7 @@ export function ProjectsPage() {
 
       {/* List command */}
       <Cmd>
-        ls -lt <Em>./projects/</Em>
+        ls <Em>projects</Em>
       </Cmd>
 
       {/* Project entries + sticky index rail (lg). The rail is the `ls`
@@ -243,17 +223,11 @@ export function ProjectsPage() {
         </nav>
 
         <div className="lg:col-span-9 min-w-0">
-          <OperatorPanel
-            label={`projects — ${projects.length} ${t("projectsPage.entries")}`}
-            titleExt="~/projects | main"
-            sectionNumber="04"
-            delay={0.05}
-            statusLine
-          >
+          <OperatorPanel delay={0.05}>
             <ul className="list-none m-0 p-0">
-              {projects.map((project, i) => (
-                <li key={project.slug}>
-                  <ProjectEntry project={project} releases={releases} last={i === projects.length - 1} />
+              {projects.map((project) => (
+                <li key={project.slug} className="border-b border-dashed border-rule last:border-b-0">
+                  <ProjectEntry project={project} releases={releases} />
                 </li>
               ))}
             </ul>

@@ -13,6 +13,7 @@ interface ProjectLink {
 }
 
 interface ProjectJSON {
+  ru: { description: string; longDescription: string; status: string };
   id: string;
   name: string;
   slug?: string;
@@ -43,6 +44,7 @@ function stringifyStringArray(arr: string[]): string {
 function generateProjectEntry(p: ProjectJSON): string {
   const lines: string[] = [];
   lines.push(`${indent(1)}{`);
+  lines.push(`${indent(2)}ru: ${JSON.stringify(p.ru)},`);
   lines.push(`${indent(2)}id: "${escapeDoubleQuoted(p.id)}",`);
   lines.push(`${indent(2)}name: "${escapeDoubleQuoted(p.name)}",`);
   if (p.slug !== undefined) {
@@ -99,7 +101,7 @@ import type { Project } from "@/types";
 
 export type { Project };
 
-export const projects: Project[] = [
+export const projects: Array<Project & { ru: { description: string; longDescription: string; status: string } }> = [
 ${entries}
 ];
 `;

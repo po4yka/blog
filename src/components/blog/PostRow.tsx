@@ -1,6 +1,6 @@
 import { Tag } from "@/components/Terminal";
 import { blogUrl, type Locale } from "@/lib/i18n";
-import { coverTransitionStyle, postTitleStyle } from "@/lib/blog/format";
+import { categoryLabel, coverTransitionStyle, postDate, postTitleStyle } from "@/lib/blog/format";
 import { CoverArt } from "./CoverArt";
 import type { BlogPostMeta } from "@/types";
 
@@ -52,11 +52,11 @@ export function PostRow({
             style={coverTransitionStyle(post.slug)}
           />
         )}
-        <div className="mt-2 flex items-center gap-2 label-meta text-muted-foreground-dim">
+        <div className="mt-2 flex flex-wrap items-center gap-2 label-meta text-muted-foreground-dim">
           {/* Phones: the date joins this line so the title gets the full row width. */}
-          <span className="sm:hidden">{post.date}</span>
+          <span className="sm:hidden">{postDate(post, lang)}</span>
           <span className="sm:hidden" aria-hidden="true">·</span>
-          <span>{post.category}</span>
+          <span>{categoryLabel(post.category, lang)}</span>
           {post.readingTime != null && (
             <>
               <span aria-hidden="true">·</span>
@@ -70,7 +70,7 @@ export function PostRow({
 
       {/* Date */}
       <span className="hidden sm:block text-muted-foreground-dim shrink-0 pt-3 text-label">
-        {post.date}
+        {postDate(post, lang)}
       </span>
     </a>
   );
