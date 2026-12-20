@@ -1,8 +1,32 @@
-/** Window event that asks the palette host (KeyboardShortcuts island) to open the palette. `detail` is the opener to refocus on close. */
-export const PALETTE_EVENT = "palette:open";
+// The nav and the palette host hydrate independently. Keep the requested state
+// until the host subscribes, including a second shortcut that cancels the first.
+type PaletteHandler = (opener: HTMLElement, toggle: boolean) => void;
+let host: PaletteHandler | undefined;
+let pending: HTMLElement | null = null;
 
-export function openPalette(opener?: HTMLElement | null): void {
-  window.dispatchEvent(new CustomEvent<HTMLElement | null>(PALETTE_EVENT, { detail: opener ?? null }));
+export function openPalette(opener: HTMLElement | null, toggle = false) {
+  const target = opener ?? document.body;
+  if (host) host(target, toggle);
+  else pending = toggle && pending ? null : target;
+}
+
+export function connectPalette(handler: PaletteHandler) {
+  host = handler;
+  if (pending) {
+    handler(pending, false);
+    pending = null;
+  }
+  return () => { host = undefined; };
+}
+
+export function handlePaletteShortcut(e: KeyboardEvent) {
+  if (e.key === "Escape") pending = null;
+  // Match the physical key on every keyboard layout, including Cyrillic.
+  if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.code !== "KeyK") return;
+  e.preventDefault();
+  if (!e.repeat && !e.isComposing) {
+    openPalette(document.activeElement instanceof HTMLElement ? document.activeElement : null, true);
+  }
 }
 
 export type PaletteGroup = "pages" | "posts" | "projects" | "actions" | "sections";

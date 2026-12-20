@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { SHORTCUTS_EVENT } from "./StatusLine";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { switchTheme, centerOf, targetTheme } from "@/lib/themeTransition";
-import { PALETTE_EVENT } from "@/lib/palette";
+import { connectPalette } from "@/lib/palette";
 import { scrollBehavior } from "@/lib/motion";
 import { blogIndexPath } from "@/lib/blog/paths";
 
@@ -96,25 +96,19 @@ export function KeyboardShortcuts() {
     return cleanup;
   }, []);
 
+  useEffect(() => connectPalette((opener, toggle) => {
+    if (overlayOpen) return;
+    if (toggle && paletteOpen) {
+      setPaletteOpen(false);
+      return;
+    }
+    setPaletteOpener(opener);
+    setPaletteLoaded(true);
+    setPaletteOpen(true);
+  }), [overlayOpen, paletteOpen]);
+
   useEffect(() => {
-    const openFrom = (opener: HTMLElement | null) => {
-      setPaletteOpener(opener);
-      setPaletteLoaded(true);
-      setPaletteOpen(true);
-    };
-    const onPaletteEvent = (e: Event) => openFrom((e as CustomEvent<HTMLElement | null>).detail ?? (document.activeElement as HTMLElement | null));
-
     function handleKeyDown(e: KeyboardEvent) {
-      // Modifier shortcut: not gated by the single-key toggle, and it works inside a text field.
-      // e.code, not e.key: the Cyrillic layout reports "л".
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === "KeyK") {
-        e.preventDefault();
-        if (e.repeat || e.isComposing || overlayOpen) return;
-        if (paletteOpen) setPaletteOpen(false);
-        else openFrom(document.activeElement as HTMLElement | null);
-        return;
-      }
-
       // Escape always works
       if (e.key === "Escape") {
         if (overlayOpen) {
@@ -176,9 +170,7 @@ export function KeyboardShortcuts() {
     const toggleOverlay = () => setOverlayOpen((o) => !o);
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener(SHORTCUTS_EVENT, toggleOverlay);
-    window.addEventListener(PALETTE_EVENT, onPaletteEvent);
     return () => {
-      window.removeEventListener(PALETTE_EVENT, onPaletteEvent);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener(SHORTCUTS_EVENT, toggleOverlay);
     };

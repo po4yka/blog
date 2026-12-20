@@ -21,6 +21,31 @@ async function ready(page: Page, path = "/") {
 }
 
 test.describe("Command palette", () => {
+  for (const trigger of ["Ctrl+K", "nav button"]) {
+    test(`${trigger} opens the palette when the shortcuts island is still loading`, async ({ page }) => {
+      const chunk = /\/KeyboardShortcuts\.[^/]+\.js$/;
+      const loading = page.waitForRequest(chunk);
+      const release = Promise.withResolvers<void>();
+      await page.route(chunk, async (route) => {
+        await release.promise;
+        await route.continue();
+      });
+      try {
+        await page.goto("/blog/ru/rag-breaks-earlier-than-people-think", { waitUntil: "domcontentloaded" });
+        await loading;
+        await expect(page.locator('astro-island[component-url*="/Nav."]:not([ssr])')).toBeAttached();
+        if (trigger === "Ctrl+K") await page.keyboard.press("Control+k");
+        else await navButton(page).click();
+      } finally {
+        release.resolve();
+      }
+      await expect(input(page)).toBeFocused();
+      await page.keyboard.press("Control+k");
+      await expect(dialog(page)).toBeHidden();
+      if (trigger === "nav button") await expect(navButton(page)).toBeFocused();
+    });
+  }
+
   test("requests no palette chunk before the first interaction", async ({ page }) => {
     const requested: string[] = [];
     page.on("request", (r) => {
