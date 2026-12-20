@@ -1,0 +1,115 @@
+---
+const { nonce } = Astro.locals;
+---
+{/* Run before the first control is painted, even if the module graph is still loading. */}
+<script is:inline nonce={nonce}>
+  (() => {
+    const pending = new Map();
+    const choices = new Map();
+    let lastEscape = -1;
+    document.addEventListener("astro:before-swap", () => {
+      pending.clear();
+      choices.clear();
+    });
+
+    // React installs its delegated listeners at astro:hydrate. Keep the original
+    // nodes, never coordinates or selectors that could match the next page.
+    function defer(owner, ready, action, source = owner) {
+      let actions = pending.get(owner);
+      if (!actions) {
+        actions = [];
+        pending.set(owner, actions);
+        source.addEventListener(ready, async (event) => {
+          if (pending.get(owner) !== actions) return;
+          pending.delete(owner);
+          for (const run of actions) {
+            // Let React commit each discrete update before the next gesture.
+            if (owner.isConnected) await run(event);
+          }
+        }, { once: true });
+      }
+      actions.push(action);
+    }
+
+    function activate(event) {
+      if (event.defaultPrevented || !(event.target instanceof Element)) return;
+      const control = event.target.closest('button, [role="button"], .cover-hit rect, .prose-blog img');
+      if (!control || control.closest("a, form")) return;
+      if (event.type === "keydown" && !control.matches('[role="button"]:not(button)')) return;
+      // Nav and Settings can change the same preference in either load order.
+      // A late click must not undo a newer choice from the other island.
+      const preference = control.dataset.preference;
+      if (preference && event.isTrusted) {
+        if (preference === "reset") choices.clear();
+        choices.set(preference, control);
+      }
+      const opens = control.matches('img, [aria-haspopup="dialog"], [aria-controls="mobile-menu"]');
+      const replay = () => {
+        if (!control.isConnected || (opens && event.timeStamp <= lastEscape)) return;
+        if (preference && choices.get(preference) !== control) return;
+        control.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      };
+      const root = control.closest(".prose-blog");
+      if (root) {
+        // MDX diagrams have their own listeners, independent of React.
+        if (control.matches("img") && !root.hasAttribute("data-images-ready")) {
+          defer(control, "image:ready", replay, root);
+        } else if (control.matches("[data-copy-code]") && !root.hasAttribute("data-copy-ready")) {
+          defer(control, "copy:ready", replay, root);
+        } else return;
+      } else {
+        const island = control.closest("astro-island[ssr]");
+        if (!island) return;
+        defer(island, "astro:hydrate", replay);
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    document.addEventListener("click", activate, true);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") lastEscape = event.timeStamp;
+      if (event.key === "Enter" || event.key === " ") activate(event);
+    }, true);
+
+    // Only retain site shortcuts, never input text. Stop buffering as soon as
+    // the module takes over, even if the dialog island itself is still pending.
+    function earlyKey(event) {
+      if (event.defaultPrevented || event.isComposing || event.altKey || !(event.target instanceof Element)) return;
+      if (event.ctrlKey || event.metaKey) {
+        if (event.code !== "KeyK" || event.shiftKey) return;
+        event.preventDefault();
+      } else {
+        if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+        if (document.documentElement.hasAttribute("data-no-shortcuts")) return;
+        if (event.key === "/") {
+          const input = document.getElementById("terminal-input");
+          if (input) {
+            event.preventDefault();
+            input.focus();
+            return;
+          }
+        }
+        if (!/^[?tgphbesjk/]$/.test(event.key)) return;
+      }
+      defer(document, "shortcuts:ready", (ready) => {
+        if (event.timeStamp > lastEscape) ready.detail(event);
+      });
+    }
+    window.addEventListener("keydown", earlyKey);
+    document.addEventListener("shortcuts:ready", () => {
+      window.removeEventListener("keydown", earlyKey);
+      document.documentElement.removeAttribute("data-no-shortcuts");
+    }, { once: true });
+
+    // The browser would otherwise submit the static form and reload the page.
+    document.addEventListener("submit", (event) => {
+      const input = event.target.querySelector("#terminal-input");
+      if (!input || !input.closest("astro-island[ssr]")) return;
+      event.preventDefault();
+      const line = input.value.trim();
+      input.value = "";
+      if (line) defer(input, "terminal:ready", (ready) => ready.detail(line));
+    });
+  })();
+</script>

@@ -125,11 +125,11 @@ const usesSerif = !!blogPost || blogIndexPaths.has(Astro.url.pathname.replace(/\
 )}
 <JsonLd isHomePage={isHomePage} blogPost={blogPost} slug={blogSlug} lang={lang} />
 
-{/* Analytics */}
+{/* Analytics must not delay the router or the keyboard handlers. */}
 {import.meta.env.PROD && (
   <script
     is:inline
-    defer
+    async
     src="/m.js"
     data-website-id="00b2d486-bc06-431f-b5cf-80dce36ab698"
     data-host-url="/"

@@ -6,9 +6,7 @@ import { T } from "./ui/T";
 import { useSettings, useLocale } from "@/stores/settingsStore";
 import { buildMeta } from "@/data/buildMeta";
 import { scrollBehavior } from "@/lib/motion";
-
-/** Custom event KeyboardShortcuts listens for; lets chrome open the overlay. */
-export const SHORTCUTS_EVENT = "po4yka:shortcuts";
+import { toggleHelp } from "@/lib/shortcuts";
 
 // The status line speaks the vim vocabulary literally, so these stay untranslated.
 type Mode = "NORMAL" | "INSERT";
@@ -44,12 +42,13 @@ export function StatusLine({ pathname: initialPathname = "/" }: { pathname?: str
     const isField = (el: EventTarget | null) =>
       el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ||
       (el instanceof HTMLElement && el.isContentEditable);
-    const onFocusIn = (e: FocusEvent) => { if (isField(e.target)) setMode("INSERT"); };
     const onFocusOut = () => setMode("NORMAL");
-    document.addEventListener("focusin", onFocusIn);
+    const syncFocus = () => setMode(isField(document.activeElement) ? "INSERT" : "NORMAL");
+    syncFocus();
+    document.addEventListener("focusin", syncFocus);
     document.addEventListener("focusout", onFocusOut);
     return () => {
-      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusin", syncFocus);
       document.removeEventListener("focusout", onFocusOut);
     };
   }, []);
@@ -129,7 +128,8 @@ export function StatusLine({ pathname: initialPathname = "/" }: { pathname?: str
         <button
           type="button"
           className={buttonClass}
-          onClick={() => window.dispatchEvent(new CustomEvent(SHORTCUTS_EVENT))}
+          aria-haspopup="dialog"
+          onClick={toggleHelp}
           aria-label={t("shortcuts.title")}
         >
           <kbd className="not-italic" style={{ fontSize: "max(11px, 0.6875rem)", padding: "0 0.3em", minWidth: 0 }}>?</kbd>
@@ -206,7 +206,7 @@ export function StatusLine({ pathname: initialPathname = "/" }: { pathname?: str
           <button
             type="button"
             className={sheetButton}
-            onClick={() => { closeSheet(); window.dispatchEvent(new CustomEvent(SHORTCUTS_EVENT)); }}
+            onClick={() => { closeSheet(); toggleHelp(); }}
           >
             <span><T k="shortcuts.title" /></span>
             <kbd className="not-italic">?</kbd>

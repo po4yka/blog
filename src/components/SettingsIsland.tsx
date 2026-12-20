@@ -36,10 +36,12 @@ const fontSizeLabelKeys: Record<FontSize, TranslationKey> = {
 
 /** One toggle in a settings group: 44px square minimum on phones, opacity press feedback. */
 function OptionButton({
+  preference,
   pressed,
   onClick,
   children,
 }: {
+  preference?: "theme" | "locale";
   pressed: boolean;
   onClick: (e: MouseEvent<HTMLButtonElement>) => void;
   children: ReactNode;
@@ -48,6 +50,7 @@ function OptionButton({
     <button
       type="button"
       onClick={onClick}
+      data-preference={preference}
       aria-pressed={pressed}
       className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-11 min-w-11 md:min-h-0 md:min-w-0 rounded-[2px] border cursor-pointer text-sm transition-colors duration-150 active:opacity-70 ${
         pressed
@@ -154,7 +157,7 @@ export function Settings() {
             description={tt("settings.themeDesc")}
           >
             {themeOptions.map(({ value, icon: Icon, labelKey }) => (
-              <OptionButton key={value} pressed={theme === value} onClick={(e) => switchTheme(value, centerOf(e.currentTarget))}>
+              <OptionButton key={value} preference="theme" pressed={theme === value} onClick={(e) => switchTheme(value, centerOf(e.currentTarget))}>
                 <Icon size={11} strokeWidth={2} aria-hidden="true" />
                 {tt(labelKey)}
               </OptionButton>
@@ -218,7 +221,7 @@ export function Settings() {
             description={tt("settings.languageDesc")}
           >
             {(["en", "ru"] as const).map((loc) => (
-              <OptionButton key={loc} pressed={locale === loc} onClick={() => setLocale(loc)}>
+              <OptionButton key={loc} preference="locale" pressed={locale === loc} onClick={() => setLocale(loc)}>
                 {loc.toUpperCase()}
               </OptionButton>
             ))}
@@ -241,6 +244,7 @@ export function Settings() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-4">
             <button
               type="button"
+              data-preference="reset"
               onClick={handleReset}
               className="inline-flex items-center gap-2 min-h-11 md:min-h-0 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors duration-150 cursor-pointer font-mono text-mono-sm active:opacity-70"
             >
