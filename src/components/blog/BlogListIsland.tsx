@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { m, AnimatePresence } from "motion/react";
 import { Cmd, Em } from "@/components/Terminal";
 import { SectionHeader } from "@/components/SectionHeader";
 import { MotionProvider } from "@/components/MotionProvider";
@@ -8,7 +7,6 @@ import { PageLocaleProvider, useLocale } from "@/stores/settingsStore";
 import type { BlogPostMeta } from "@/types";
 
 import { pluralize } from "@/lib/plural";
-import { ease, duration, stagger } from "@/lib/motion";
 import { BlogStats } from "./BlogStats";
 import { ActiveTagChip, CategoryFilter } from "./Filters";
 import { PostRow } from "./PostRow";
@@ -66,36 +64,21 @@ function BlogList({ posts, categories }: BlogListIslandProps) {
           {filtered.length === 0 ? t("blog.noPosts") : pluralize(filtered.length, locale, POST_FORMS)}
         </p>
 
-        {/* Posts list — flat, no OperatorPanel wrapping */}
+        {/* Update rows in the same render as the filters. A delayed exit moves
+            the tag buttons below the list between pointer down and pointer up. */}
         <div>
-          {/* initial={false}: the server HTML and first render show the list at
-              full opacity; only later filter changes fade. */}
-          <AnimatePresence mode="wait" initial={false}>
-            <m.ul
-              key={`${activeCategory}|${activeTag ?? ""}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: duration.fast }}
-              className="list-none m-0 p-0"
-            >
-              {filtered.map((post, i) => (
-                <m.li
-                  key={post.slug}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: duration.fast, delay: Math.min(i, 5) * stagger.list, ease }}
-                >
-                  <PostRow
-                    post={post}
-                    lang={locale}
-                    featuredLabel={t("blog.featured")}
-                    minLabel={t("blogPost.min")}
-                  />
-                </m.li>
-              ))}
-            </m.ul>
-          </AnimatePresence>
+          <ul className="list-none m-0 p-0">
+            {filtered.map((post) => (
+              <li key={post.slug}>
+                <PostRow
+                  post={post}
+                  lang={locale}
+                  featuredLabel={t("blog.featured")}
+                  minLabel={t("blogPost.min")}
+                />
+              </li>
+            ))}
+          </ul>
           {filtered.length === 0 && (
             <p>{t("blog.noPosts")}{" "}
               <button type="button" className="min-h-11 underline cursor-pointer" onClick={clearFilters}>

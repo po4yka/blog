@@ -108,6 +108,9 @@ const { nonce } = Astro.locals;
     </script>
     <script>
       import { initDecode } from "@/lib/decode";
+      import { handlePaletteShortcut } from "@/lib/palette";
+      // Capture the first shortcut even while the client:idle host loads.
+      window.addEventListener("keydown", handlePaletteShortcut);
       initDecode();
     </script>
   </body>

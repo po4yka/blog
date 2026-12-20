@@ -13,6 +13,7 @@ async function ready(page: Page, url: string) {
 async function palette(page: Page, text: string) {
   await page.keyboard.press("Control+k");
   const input = page.getByRole("combobox");
+  await expect(input).toBeFocused();
   await input.fill(text);
   return input;
 }
