@@ -373,7 +373,7 @@ async function loadEdgeTrend(env: TelemetryEnv, f: Fetch): Promise<EdgeTrendData
   return { requests: series(zone.requests), errors5xx: series(zone.errors) };
 }
 
-/** Deploys the deploy job recorded after `wrangler deploy` succeeded (table from migration 008). */
+/** Deploys the deploy job recorded after `cf deploy` succeeded (table from migration 008). */
 async function loadDeploys(db: D1Database, range: TelemetryRange): Promise<Deploy[]> {
   type Row = { commit_sha: string; deployed_at: string };
   try {
