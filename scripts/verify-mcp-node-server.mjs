@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const nodeServerVersion = "2.1.13";
+const nodeServerVersion = "2.2.0";
 const honoVersion = "4.13.28";
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packageRoots = [
