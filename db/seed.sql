@@ -652,7 +652,7 @@ INSERT INTO projects (id, name, description, platforms, tags, links, featured, s
 ('heimdall', 'Heimdall',
  'Heimdall estimates the cost of sessions across nine coding assistants and shows how quickly a five-hour allowance is running out.',
  '["Tooling","macOS"]', '["Rust","Swift","TypeScript","MCP","SQLite","FinOps","Observability"]',
- '[{"type":"GitHub","href":"https://github.com/po4yka/heimdall"}]', 1, 3),
+ '[]', 1, 3),
 ('kotlin-ci-toolchain', 'Kotlin CI Toolchain',
  'I moved the Android release pipeline from Fastlane to Kotlin in eight weeks. The CI jobs can now reuse the Gradle configuration cache.',
  '["Android"]', '["Kotlin","picocli","GitLab CI","Gradle","CLI"]',
@@ -672,7 +672,7 @@ INSERT INTO projects (id, name, description, platforms, tags, links, featured, s
 ('ratatoskr', 'Ratatoskr',
  'Send Ratatoskr an article or a YouTube link to get a summary in Telegram, on the web or in the app.',
  '["Android","iOS","Backend","Web"]', '["KMP","Compose Multiplatform","Python","FastAPI","Telegram Bot","React","Ktor","SQLDelight"]',
- '[{"type":"GitHub · backend","href":"https://github.com/po4yka/ratatoskr"},{"type":"GitHub · client","href":"https://github.com/po4yka/ratatoskr-client"},{"type":"GitHub · web","href":"https://github.com/po4yka/ratatoskr-web"}]', 1, 8);
+ '[{"type":"GitHub · workspace","href":"https://github.com/po4yka/ratatoskr-workspace"},{"type":"GitHub · mobile","href":"https://github.com/po4yka/ratatoskr-mobile"},{"type":"GitHub · web","href":"https://github.com/po4yka/ratatoskr-web"}]', 1, 8);
 
 -- Roles
 INSERT INTO roles (id, period, company, title, description, tags, sort_order) VALUES
