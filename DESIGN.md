@@ -364,7 +364,7 @@ Two styles, both flat with a `2px` radius (never pill-shaped):
 
 - Content: title, date, the whole summary, category and reading time on `/blog` (`PostRow`); date, title and the whole summary on the home page (`BlogPreview`). Do not cut a summary. Do not show an index number, an image or a `FEATURED` tag
 - `/blog` and `/blog/ru` link the RSS feed in their language above the list
-- The category filter and the tag list show from `MIN_POSTS_FOR_FILTERS` posts (6, `src/lib/blog/filter.ts`). Links with `?category=` and `?tag=` filter the list at any count. Each filter from a link shows as a chip with a clear button
+- The category filter and the tag list show from `MIN_POSTS_FOR_FILTERS` posts (6, `src/lib/blog/filter.ts`). Links with `?category=` and `?tag=` filter the list at any count. A tag filter shows as a chip with a clear button. A category filter shows as a chip only while the controls are hidden; with the controls on the page, its button is pressed
 - Hover interaction: underline appears via `clip-path: inset(0 100% 0 0)` → `inset(0 0 0 0)`
 - Underline: a 2px `var(--foreground)` line at 0.85 opacity
 - Transition: `clip-path` over 0.35s with `--ease-step-8` (stepped)
