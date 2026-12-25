@@ -165,8 +165,8 @@ function generateSettingsSeed(): string {
     "-- Site settings\n" +
     "INSERT INTO site_settings (id, name, handle, role, bio, github, email, telegram, linkedin) VALUES\n" +
     "(1, 'Nikita Pochaev', '@po4yka',\n" +
-    " 'AI Engineer & Senior Mobile Developer — Android, Kotlin Multiplatform',\n" +
-    " 'AI Engineer & Senior Mobile Developer at Garage IT. Works on Android apps, their CI/CD tooling, and multi-agent LLM systems.',\n" +
+    " 'AI Engineer & Senior Android Developer',\n" +
+    " 'AI Engineer & Senior Android Developer at Garage IT. Works on Android apps, their CI/CD tooling, and multi-agent LLM systems.',\n" +
     ` 'https://github.com/po4yka', '${escapeSql(CONTACT_EMAIL)}', 'https://t.me/po4yka', 'https://linkedin.com/in/pochaev-nikita');\n`
   );
 }

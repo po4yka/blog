@@ -12,7 +12,7 @@ It must feel like a real, authored, high-taste website for a mobile engineer —
 
 The site should communicate the following clearly:
 
-- Nikita Pochaev is an **AI Engineer & Senior Mobile Developer**
+- Nikita Pochaev is an **AI Engineer & Senior Android Developer**
 - Main focus: **Android**, **Kotlin Multiplatform**, **MobileOps**, **AI/ML integration**
 - The site should showcase: - selected apps and projects - links to **GitHub** - links to **Google Play** - links to **App Store** - a separate **blog / writing** section
 - The overall impression should be: - thoughtful - technical - precise - credible - memorable without being loud
@@ -378,7 +378,7 @@ This section should immediately explain who the site belongs to, using the termi
 
 - name: **Nikita Pochaev** -- must have visual prominence, not just buried in a data table row
 - handle: **@po4yka**
-- role statement: AI Engineer & Senior Mobile Developer -- Android, iOS, Kotlin Multiplatform, MobileOps
+- role statement: AI Engineer & Senior Android Developer -- Android, iOS, Kotlin Multiplatform, MobileOps
 - status or availability line
 - **A visible heading** (name + role) must exist beyond sr-only -- can be styled within terminal chrome but must have clear visual weight
 - **Above-fold CTAs or navigation** -- either inline action links (terminal-styled is fine) or a clear path to the Links section
