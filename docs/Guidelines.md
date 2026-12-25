@@ -28,7 +28,7 @@ The site should not feel corporate, over-marketed, gimmicky, or visually overdes
 - Every section should have a clear purpose.
 - Use **responsive layouts** by default.
 - Prefer **grid and flex layouts** over unnecessary absolute positioning.
-- On screens 1024px and wider the page shows its 12-column grid as faint guides, with registration marks on the ends of section rules, and a Settings toggle turns them off. The hero panel has no marks. Guides and marks are the page grid, not a signature, so they do not count toward one signature per viewport. Full-width panels and the 12-column grid on `/projects` sit on the guides (see "Grid guides and registration marks" in `DESIGN.md`).
+- On screens 1024px and wider the page shows its 12-column grid as faint guides, with registration marks on the ends of section rules, and a Settings toggle turns them off. Guides and marks are the page grid, not a signature, so they do not count toward one signature per viewport. Full-width panels and the 12-column grid on `/projects` sit on the guides (see "Grid guides and registration marks" in `DESIGN.md`).
 - Keep the structure modular and reusable.
 - Keep code and layout clean and easy to extend.
 - Use a small number of reusable components with consistent spacing and behavior.
@@ -351,7 +351,7 @@ Cards may be used, but do not rely on them for every layout.
 The project uses a flat operator-panel kit as its primary design system. All components use `1px solid var(--border)`, `border-radius: 2px`, no shadow, no traffic lights, no window chrome gradients.
 
 - **OperatorPanel** -- flat operator panel with a `.label-meta` header row (`sectionNumber / LABEL` left, `titleExt` right); opt-in `statusLine` prop; replaces former macOS window mockup
-- **SectionHeader** -- shared component; numbered label row + heading (`h2`, or `h1` with `level={1}` on page headers) + `border-bottom: 1px solid var(--rule)`; applied to every home section and primary page header
+- **SectionHeader** -- shared component; numbered label row + heading (`h2`, or `h1` with `level={1}` on page headers) + `border-bottom: 1px solid var(--rule)`; applied to every home section except the intro, and to every primary page header
 - **BootBlock** -- status output lines prefixed with `OK ·` / `INFO ·` / `WARN ·` in `--muted-foreground`; no color coding; keep to 4–6 lines
 - **Cmd** -- `$ command` prompt line in `--font-mono`; prompt `$` at full `--emphasis` weight 500, command at 0.92 opacity, 15px; click or Enter copies; introduces content sections
 - **OutputBlock** -- indented output wrapper with fade-in stagger; `1px solid var(--rule)` left border

@@ -20,7 +20,11 @@ for (const width of [375, 1280]) {
           if (entry.hadRecentInput) continue;
           shifts.push({
             value: entry.value,
-            sources: (entry.sources ?? []).map((s) => (s.node instanceof Element ? `${s.node.tagName}.${s.node.className}` : "?")),
+            // A font swap moves a text node, so name its parent element.
+            sources: (entry.sources ?? []).map((s) => {
+              const el = s.node instanceof Element ? s.node : s.node?.parentElement;
+              return el ? `${el.tagName}.${el.className}` : "?";
+            }),
           });
         }
       }).observe({ type: "layout-shift", buffered: true });

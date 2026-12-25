@@ -95,7 +95,7 @@ Primary families (the full stacks add fallbacks):
 --font-sans:  "Geist Variable", "Geist", system-ui, sans-serif;
 --font-mono:  "Geist Mono Variable", "Geist Mono", "Fira Code", ui-monospace, monospace;
 --font-pixel: "Geist Pixel", "Geist Mono Variable", ui-monospace, monospace;
---font-serif: "Piazzolla Variable", "Piazzolla", "Piazzolla Fallback", Georgia, "Iowan Old Style", "Charter", "Times New Roman", serif;
+--font-serif: "Piazzolla Variable", "Piazzolla", "Piazzolla Fallback", "Piazzolla Fallback Times", Georgia, "Iowan Old Style", "Charter", "Times New Roman", serif;
 ```
 
 The full stacks are defined once, in the `@theme static` block of `src/styles/tailwind.css`; that block is the only source of the variables and the `font-*` utilities.
@@ -144,7 +144,7 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 **Primitives** (`src/components/ui/`, styles in `src/styles/primitives.css`)
 - `Panel` draws every flat panel frame: `var(--card)` (or `tone="translucent"`, `var(--panel-bg)`), `1px solid var(--border)`, 2px radius. `clip` sets overflow: `hidden` (default), `clip` (clips without a scroll container, so `position: sticky` children such as the blog TOC keep working) or `visible`. Do not hand-write the border, radius and background again.
 - `Reveal` is the entrance fade: a CSS `@starting-style` opacity fade on first render, with `delay` (seconds, for staggers) and `speed` (`fast`, `base`, `slow` = `--dur-*`). The static HTML is already in its final state, so content shows without JS, without `@starting-style` support and under reduced motion. Never ship content at `opacity: 0` in the server HTML. A `transition-*` utility on the same element replaces the fade, so its property list must include `opacity` (as the nav and the blog back link do), or the element goes inside a wrapper Reveal. `instant` skips the fade for above-the-fold LCP content.
-- `T` renders a translated string in both languages for server-only sections; `html[data-locale]`, set before paint by `ThemeScript.astro` and kept in sync by `settingsStore`, shows one, so there is no wrong-language flash and no client JS. Sections with no interactive state (the home Links, Projects, Experience and Blog sections) render with no `client:*` directive and use `T`; hydrated islands keep `useLocale().t`.
+- `T` renders a translated string in both languages for server-only sections; `html[data-locale]`, set before paint by `ThemeScript.astro` and kept in sync by `settingsStore`, shows one, so there is no wrong-language flash and no client JS. Sections with no interactive state (all home sections) render with no `client:*` directive and use `T`; hydrated islands keep `useLocale().t`.
 - Data panels that load on the client (commit log, open source, activity) render their full frame in every state (loading, loaded, unavailable), so the page never shifts, and say plainly when their data is unavailable.
 
 **OperatorPanel**

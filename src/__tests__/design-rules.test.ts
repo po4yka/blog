@@ -219,7 +219,7 @@ describe("design rules (DESIGN.md)", () => {
     const okFamily = new RegExp(
       "^(?:var\\(--font-[\\w-]+\\)|inherit|unset|initial|" +
         "(?:Geist|Geist Mono|Geist Pixel|Piazzolla|Geist Variable|Geist Mono Variable|Piazzolla Variable|" +
-        "Geist Fallback|Geist Mono Fallback|Piazzolla Fallback)|" +
+        "Geist Fallback|Geist Mono Fallback|Piazzolla Fallback|Piazzolla Fallback Times)|" +
         // Fallbacks listed in the --font-serif and --font-mono stacks in DESIGN.md.
         "Georgia|Iowan Old Style|Charter|Times New Roman|serif|sans-serif|monospace|ui-monospace|ui-sans-serif|system-ui|" +
         // System fallbacks in the --font-sans and --font-mono stacks in src/styles/tailwind.css.

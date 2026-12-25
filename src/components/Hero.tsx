@@ -29,7 +29,8 @@ export function Hero() {
       <p className="mt-3 text-sm text-muted-foreground">
         <T k="hero.baseValue" /> · <T k="hero.statusValue" />
       </p>
-      <ul className="mt-1 flex flex-wrap gap-x-5">
+      {/* The padding is part of each link, so a short label still has a 44px target and the gaps stay equal. */}
+      <ul className="mt-1 -mx-2.5 flex flex-wrap">
         {CONTACTS.map(({ id, label, href }) => {
           const external = href.startsWith("http");
           return (
@@ -38,7 +39,7 @@ export function Hero() {
                 href={href}
                 target={external ? "_blank" : undefined}
                 rel={external ? "noopener noreferrer" : undefined}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-foreground underline underline-offset-4 decoration-(--rule) hover:decoration-current transition-colors duration-(--dur-fast) active:opacity-70"
+                className="inline-flex min-h-[44px] items-center px-2.5 text-sm text-foreground underline underline-offset-4 decoration-(--rule) hover:decoration-current transition-colors duration-(--dur-fast) active:opacity-70"
                 data-umami-event="hero-cta"
                 data-umami-event-target={id}
               >
