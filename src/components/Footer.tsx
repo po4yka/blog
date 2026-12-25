@@ -1,10 +1,14 @@
 import { TerminalPrompt } from "./Terminal";
 import { MotionProvider } from "./MotionProvider";
 import { Panel } from "./ui/Panel";
+import { T } from "./ui/T";
 import { useClientValue } from "@/hooks/useClientValue";
 import { useLocale } from "@/stores/settingsStore";
 
 const getYear = () => String(new Date().getFullYear());
+
+const LINK =
+  "label-meta text-muted-foreground hover:text-foreground transition-colors inline-flex items-center min-h-11 md:min-h-0";
 
 export function Footer() {
   const year = useClientValue(getYear, "");
@@ -17,7 +21,7 @@ export function Footer() {
         {/* Interactive terminal */}
         <Panel clip="visible" className="p-4">
           <div className="label-meta text-foreground/60 pb-2">
-            {t("footer.shellHelp")}
+            <T k="footer.shellHelp" />
           </div>
           <TerminalPrompt />
         </Panel>
@@ -27,27 +31,26 @@ export function Footer() {
           style={{ borderTop: "1px solid var(--rule)" }}
         >
           <p className="label-meta text-muted-foreground">
-            {year ? `© ${year}` : "©"} {t("footer.copyright")}
+            {year ? `© ${year}` : "©"} <T k="footer.copyright" />
           </p>
           <div className="flex flex-wrap items-center gap-x-4">
-            <a
-              href="/changelog"
-              className="label-meta text-muted-foreground hover:text-foreground transition-colors inline-flex items-center min-h-11 md:min-h-0"
-            >
-              {t("footer.changelog")}
+            <a href="/changelog" className={LINK}>
+              <T k="footer.changelog" />
             </a>
             {/* The diagram closes /changelog, below every release; this is the direct way to it. */}
-            <a
-              href="/changelog#architecture"
-              className="label-meta text-muted-foreground hover:text-foreground transition-colors inline-flex items-center min-h-11 md:min-h-0"
-            >
-              {t("footer.architecture")}
+            <a href="/changelog#architecture" className={LINK}>
+              <T k="footer.architecture" />
             </a>
-            <a
-              href="/privacy"
-              className="label-meta text-muted-foreground hover:text-foreground transition-colors inline-flex items-center min-h-11 md:min-h-0"
-            >
-              {t("footer.privacy")}
+            {/* One feed per language; html[data-locale] shows the current one, like `T`. The word is
+                narrower than 44px, so hit-44 widens its touch area. */}
+            <a href="/rss.xml" hrefLang="en" data-l="en" className={`${LINK} hit-44`}>
+              RSS
+            </a>
+            <a href="/rss.ru.xml" hrefLang="ru" data-l="ru" className={`${LINK} hit-44`}>
+              RSS
+            </a>
+            <a href="/privacy" className={LINK}>
+              <T k="footer.privacy" />
             </a>
           </div>
         </div>
