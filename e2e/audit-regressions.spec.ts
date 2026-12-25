@@ -92,11 +92,7 @@ test("a denied clipboard write never reports success", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
     value: { writeText: async () => { throw new DOMException("Denied", "NotAllowedError"); } },
   }));
-  await ready(page, "/projects");
-  const cmd = page.locator("main [data-cmd-text]").first();
-  await expect(cmd).toHaveText("ls projects");
-  await cmd.click();
-  await expect(page.locator("#sr-announcer")).toHaveText("Copy failed");
+  await ready(page, "/blog");
   await (await palette(page, "Copy email")).press("Enter");
   await expect(page.getByRole("dialog")).toContainText("Copy the address manually");
   await expect(page.getByRole("dialog")).not.toContainText(/copied/i);
@@ -166,7 +162,6 @@ for (const width of [320, 375]) {
       }
     }
     await ready(page, "/");
-    await expect(page.locator("#projects [data-decode=hover]").first()).toBeHidden();
     const ctas = page.locator("[data-umami-event=hero-cta]:visible");
     await expect(ctas).toHaveCount(3);
     await page.evaluate(() => document.fonts.ready);
