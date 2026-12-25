@@ -31,22 +31,13 @@ const en = {
   "nav.experience": "experience",
   "nav.blog": "blog",
   "nav.settings": "settings",
-  "nav.online": "online",
   "nav.toggleMenu": "Toggle menu",
   "nav.switchTheme": "Switch theme",
-  "nav.themeLabel": "Theme",
 
   // hero
-  "hero.heading": "Nikita Pochaev -- AI Engineer & Senior Mobile Developer",
   "hero.name": "Nikita Pochaev",
   "hero.subtitle": "AI Engineer & Senior Android Developer",
-  "hero.startingSession": "Starting session",
-  "hero.detected": "detected",
-  "hero.toolchainReady": "toolchain ready",
-  "hero.initialized": "initialized",
-  "hero.lastLogin": "Last login",
-  "hero.infoName": "name",
-  "hero.role": "AI Engineer & Senior Mobile Developer",
+  "hero.role": "AI Engineer & Senior Android Developer",
   "hero.infoHandle": "handle",
   "hero.infoCompany": "company",
   "hero.companyValue": "Garage IT",
@@ -84,7 +75,6 @@ const en = {
 
   // projects (home section)
   "projects.heading": "Selected Projects",
-  "projects.featured": "featured",
   "projects.viewAll": "All projects →",
   "projects.viewAllLabel": "View all projects",
 
@@ -105,16 +95,12 @@ const en = {
   // blog list
   "blog.all": "All",
   "blog.filterByCategory": "Filter by category",
-  "blog.publishedPosts": "published posts \u2014 more queued",
   "blog.noPosts": "no posts found",
-  "blog.postsTitle": "posts",
-  "blog.featured": "featured",
+  "blog.rss": "RSS feed",
 
   // blog post
   "blogPost.allPosts": "All posts",
   "blogPost.min": "min",
-  "blogPost.author": "author",
-  "blogPost.date": "date",
   "blogPost.category": "category",
   "blogPost.copyLink": "Copy link",
   "blogPost.copyMarkdown": "Copy as Markdown",
@@ -124,10 +110,9 @@ const en = {
   "blogPost.scrollToTop": "Scroll to top",
   "blogPost.resumeAt": "resume reading at",
   "blogPost.alsoAs": "also available as",
-  "blogPost.cover": "cover",
   "blogPost.resumeDismiss": "Start from the top instead",
   "blogPost.updated": "Updated",
-  "blogPost.authorRole": "AI Engineer \u00b7 Senior Mobile Developer",
+  "blogPost.authorRole": "AI Engineer & Senior Android Developer",
   "blogPost.tags": "Tags",
   "blogPost.filteredBy": "filtered by",
   "blogPost.clearFilter": "Clear filter",
@@ -135,7 +120,6 @@ const en = {
   "blogPost.previous": "PREVIOUS",
   "blogPost.next": "NEXT",
   "blogPost.toc": "CONTENTS",
-  "blogPost.coverSections": "Sections on the cover",
   "blogPost.tocOpen": "Contents",
   "blogPost.tocClose": "Close contents",
   "blogPost.imageLightbox.dialogLabel": "Image viewer",
@@ -253,13 +237,8 @@ const en = {
 
   // 404
   "notFound.goHome": "Go home",
-  "notFound.windowTitle": "error \u2014 404",
-  "notFound.error": "Route not found \u2014 no matching endpoint for this path",
-  "notFound.info": "Try navigating to a known route or return home",
   "notFound.pageNotFound": "Page not found",
-  "notFound.goBack": "\u2190 cd ~",
   "notFound.requested": "Requested",
-  "notFound.errorLabel": "Error",
   "notFound.closest": "Closest match",
   "notFound.pages": "Pages",
   "notFound.posts": "Posts",
@@ -307,9 +286,6 @@ const en = {
   "footer.terminalInputLabel": "Terminal command input",
   "footer.copyright": "Nikita Pochaev",
 
-  // experience page
-  "experiencePage.comingSoon": "coming soon",
-
   // projects page
   "projectsPage.entries": "entries",
   "projectsPage.indexLabel": "Project index",
@@ -318,12 +294,6 @@ const en = {
   "lang.switchTo": "Switch language",
   "lang.en": "EN",
   "lang.ru": "RU",
-  "lang.noTranslation": "This post is not yet available in Russian",
-  "lang.viewOriginal": "View original",
-
-  // meta
-  "meta.title": "Nikita Pochaev \u2014 AI Engineer & Senior Mobile Developer",
-  "meta.description": "AI Engineer & Senior Mobile Developer at Garage IT. Works on Android apps, their CI/CD tooling, and multi-agent LLM systems.",
 
   // layout
   "layout.skipToContent": "Skip to main content",
@@ -339,22 +309,13 @@ const ru: TranslationKeys = {
   "nav.experience": "\u043e\u043f\u044b\u0442",
   "nav.blog": "\u0431\u043b\u043e\u0433",
   "nav.settings": "\u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438",
-  "nav.online": "\u043e\u043d\u043b\u0430\u0439\u043d",
   "nav.toggleMenu": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043c\u0435\u043d\u044e",
   "nav.switchTheme": "\u0421\u043c\u0435\u043d\u0438\u0442\u044c \u0442\u0435\u043c\u0443",
-  "nav.themeLabel": "\u0422\u0435\u043c\u0430",
 
   // hero
-  "hero.heading": "\u041d\u0438\u043a\u0438\u0442\u0430 \u041f\u043e\u0447\u0430\u0435\u0432 -- AI-\u0438\u043d\u0436\u0435\u043d\u0435\u0440 \u0438 Senior Mobile Developer",
   "hero.name": "\u041d\u0438\u043a\u0438\u0442\u0430 \u041f\u043e\u0447\u0430\u0435\u0432",
   "hero.subtitle": "Инженер по ИИ и старший Android-разработчик",
-  "hero.startingSession": "\u0417\u0430\u043f\u0443\u0441\u043a \u0441\u0435\u0441\u0441\u0438\u0438",
-  "hero.detected": "\u043e\u0431\u043d\u0430\u0440\u0443\u0436\u0435\u043d",
-  "hero.toolchainReady": "\u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b",
-  "hero.initialized": "\u0438\u043d\u0438\u0446\u0438\u0430\u043b\u0438\u0437\u0438\u0440\u043e\u0432\u0430\u043d\u043e",
-  "hero.lastLogin": "\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0439 \u0432\u0445\u043e\u0434",
-  "hero.infoName": "\u0438\u043c\u044f",
-  "hero.role": "AI-\u0438\u043d\u0436\u0435\u043d\u0435\u0440 \u0438 Senior Mobile Developer",
+  "hero.role": "Инженер по ИИ и старший Android-разработчик",
   "hero.infoHandle": "\u043d\u0438\u043a",
   "hero.infoCompany": "\u043a\u043e\u043c\u043f\u0430\u043d\u0438\u044f",
   "hero.companyValue": "Garage IT",
@@ -392,7 +353,6 @@ const ru: TranslationKeys = {
 
   // projects (home section)
   "projects.heading": "\u0418\u0437\u0431\u0440\u0430\u043d\u043d\u044b\u0435 \u043f\u0440\u043e\u0435\u043a\u0442\u044b",
-  "projects.featured": "\u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u0435",
   "projects.viewAll": "Все проекты →",
   "projects.viewAllLabel": "\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0432\u0441\u0435 \u043f\u0440\u043e\u0435\u043a\u0442\u044b",
 
@@ -413,16 +373,12 @@ const ru: TranslationKeys = {
   // blog list
   "blog.all": "\u0412\u0441\u0435",
   "blog.filterByCategory": "\u0424\u0438\u043b\u044c\u0442\u0440 \u043f\u043e \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438",
-  "blog.publishedPosts": "\u043e\u043f\u0443\u0431\u043b\u0438\u043a\u043e\u0432\u0430\u043d\u043d\u044b\u0445 \u043f\u043e\u0441\u0442\u043e\u0432 \u2014 \u0435\u0449\u0435 \u0432 \u043e\u0447\u0435\u0440\u0435\u0434\u0438",
   "blog.noPosts": "\u043f\u043e\u0441\u0442\u044b \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u044b",
-  "blog.postsTitle": "\u043f\u043e\u0441\u0442\u044b",
-  "blog.featured": "\u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u0435",
+  "blog.rss": "RSS-лента",
 
   // blog post
   "blogPost.allPosts": "\u0412\u0441\u0435 \u043f\u043e\u0441\u0442\u044b",
   "blogPost.min": "\u043c\u0438\u043d",
-  "blogPost.author": "\u0430\u0432\u0442\u043e\u0440",
-  "blogPost.date": "\u0434\u0430\u0442\u0430",
   "blogPost.category": "\u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044f",
   "blogPost.copyLink": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0441\u0441\u044b\u043b\u043a\u0443",
   "blogPost.copyMarkdown": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043a\u0430\u043a Markdown",
@@ -432,10 +388,9 @@ const ru: TranslationKeys = {
   "blogPost.scrollToTop": "\u041d\u0430\u0432\u0435\u0440\u0445",
   "blogPost.resumeAt": "\u043f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u0447\u0442\u0435\u043d\u0438\u0435 \u0441",
   "blogPost.alsoAs": "\u0442\u0430\u043a\u0436\u0435 \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e \u043a\u0430\u043a",
-  "blogPost.cover": "\u043e\u0431\u043b\u043e\u0436\u043a\u0430",
   "blogPost.resumeDismiss": "\u0427\u0438\u0442\u0430\u0442\u044c \u0441 \u043d\u0430\u0447\u0430\u043b\u0430",
   "blogPost.updated": "\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e",
-  "blogPost.authorRole": "AI-\u0438\u043d\u0436\u0435\u043d\u0435\u0440 \u00b7 Senior-\u0440\u0430\u0437\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a \u043c\u043e\u0431\u0438\u043b\u044c\u043d\u044b\u0445 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u0439",
+  "blogPost.authorRole": "Инженер по ИИ и старший Android-разработчик",
   "blogPost.tags": "\u0422\u0435\u0433\u0438",
   "blogPost.filteredBy": "\u0444\u0438\u043b\u044c\u0442\u0440",
   "blogPost.clearFilter": "\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c \u0444\u0438\u043b\u044c\u0442\u0440",
@@ -443,7 +398,6 @@ const ru: TranslationKeys = {
   "blogPost.previous": "\u041f\u0420\u0415\u0414\u042b\u0414\u0423\u0429\u0415\u0415",
   "blogPost.next": "\u0421\u041b\u0415\u0414\u0423\u042e\u0429\u0415\u0415",
   "blogPost.toc": "\u0421\u041e\u0414\u0415\u0420\u0416\u0410\u041d\u0418\u0415",
-  "blogPost.coverSections": "Разделы на обложке",
   "blogPost.tocOpen": "\u0421\u043e\u0434\u0435\u0440\u0436\u0430\u043d\u0438\u0435",
   "blogPost.tocClose": "\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u0441\u043e\u0434\u0435\u0440\u0436\u0430\u043d\u0438\u0435",
   "blogPost.imageLightbox.dialogLabel": "\u041f\u0440\u043e\u0441\u043c\u043e\u0442\u0440 \u0438\u0437\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u044f",
@@ -561,13 +515,8 @@ const ru: TranslationKeys = {
 
   // 404
   "notFound.goHome": "\u041d\u0430 \u0433\u043b\u0430\u0432\u043d\u0443\u044e",
-  "notFound.windowTitle": "\u043e\u0448\u0438\u0431\u043a\u0430 \u2014 404",
-  "notFound.error": "\u041c\u0430\u0440\u0448\u0440\u0443\u0442 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d \u2014 \u043d\u0435\u0442 \u0441\u043e\u043e\u0442\u0432\u0435\u0442\u0441\u0442\u0432\u0443\u044e\u0449\u0435\u0433\u043e \u044d\u043d\u0434\u043f\u043e\u0438\u043d\u0442\u0430 \u0434\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u043f\u0443\u0442\u0438",
-  "notFound.info": "\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u0435\u0440\u0435\u0439\u0442\u0438 \u043d\u0430 \u0438\u0437\u0432\u0435\u0441\u0442\u043d\u044b\u0439 \u043c\u0430\u0440\u0448\u0440\u0443\u0442 \u0438\u043b\u0438 \u0432\u0435\u0440\u043d\u0438\u0442\u0435\u0441\u044c \u043d\u0430 \u0433\u043b\u0430\u0432\u043d\u0443\u044e",
   "notFound.pageNotFound": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430",
-  "notFound.goBack": "\u2190 cd ~",
   "notFound.requested": "\u0417\u0430\u043f\u0440\u043e\u0448\u0435\u043d\u043e",
-  "notFound.errorLabel": "\u041e\u0448\u0438\u0431\u043a\u0430",
   "notFound.closest": "\u0411\u043b\u0438\u0436\u0430\u0439\u0448\u0435\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435",
   "notFound.pages": "\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u044b",
   "notFound.posts": "\u0421\u0442\u0430\u0442\u044c\u0438",
@@ -615,9 +564,6 @@ const ru: TranslationKeys = {
   "footer.terminalInputLabel": "\u041f\u043e\u043b\u0435 \u0432\u0432\u043e\u0434\u0430 \u043a\u043e\u043c\u0430\u043d\u0434\u044b \u0442\u0435\u0440\u043c\u0438\u043d\u0430\u043b\u0430",
   "footer.copyright": "\u041d\u0438\u043a\u0438\u0442\u0430 \u041f\u043e\u0447\u0430\u0435\u0432",
 
-  // experience page
-  "experiencePage.comingSoon": "\u0441\u043a\u043e\u0440\u043e",
-
   // projects page
   "projectsPage.entries": "\u0437\u0430\u043f\u0438\u0441\u0435\u0439",
   "projectsPage.indexLabel": "\u0421\u043f\u0438\u0441\u043e\u043a \u043f\u0440\u043e\u0435\u043a\u0442\u043e\u0432",
@@ -626,12 +572,6 @@ const ru: TranslationKeys = {
   "lang.switchTo": "\u0421\u043c\u0435\u043d\u0438\u0442\u044c \u044f\u0437\u044b\u043a",
   "lang.en": "EN",
   "lang.ru": "RU",
-  "lang.noTranslation": "\u042d\u0442\u043e\u0442 \u043f\u043e\u0441\u0442 \u043f\u043e\u043a\u0430 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c",
-  "lang.viewOriginal": "\u0427\u0438\u0442\u0430\u0442\u044c \u043e\u0440\u0438\u0433\u0438\u043d\u0430\u043b",
-
-  // meta
-  "meta.title": "\u041d\u0438\u043a\u0438\u0442\u0430 \u041f\u043e\u0447\u0430\u0435\u0432 \u2014 AI-\u0438\u043d\u0436\u0435\u043d\u0435\u0440 \u0438 Senior Mobile Developer",
-  "meta.description": "AI-\u0438\u043d\u0436\u0435\u043d\u0435\u0440 \u0438 Senior Mobile Developer \u0432 Garage IT. Android-\u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f, CI/CD-\u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0434\u043b\u044f \u043d\u0438\u0445 \u0438 \u043c\u0443\u043b\u044c\u0442\u0438\u0430\u0433\u0435\u043d\u0442\u043d\u044b\u0435 LLM-\u0441\u0438\u0441\u0442\u0435\u043c\u044b.",
 
   // layout
   "layout.skipToContent": "\u041f\u0435\u0440\u0435\u0439\u0442\u0438 \u043a \u043e\u0441\u043d\u043e\u0432\u043d\u043e\u043c\u0443 \u0441\u043e\u0434\u0435\u0440\u0436\u0438\u043c\u043e\u043c\u0443",

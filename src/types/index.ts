@@ -11,8 +11,6 @@ export interface BlogPost {
   isoDateModified?: string;
   /** Word count of the post body; fed into JSON-LD wordCount. */
   wordCount?: number;
-  /** Blocks in reading order (`formatOutline` in src/lib/cover.ts); the generative cover draws them. */
-  outline?: string;
   summary: string;
   tags: string[];
   category: string;

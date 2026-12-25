@@ -12,7 +12,7 @@ It must feel like a real, authored, high-taste website for a mobile engineer —
 
 The site should communicate the following clearly:
 
-- Nikita Pochaev is an **AI Engineer & Senior Mobile Developer**
+- Nikita Pochaev is an **AI Engineer & Senior Android Developer**
 - Main focus: **Android**, **Kotlin Multiplatform**, **MobileOps**, **AI/ML integration**
 - The site should showcase: - selected apps and projects - links to **GitHub** - links to **Google Play** - links to **App Store** - a separate **blog / writing** section
 - The overall impression should be: - thoughtful - technical - precise - credible - memorable without being loud
@@ -66,7 +66,7 @@ The website must **not** look like a generic AI-generated portfolio.
 
 System-style panels (build stats, GitHub activity, latest post, latest release) are permitted only when they render real data from a build-time file or an API. Simulated metrics (CPU monitors, network graphs, invented CI output, hardcoded process tables or git logs) were removed and must not return; `DESIGN.md` section 10 lists them. If an idea has no real data source, leave the slot empty.
 
-Generative art (rule A8 in `DESIGN.md`) follows the same rule: it is seeded by a real input, its caption names that input, and it never poses as a metric. Post covers are seeded by the post's outline: its headings, prose, lists, code and figures in reading order.
+Generative art (rule A8 in `DESIGN.md`) follows the same rule: it is seeded by a real input, its caption names that input, and it never poses as a metric.
 
 Real-data panels still stay secondary to content (smaller, dimmer, sidebar placement) and count toward the decorative section budget (see Layout guidelines).
 
@@ -143,7 +143,7 @@ The site should feel like a **well-used workstation**, not a freshly opened one.
 
 **List and content formatting:**
 - Tree-branch unicode (`├──` `└──` `│`) as list structure in project and content lists
-- Ranked index prefixes on home blog rows: `001 │ date │` then a `NEW` tag for recent posts, the title, and the language codes
+- Home blog rows: the date, a `NEW` tag for recent posts, the title and the whole summary
 - Column dividers `│` in timeline/experience layouts
 - Current roles are marked from the period (`— Present`): `●` / `○` on the home Experience list, a filled or hollow square node on the `/experience` rail
 - `OK ·` / `INFO ·` / `WARN ·` prefixes in status output (no brackets, no color coding)
@@ -379,7 +379,7 @@ This section should immediately explain who the site belongs to, using the termi
 
 - name: **Nikita Pochaev** -- must have visual prominence, not just buried in a data table row
 - handle: **@po4yka**
-- role statement: AI Engineer & Senior Mobile Developer -- Android, iOS, Kotlin Multiplatform, MobileOps
+- role statement: AI Engineer & Senior Android Developer -- Android, iOS, Kotlin Multiplatform, MobileOps
 - status or availability line
 - **A visible heading** (name + role) must exist beyond sr-only -- can be styled within terminal chrome but must have clear visual weight
 - **Above-fold CTAs or navigation** -- either inline action links (terminal-styled is fine) or a clear path to the Links section
@@ -452,7 +452,6 @@ The blog is a real first-class section, not an afterthought.
 
 It should support:
 
-- featured post
 - article list
 - categories / tags
 - dates
