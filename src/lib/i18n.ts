@@ -65,7 +65,7 @@ const en = {
   "changelog.build": "build",
   "changelog.filter": "Filter by change type",
   "changelog.all": "all",
-  "changelog.shown": "entries shown",
+  "changelog.entries": "entries",
 
   // projects (home section)
   "projects.heading": "Selected Projects",
@@ -328,7 +328,7 @@ const ru: TranslationKeys = {
   "changelog.build": "\u0441\u0431\u043e\u0440\u043a\u0430",
   "changelog.filter": "\u0424\u0438\u043b\u044c\u0442\u0440 \u043f\u043e \u0442\u0438\u043f\u0443 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u044f",
   "changelog.all": "\u0432\u0441\u0435",
-  "changelog.shown": "\u043f\u043e\u043a\u0430\u0437\u0430\u043d\u043e \u0437\u0430\u043f\u0438\u0441\u0435\u0439",
+  "changelog.entries": "\u0437\u0430\u043f\u0438\u0441\u0435\u0439",
 
   // projects (home section)
   "projects.heading": "\u0418\u0437\u0431\u0440\u0430\u043d\u043d\u044b\u0435 \u043f\u0440\u043e\u0435\u043a\u0442\u044b",

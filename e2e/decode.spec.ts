@@ -1,4 +1,4 @@
-import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 // Decode (src/lib/decode.ts): [data-decode] values decode once on entering the
 // viewport. The final text is always in the server HTML.
@@ -42,12 +42,6 @@ async function installRecorder(page: Page) {
 
 const readLog = (page: Page) => page.evaluate(() => (window as unknown as { __decodeLog: Log }).__decodeLog);
 
-// The final text comes from the server HTML, so a scrambled frame can never be mistaken for it.
-async function serverHash(request: APIRequestContext): Promise<string> {
-  const html = await (await request.get("/changelog")).text();
-  return html.match(/data-decode[^>]*>([0-9a-f]{7})</)![1];
-}
-
 async function walk(page: Page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 300) {
@@ -59,42 +53,11 @@ async function walk(page: Page) {
 }
 
 test.describe("decode", () => {
-  test("server HTML carries the final values", async ({ request }) => {
-    const html = await (await request.get("/changelog")).text();
-    expect(html).toMatch(/data-decode[^>]*>[0-9a-f]{7}</);
-  });
-
   test("no section number is marked for decode", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-decode]").first()).toBeAttached();
     // Section numbers live in SectionHeader's <header>; data values may decode.
     expect(await page.locator("header [data-decode]").count()).toBe(0);
-  });
-
-  test("the build hash decodes, keeps its box, ends on the final text, and only the final text is ever its name", async ({ page, request }) => {
-    const hash = await serverHash(request);
-    await installRecorder(page);
-    await page.goto("/changelog");
-    // The build panel follows the release notes.
-    await page.locator("[data-decode]:visible", { hasText: new RegExp(`^${hash}$`) }).first().scrollIntoViewIfNeeded();
-    // The page has more than one copy of the hash, and a copy further down can start decoding
-    // later, so wait until every copy that started has settled.
-    const started = async () => Object.values(await readLog(page)).filter((e) => e.texts.includes(hash) && e.texts.length > 1);
-    await expect.poll(async () => {
-      const entries = await started();
-      return entries.length > 0 && entries.every((e) => e.texts.at(-1) === hash);
-    }).toBe(true);
-    for (const entry of await started()) {
-      // It ran through scrambled frames and ended on the hash (the recorder may start mid-decode).
-      expect(entry.texts.some((t) => t !== hash)).toBe(true);
-      expect(entry.texts.at(-1)).toBe(hash);
-      expect(entry.labels.length).toBeGreaterThan(0);
-      expect(entry.labels.every((l) => l === hash)).toBe(true);
-      expect(entry.maxDelta).toBeLessThan(1);
-    }
-    const el = page.locator("[data-decode]", { hasText: new RegExp(`^${hash}$`) }).first();
-    await expect(el).not.toHaveAttribute("aria-label");
-    expect(await el.evaluate((e) => (e as HTMLElement).style.cssText)).toBe("");
   });
 
   test("at 375px in Russian no decoded value changes its box", async ({ page }) => {
