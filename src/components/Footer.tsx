@@ -3,6 +3,7 @@ import { MotionProvider } from "./MotionProvider";
 import { Panel } from "./ui/Panel";
 import { T } from "./ui/T";
 import { useClientValue } from "@/hooks/useClientValue";
+import { feedUrl } from "@/lib/blog/format";
 import { useLocale } from "@/stores/settingsStore";
 
 const getYear = () => String(new Date().getFullYear());
@@ -43,10 +44,10 @@ export function Footer() {
             </a>
             {/* One feed per language; html[data-locale] shows the current one, like `T`. The word is
                 narrower than 44px, so hit-44 widens its touch area. */}
-            <a href="/rss.xml" hrefLang="en" data-l="en" className={`${LINK} hit-44`}>
+            <a href={feedUrl("en")} hrefLang="en" data-l="en" className={`${LINK} hit-44`}>
               RSS
             </a>
-            <a href="/rss.ru.xml" hrefLang="ru" data-l="ru" className={`${LINK} hit-44`}>
+            <a href={feedUrl("ru")} hrefLang="ru" data-l="ru" className={`${LINK} hit-44`}>
               RSS
             </a>
             <a href="/privacy" className={LINK}>

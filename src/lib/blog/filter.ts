@@ -2,6 +2,12 @@ import type { BlogPostMeta } from "@/types";
 
 export const ALL_CATEGORY = "All";
 
+/**
+ * Fewest posts that show the category and tag controls. A shorter list is read
+ * faster than it is filtered. `?category=` and `?tag=` links work at any count.
+ */
+export const MIN_POSTS_FOR_FILTERS = 6;
+
 export function filterPosts(posts: BlogPostMeta[], category: string, tag: string | null): BlogPostMeta[] {
   return posts.filter((p) => {
     if (category !== ALL_CATEGORY && p.category !== category) return false;

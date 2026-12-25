@@ -15,11 +15,6 @@ export function postTitleStyle(slug: string): CSSProperties {
   return { viewTransitionName: postTitleTransitionName(slug), viewTransitionClass: "post-title" } as CSSProperties;
 }
 
-/** The cover morphs between the blog list row and the post header (view-transition-class "post-cover", transitions.css). */
-export function coverTransitionStyle(slug: string): CSSProperties {
-  return { viewTransitionName: postTitleTransitionName(slug).replace(/^post-title-/, "post-cover-"), viewTransitionClass: "post-cover" } as CSSProperties;
-}
-
 /** Reading time in minutes from the rendered body text (220 words per minute, at least 1). */
 export function countReadingMinutes(text: string): number {
   const words = text.trim().split(/\s+/).length;
@@ -55,11 +50,16 @@ export function markdownUrl(slug: string, lang: Locale): string {
   return lang === "ru" ? `/blog/ru/${slug}.md` : `/blog/${slug}.md`;
 }
 
+/** The RSS feed of the posts in one language. */
+export function feedUrl(lang: Locale): string {
+  return lang === "ru" ? "/rss.ru.xml" : "/rss.xml";
+}
+
 /** Machine-readable twins of a post: markdown, RSS, llms-full.txt. */
 export function alsoAsLinks(slug: string, lang: Locale): { label: string; href: string }[] {
   return [
     { label: "markdown", href: markdownUrl(slug, lang) },
-    { label: "rss", href: lang === "ru" ? "/rss.ru.xml" : "/rss.xml" },
+    { label: "rss", href: feedUrl(lang) },
     { label: "llms-full.txt", href: "/llms-full.txt" },
   ];
 }

@@ -79,7 +79,7 @@ describe("identity strings", () => {
     expect(t("en", "hero.role")).toBe(title);
     expect(t("en", "blogPost.authorRole")).toBe(title);
     expect(t("ru", "blogPost.authorRole")).toBe(t("ru", "hero.role"));
-    for (const path of ["public/llms.txt", "scripts/generate-seed.ts", "src/components/JsonLd.astro", "src/layouts/BaseHead.astro"]) {
+    for (const path of ["public/llms.txt", "scripts/generate-og-images.ts", "scripts/generate-seed.ts", "src/components/JsonLd.astro", "src/layouts/BaseHead.astro"]) {
       const text = readFileSync(path, "utf8");
       expect(text, path).toContain(title);
       expect(text, path).not.toMatch(/Mobile Developer/);
