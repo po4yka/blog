@@ -72,7 +72,7 @@ export function Architecture() {
         </svg>
         </div>
         <figcaption className="mt-4">
-          <ol className="m-0 pl-5 space-y-1.5 font-sans text-sm leading-[1.5] text-foreground/80">
+          <ol className="m-0 pl-5 list-decimal space-y-1.5 font-sans text-sm leading-[1.5] text-foreground/80">
             <li><T k="architecture.static" /></li>
             <li><T k="architecture.api" /></li>
             <li><T k="architecture.admin" /></li>

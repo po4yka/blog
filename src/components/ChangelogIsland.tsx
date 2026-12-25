@@ -58,7 +58,7 @@ export function ChangelogPage() {
     <MotionProvider>
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t("changelog.filter")}>
+        <div className="flex flex-wrap gap-1 sm:gap-2" role="group" aria-label={t("changelog.filter")}>
           {(["all", ...TYPES] as const).map((value) => (
             <button
               key={value}
@@ -84,7 +84,7 @@ export function ChangelogPage() {
       {recentShown.length > 0 && <ReleaseList releases={recentShown} />}
 
       {olderShown.length > 0 && (
-        <div className="border-t border-border">
+        <div className="mt-8 border-t border-border">
           {/* Native <details>: find-in-page, a link to a release inside and a page without JS all open it.
               The key remounts the groups on a filter change, so each new filter opens every match. */}
           {olderShown.map(({ month, releases }) => (
