@@ -8,21 +8,19 @@ function GithubIcon({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
-import { Cmd, Em, OperatorPanel } from "./Terminal";
+import { OperatorPanel } from "./Terminal";
 import { Panel } from "./ui/Panel";
-import { Plate } from "./ui/Plate";
-import { plateCaption } from "@/lib/plate";
 import { SectionHeader } from "./SectionHeader";
 import { ErrorBoundary } from "./ErrorBoundary";
 
-import { projects, type Project } from "@/data/projectsData";
+import { projects } from "@/data/projectsData";
 import { MotionProvider } from "./MotionProvider";
 import { useLocale } from "@/stores/settingsStore";
-import { useClientValue } from "@/hooks/useClientValue";
 import { useEffect, useState } from "react";
+import { OpenSourcePanel, Stars } from "./Decorations/OpenSourcePanel";
 import { deferIdle } from "./Decorations/_utils";
 import { GITHUB_USERNAME } from "@/lib/constants";
-import type { GitHubProjectRelease } from "@/types";
+import type { GitHubProjectRelease, GitHubRepoSummary } from "@/types";
 import type { Locale } from "@/lib/i18n";
 import { pluralize } from "@/lib/plural";
 
@@ -35,9 +33,8 @@ const RELEASE_FORMS = {
 
 const REPO_LINK = new RegExp(`^https://github\\.com/${GITHUB_USERNAME}/([^/#?]+)/?$`, "i");
 
-function repoNames(project: Project): string[] {
-  return project.links.map((l) => REPO_LINK.exec(l.href)?.[1]).filter((r): r is string => !!r);
-}
+/** Repository name of a link to this account's GitHub, or undefined for any other link. */
+const repoOf = (href: string): string | undefined => REPO_LINK.exec(href)?.[1];
 
 function monthYear(iso: string, locale: Locale): string {
   const d = new Date(iso);
@@ -45,114 +42,75 @@ function monthYear(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "en-US", { month: "short", year: "numeric" }).format(d);
 }
 
+const LINK_CLASS =
+  "inline-flex min-h-11 md:min-h-0 max-w-full items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors duration-150";
+
 /** Latest release of the project, real data from GitHub, or nothing. */
-function ReleaseLine({ release, locale, t }: { release: GitHubProjectRelease; locale: Locale; t: (k: "links.opensNewWindow" | "projects.prerelease") => string }) {
-  const tag = release.tagName.match(/^(v)(.+)$/i);
+function ReleaseLine({ release }: { release: GitHubProjectRelease }) {
+  const { t, locale } = useLocale();
+  const count = release.hasMore
+    ? `${release.count}+ ${locale === "ru" ? "релизов" : "releases"}`
+    : pluralize(release.count, locale, RELEASE_FORMS);
   return (
-    <a
-      href={release.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${release.repo} ${release.tagName} (${t("links.opensNewWindow")})`}
-      className="min-h-11 md:min-h-0 max-w-full wrap-anywhere inline-flex flex-wrap items-center gap-x-2 font-mono text-mono-sm text-muted-foreground hover:text-foreground transition-colors duration-150 tabular-nums"
-    >
-      <span>
-        {tag ? (
-          <>
-            <span className="text-muted-foreground-dim">{tag[1]}</span>
-            <span className="text-foreground/85">{tag[2]}</span>
-          </>
-        ) : (
-          <span className="text-foreground/85">{release.tagName}</span>
-        )}
-        {release.prerelease && <span className="text-muted-foreground-dim"> {t("projects.prerelease")}</span>}
+    <a href={release.url} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+      {/* The accessible name keeps the visible text (WCAG 2.5.3) and adds the repository and the new-window note. */}
+      <span className="wrap-anywhere tabular-nums">
+        <span className="sr-only">{release.repo} </span>
+        <span className="font-medium text-foreground">{release.tagName}</span>
+        {release.prerelease && ` ${t("projects.prerelease")}`}
+        {` · ${monthYear(release.publishedAt, locale)} · ${count}`}
+        <span className="sr-only"> ({t("links.opensNewWindow")})</span>
       </span>
-      <span aria-hidden="true" className="text-muted-foreground-dim">·</span>
-      <span>{release.hasMore ? `${release.count}+ ${locale === "ru" ? "релизов" : "releases"}` : pluralize(release.count, locale, RELEASE_FORMS)}</span>
-      <span aria-hidden="true" className="text-muted-foreground-dim">·</span>
-      <span>{monthYear(release.publishedAt, locale)}</span>
     </a>
   );
 }
 
-function ProjectEntry({ project, releases }: { project: (typeof projects)[number]; releases: ReleaseMap }) {
+function ProjectEntry({ project, releases, stars }: { project: (typeof projects)[number]; releases: ReleaseMap; stars: ReadonlyMap<string, number> }) {
   const { t, locale } = useLocale();
   const copy = locale === "ru" ? project.ru : project;
-  const linkLabel = (name: string) => locale === "ru"
-    ? name.replace("backend", "сервер").replace("client", "клиент").replace("web", "веб")
-    : name;
-  const release = repoNames(project).map((r) => releases[r]).find((r): r is GitHubProjectRelease => !!r);
-  // Decode is set after mount: a scrambled frame before hydration ends is a mismatch (src/lib/decode.ts).
-  const mounted = useClientValue(() => true, false);
+  const release = project.links.map((l) => releases[repoOf(l.href) ?? ""]).find((r): r is GitHubProjectRelease => !!r);
+  const facts = [project.platforms.join(", "), project.year, project.status && copy.status].filter(Boolean);
 
   return (
-    <div id={project.slug} className="py-5 group scroll-mt-20 flex gap-6">
-      <Plate slug={project.slug ?? project.id} platform={project.platforms[0]} size={96} className="hidden sm:block mt-1" />
-      <div className="flex-1 min-w-0">
-      {/* Title row */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex items-baseline gap-3 flex-wrap">
-          <h2
-            className="text-foreground/85 group-hover:text-foreground transition-colors duration-150 font-sans text-mono-lg font-medium"
-          >
-            {project.name}
-          </h2>
-          {project.status && (
-            <span className="text-muted-foreground text-label">
-              {copy.status}
-            </span>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-label">
-            {project.platforms.join(" / ")}
-          </span>
-          {project.year && (
-            <span className="text-muted-foreground text-label">
-              {project.year}
-            </span>
-          )}
-          {/* Caption of the plate: it names the seeds, and decodes with the plate's dissolve on hover. */}
-          <span className="hidden sm:inline text-muted-foreground-dim text-label" data-decode={mounted ? "hover" : undefined}>
-            {plateCaption(project.slug ?? project.id, project.platforms[0])}
-          </span>
-        </div>
-      </div>
+    <div id={project.slug} className="py-6 scroll-mt-20 font-sans text-sm">
+      <h2 className="wrap-anywhere">{project.name}</h2>
+      <p className="mt-1.5 text-muted-foreground tabular-nums">{facts.join(" · ")}</p>
 
-      {/* Description */}
-      <p className="mt-2 text-foreground/80 group-hover:text-foreground transition-colors duration-150 font-sans text-sm max-w-[70ch]" style={{ lineHeight: 1.75 }}>
-        {copy.description}
-      </p>
+      <p className="mt-3 text-base leading-relaxed text-foreground/85 max-w-[70ch]">{copy.description}</p>
 
-      <details className="mt-1 font-sans text-sm">
+      {(project.links.length > 0 || release) && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 md:gap-y-2">
+          {project.links.map((link) => {
+            const repo = repoOf(link.href);
+            const count = repo ? stars.get(repo) : undefined;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                className={LINK_CLASS}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-umami-event="click-project-link"
+                data-umami-event-target={`${project.name}:${link.type}`}
+              >
+                {repo ? <GithubIcon size={14} /> : <ExternalLink size={14} aria-hidden="true" />}
+                <span className="min-w-0 wrap-anywhere">{repo ? `${GITHUB_USERNAME}/${repo}` : link.type}</span>
+                {!!count && <Stars count={count} />}
+                <span className="sr-only">({t("links.opensNewWindow")})</span>
+              </a>
+            );
+          })}
+          {release && <ReleaseLine release={release} />}
+        </div>
+      )}
+
+      <details className="mt-1">
         <summary className="cursor-pointer py-3 text-muted-foreground hover:text-foreground">
           {locale === "ru" ? "Технические подробности" : "Technical details"}
         </summary>
-        <p className="text-foreground/80 leading-relaxed max-w-[70ch]">{copy.longDescription}</p>
+        <p className="text-foreground/85 leading-relaxed max-w-[70ch]">{copy.longDescription}</p>
         <p className="mt-2 text-muted-foreground wrap-anywhere">{project.tags.join(" · ")}</p>
       </details>
-
-      {release && <ReleaseLine release={release} locale={locale} t={t} />}
-      {project.links.length > 0 && (
-        <div className="mt-2 flex flex-wrap items-center gap-x-4">
-          {project.links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="inline-flex items-center gap-1 min-h-11 md:min-h-0 text-muted-foreground hover:text-foreground hover:underline transition-colors duration-150 text-label"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.name}: ${linkLabel(link.type)} (${t("links.opensNewWindow")})`}
-              data-umami-event="click-project-link"
-              data-umami-event-target={`${project.name}:${link.type}`}
-            >
-              {link.type.startsWith("GitHub") ? <GithubIcon size={11} /> : <ExternalLink size={10} />}
-              {linkLabel(link.type)}
-            </a>
-          ))}
-        </div>
-      )}
-      </div>
     </div>
   );
 }
@@ -160,10 +118,22 @@ function ProjectEntry({ project, releases }: { project: (typeof projects)[number
 export function ProjectsPage() {
   const { t } = useLocale();
   const [releases, setReleases] = useState<ReleaseMap>({});
+  const [repos, setRepos] = useState<GitHubRepoSummary[]>([]);
+  const [repoStatus, setRepoStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  const stars = new Map(repos.map((r) => [r.name, r.stars]));
 
   useEffect(() => {
-    // Decorative enrichment: fetched after load so it never sits on the critical path.
+    // GitHub facts: fetched after load so they never sit on the critical path.
     return deferIdle(() => {
+      fetch("/api/github/repos")
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((data: unknown) => {
+          // The API answers with an empty list when GitHub does not respond.
+          if (!Array.isArray(data) || data.length === 0) throw new Error("no repositories");
+          setRepos(data as GitHubRepoSummary[]);
+          setRepoStatus("ready");
+        })
+        .catch(() => setRepoStatus("unavailable"));
       fetch("/api/github/releases")
         .then((r) => (r.ok ? r.json() : {}))
         .then((d: ReleaseMap) => setReleases(d ?? {}))
@@ -182,13 +152,13 @@ export function ProjectsPage() {
         meta={`${projects.length} ${t("projectsPage.entries")}`}
       />
 
-      {/* List command */}
-      <Cmd>
-        ls <Em>projects</Em>
-      </Cmd>
+      {/* Repositories by stars (GitHub API): the strongest facts on the page, in a frame short
+          enough to keep the project list in the first viewport. */}
+      <div data-section-name="open-source">
+        <OpenSourcePanel repos={repos} status={repoStatus} />
+      </div>
 
-      {/* Project entries + sticky index rail (lg). The rail is the `ls`
-          output: one row per project, deep-linking into the entry below. */}
+      {/* Project entries + sticky index rail (lg): one row per project, deep-linking into the entry. */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <nav
           aria-label={t("projectsPage.indexLabel")}
@@ -226,8 +196,8 @@ export function ProjectsPage() {
           <OperatorPanel delay={0.05}>
             <ul className="list-none m-0 p-0">
               {projects.map((project) => (
-                <li key={project.slug} className="border-b border-dashed border-rule last:border-b-0">
-                  <ProjectEntry project={project} releases={releases} />
+                <li key={project.slug} className="border-b border-rule last:border-b-0">
+                  <ProjectEntry project={project} releases={releases} stars={stars} />
                 </li>
               ))}
             </ul>
