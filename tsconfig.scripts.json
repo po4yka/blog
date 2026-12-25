@@ -4,5 +4,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["scripts"]
+  "include": ["scripts", "cloudflare.config.ts"]
 }

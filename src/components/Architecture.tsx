@@ -4,7 +4,7 @@ import { T } from "./ui/T";
 
 /**
  * Server-only diagram of how a request reaches this site (DESIGN.md "Architecture
- * Diagram"). Every box and line names code in the repo: wrangler.toml (route, D1
+ * Diagram"). Every box and line names code in the repo: cloudflare.config.ts (route, D1
  * binding), astro.config.mjs (static output, Cloudflare adapter), src/lib/cf-cache.ts,
  * src/pages/api/github/*, src/lib/admin-handler.ts. The flows draw on scroll (scroll.css).
  */
@@ -45,7 +45,7 @@ export function Architecture() {
             <text x="152" y="28" fill="var(--muted-foreground)">cloudflare edge · po4yka.dev/*</text>
             <text x="28" y="140">browser</text>
             <text x="172" y="60">static assets</text>
-            <text x="172" y="78" fill="var(--muted-foreground)">dist/client, prerendered</text>
+            <text x="172" y="78" fill="var(--muted-foreground)">.cloudflare/output, prerendered</text>
             <text x="172" y="132">worker po4yka-blog</text>
             <text x="388" y="132">caches.default</text>
             <text x="548" y="132">api.github.com</text>
