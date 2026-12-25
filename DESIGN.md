@@ -289,7 +289,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 ### Architecture Diagram
 
 - Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `08 / ARCHITECTURE`
-- Content: one inline SVG of the real request paths: browser, the Cloudflare edge route `po4yka.dev/*`, static assets (`dist/client`), the Worker `po4yka-blog`, `caches.default`, `api.github.com` and D1 `blog-db` (`env.DB`). Three numbered flows: a prerendered page, `/api/github/*` through the cache to GitHub on a miss, and `/admin/*` plus `/api/admin/*` through `withAdmin()` to D1. Every label names code in `wrangler.toml`, `astro.config.mjs`, `src/lib/cf-cache.ts`, `src/pages/api/github/*` or `src/lib/admin-handler.ts`
+- Content: one inline SVG of the real request paths: browser, the Cloudflare edge route `po4yka.dev/*`, static assets (`.cloudflare/output`), the Worker `po4yka-blog`, `caches.default`, `api.github.com` and D1 `blog-db` (`env.DB`). Three numbered flows: a prerendered page, `/api/github/*` through the cache to GitHub on a miss, and `/admin/*` plus `/api/admin/*` through `withAdmin()` to D1. Every label names code in `cloudflare.config.ts`, `astro.config.mjs`, `src/lib/cf-cache.ts`, `src/pages/api/github/*` or `src/lib/admin-handler.ts`
 - No latency, throughput or uptime numbers: the site has no source for them. The only number is `CACHE_TTL_S`, read from the routes
 - Text: the SVG is `role="img"` with a summary label; the figcaption is a real, bilingual numbered list (`T`), one item per flow
 - Style: 1px `var(--border)` boxes with square corners, the edge as a dashed frame, flows in `currentColor` at 1.5px, labels in Geist Mono 11px
