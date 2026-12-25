@@ -36,7 +36,7 @@ Fix these when you touch the file. Do not copy them.
 3. No hype adjectives: passionate, innovative, scalable, robust, seamless, powerful, cutting-edge, deep expertise, impactful. `docs/Guidelines.md` also bans "crafting digital experiences" and "building the future".
 4. No "not X, but Y" cadence ("not just an app, but a platform"). State Y.
 5. No placeholders and no "coming soon". Remove the slot or fill it with a real link.
-6. Use one role string: "AI Engineer & Senior Mobile Developer" (`hero.role`). Use the term "Kotlin Multiplatform". Do not write "KMM" or "Kotlin Multiplatform Mobile" in new text.
+6. Use one role string: "AI Engineer & Senior Android Developer" (`hero.role`). Use the term "Kotlin Multiplatform". Do not write "KMM" or "Kotlin Multiplatform Mobile" in new text.
 7. Write Russian as Russian. Re-think the sentence. Keep tool names in Latin script (Gradle, Kotlin, CI). Do not translate word by word.
 8. Do not use emoji. Do not use exclamation marks.
 9. Write English documentation in ASD-STE100 Simplified Technical English. Blog posts and personal copy may keep a human rhythm, but stay concrete.

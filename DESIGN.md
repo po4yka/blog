@@ -13,7 +13,7 @@ Typography leads with **Geist Sans** for headings, navigation, UI labels, and si
 - No chromatic accent. Emphasis = `--emphasis` (pure white dark / pure black light) + weight + underline
 - Geist Sans as the primary type voice; Geist Mono for code and operator labels only; **Piazzolla** (variable serif) exclusively for `.prose-blog` long-form reading and `.display-serif` blog titles
 - Flat operator panels: `1px solid var(--border)`, `2px border-radius`, no shadow, no window chrome
-- Numbered section system: every section except the home intro opens with `SectionHeader` — `04 / PROJECTS`, `05 / EXPERIENCE`, `06 / WRITING` (blog preview), `07 / WRITING` (blog index), `08 / CHANGELOG` and `08 / ARCHITECTURE` (both on `/changelog`), `09 / SETTINGS`, `10 / PRIVACY`, `!! / NOT FOUND`. The home intro has no label and no number
+- Numbered section system: every section except the home intro opens with `SectionHeader` — `04 / PROJECTS`, `05 / EXPERIENCE`, `06 / WRITING` (blog preview), `07 / WRITING` (blog index), `08 / CHANGELOG` and `08 / ARCHITECTURE` (both on `/changelog`), `09 / SETTINGS`, `10 / PRIVACY`, `!! / 404`. The home intro has no label and no number
 - Hairline rules as structural dividers — `var(--rule)` token
 - 12-column grid with faint column guides and registration marks on wide screens (see "Grid guides and registration marks" in section 5)
 - Restrained motion that carries state: fade-in on mount, rules and frames that draw on, opacity shift on hover (rule A1, section 9)
@@ -270,10 +270,21 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 ### Not Found Page
 
-- Component: `NotFoundIsland.tsx` on `src/pages/404.astro`, section `!! / NOT FOUND`
+- Component: `NotFoundIsland.tsx` on `src/pages/404.astro`, `SectionHeader` with the label `404`
+- One statement: the `<h1>` "Page not found" is the only text that names the problem. Do not repeat it as a label, an error line or a large number
+- Order: the heading, the requested path, the "Go home" link, the closest matches, then the route lists. The visible text of the link is its accessible name
 - Content: every route the site serves is a real link in the static HTML, grouped as Pages, Posts (with their language) and Projects (`/projects/#<slug>`). `404.astro` builds the list at build time from `blogMeta.ts` and `projectsData.ts`, so it never lists a route that does not exist
+- Language: all text uses `T`, so both languages are in the static HTML
 - Closest match: after the island mounts, it shows the requested path and up to three routes ranked by `closestRoutes` (`src/lib/routeMatch.ts`). Ranking compares the last path segment or `#anchor`, accepts a cut-off slug as a match, and breaks ties toward the language the path asks for. Below the threshold nothing is suggested
-- The "Go home" link stays; `e2e/public-pages.spec.ts` checks "Page not found" and "Go home"
+- Spacing: groups use `gap`, not `space-y-*`. A child with `m-0` cancels the `space-y-*` margin in Tailwind 4
+- Touch: each route is a 44px row below `md`
+- `e2e/public-pages.spec.ts` checks "Page not found" and "Go home"
+
+### Footer
+
+- Component: `Footer.tsx`, on every public page: the shell panel, then the copyright line and the links Changelog, Architecture (`/changelog#architecture`), RSS and Privacy
+- RSS: the link points to the feed of the current language (`/rss.xml` or `/rss.ru.xml`). Both links are in the static HTML with `data-l`, and `html[data-locale]` shows one
+- Touch: each link is 44px high below `md`. The RSS label is narrower than 44px, so it also has `hit-44`
 
 ### Changelog Filter
 
@@ -535,7 +546,7 @@ Every home section except the intro, and every primary page header, uses `<Secti
 08 / ARCHITECTURE — Architecture diagram (second header on /changelog)
 09 / SETTINGS    — Settings
 10 / PRIVACY     — Privacy
-!! / NOT FOUND   — 404
+!! / 404         — Not found page
 ```
 
 ### Operator panel prompts

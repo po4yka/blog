@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GET } from "@/pages/llms-full.txt";
 import { roles } from "@/data/experienceData";
+import { t } from "@/lib/i18n";
 
 // Claims that no file in src/content backs, or that src/content contradicts
 // (the screens moved into a shared codebase, and Fastlane was replaced).
@@ -37,7 +38,7 @@ describe("machine-facing bio", () => {
     const text = await llmsFull();
     const about = text.slice(0, text.indexOf("## Blog Posts"));
     for (const claim of UNSOURCED) expect(about).not.toMatch(claim);
-    expect(text).toContain("AI Engineer & Senior Mobile Developer");
+    expect(text).toContain("AI Engineer & Senior Android Developer");
     const current = roles.filter((role) => role.period.endsWith("Present"));
     expect(current.length).toBeGreaterThan(0);
     for (const role of current) expect(about).toContain(`${role.title} at ${role.company}`);
@@ -71,6 +72,26 @@ describe("identity strings", () => {
 
   it.each(SURFACES)("%s uses the term Kotlin Multiplatform", (path) => {
     expect(readFileSync(path, "utf8")).not.toMatch(/\bKMM\b|Kotlin Multiplatform Mobile/);
+  });
+
+  it("every surface uses the one job title", () => {
+    const title = "AI Engineer & Senior Android Developer";
+    expect(t("en", "hero.role")).toBe(title);
+    expect(t("en", "blogPost.authorRole")).toBe(title);
+    expect(t("ru", "blogPost.authorRole")).toBe(t("ru", "hero.role"));
+    for (const path of ["public/llms.txt", "scripts/generate-og-images.ts", "scripts/generate-seed.ts", "src/components/JsonLd.astro", "src/layouts/BaseHead.astro"]) {
+      const text = readFileSync(path, "utf8");
+      expect(text, path).toContain(title);
+      expect(text, path).not.toMatch(/Mobile Developer/);
+    }
+  });
+
+  it("the job title names the current roles, in both languages", () => {
+    const current = roles.filter((role) => role.period.endsWith("Present"));
+    for (const role of current) {
+      expect(t("en", "hero.role")).toContain(role.title);
+      expect(t("ru", "hero.role").toLowerCase()).toContain(role.ru?.title.toLowerCase());
+    }
   });
 
   it("the skills in the JSON-LD exist in the experience data", () => {
