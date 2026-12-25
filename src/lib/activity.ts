@@ -4,12 +4,6 @@ export const WEEKS = 53; // a year, as on the GitHub profile graph
 export const DAYS_PER_WEEK = 7;
 export const TOTAL_DAYS = WEEKS * DAYS_PER_WEEK;
 
-/** Noun forms for `pluralize` in the sparkline (public events). */
-export const EVENT_FORMS = {
-  en: ["event", "events"] as [string, string],
-  ru: ["событие", "события", "событий"] as [string, string, string],
-};
-
 /** Noun forms for `pluralize` in the heatmap (GitHub contributions). */
 export const CONTRIBUTION_FORMS = {
   en: ["contribution", "contributions"] as [string, string],

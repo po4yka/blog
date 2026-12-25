@@ -111,22 +111,6 @@ export interface TagStat {
   pct: number;
 }
 
-export interface GitHubActivitySummary {
-  buckets: number[];
-  dates: string[];
-  truncated: boolean;
-  total: number;
-  latest: string | null;
-}
-
-export interface GitHubLatestRelease {
-  repo: string;
-  tagName: string;
-  name: string | null;
-  publishedAt: string;
-  url: string;
-}
-
 /** Release summary for one project repository (GitHub releases API). */
 export interface GitHubProjectRelease {
   repo: string;

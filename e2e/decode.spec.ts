@@ -67,7 +67,7 @@ test.describe("decode", () => {
   test("no section number is marked for decode", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("[data-decode]").first()).toBeAttached();
-    // Section numbers live in SectionHeader's <header>; data values such as "13 weeks" may decode.
+    // Section numbers live in SectionHeader's <header>; data values may decode.
     expect(await page.locator("header [data-decode]").count()).toBe(0);
   });
 
@@ -101,8 +101,8 @@ test.describe("decode", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.addInitScript(() => localStorage.setItem("site_preferences", JSON.stringify({ state: { locale: "ru" }, version: 4 })));
     await installRecorder(page);
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("data-locale", "ru");
+    await page.goto("/blog/ru/rag-breaks-earlier-than-people-think");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ru");
     await walk(page);
     const visible = Object.values(await readLog(page)).filter((e) => e.visible);
     expect(visible.length).toBeGreaterThan(0);

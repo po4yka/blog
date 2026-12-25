@@ -36,14 +36,7 @@ interface Allowed {
   reason: string;
 }
 
-const ALLOWED: Allowed[] = [
-  {
-    rule: "gradient",
-    file: "src/styles/theme.css",
-    snippet: "mask-image: linear-gradient",
-    reason: "DESIGN.md hero field: a bottom fade mask on .hero-field. A mask is not a gradient background.",
-  },
-];
+const ALLOWED: Allowed[] = [];
 
 interface Hit {
   file: string;

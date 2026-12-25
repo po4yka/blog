@@ -174,9 +174,10 @@ for (const width of [320, 375]) {
     await ready(page, "/");
     await expect(page.locator("#projects [data-decode=hover]").first()).toBeHidden();
     const ctas = page.locator("[data-umami-event=hero-cta]:visible");
-    await expect(ctas).toHaveCount(3);
+    await expect(ctas).toHaveCount(4);
     await page.evaluate(() => document.fonts.ready);
     expect(await ctas.evaluateAll((els) => new Set(els.map((el) => el.getBoundingClientRect().top)).size)).toBe(1);
+    expect(await ctas.evaluateAll((els) => Math.min(...els.flatMap((el) => [el.offsetHeight, el.offsetWidth])))).toBeGreaterThanOrEqual(44);
     const input = page.locator("#terminal-input");
     await input.scrollIntoViewIfNeeded();
     await expect(input.locator("xpath=ancestor::astro-island").first()).not.toHaveAttribute("ssr");
@@ -227,35 +228,11 @@ test("technical details and work history follow the chosen language", async ({ p
   await expect(page.locator("main")).toContainText("задачи между группами");
 });
 
-test("sampled activity, one-day counts and release pagination stay explicit", async ({ page }) => {
+test("release pagination stays explicit", async ({ page }) => {
   const date = new Date().toISOString().slice(0, 10);
-  await page.route("**/api/github/events", (r) => r.fulfill({
-    json: { buckets: [100], dates: [date], truncated: true, total: 100, latest: null },
-  }));
-  await page.route("**/api/github/latest-release", (r) => r.fulfill({ status: 503 }));
   await page.route("**/api/github/releases", (r) => r.fulfill({
     json: { RIPDPI: { repo: "RIPDPI", tagName: "v2", publishedAt: date, url: "https://github.com/po4yka/RIPDPI/releases", count: 100, hasMore: true } },
   }));
-  await ready(page, "/");
-  const hero = page.locator('[data-section-name="hero"]');
-  const group = hero.getByRole("group", { name: /Public GitHub events/ });
-  await group.scrollIntoViewIfNeeded();
-  await expect(hero).toContainText("LATEST 100 EVENTS");
-  await expect(hero).not.toContainText("AVG");
-  await expect(hero).toContainText("RELEASES UNAVAILABLE");
-  await group.focus();
-  await page.keyboard.press("Home");
-  await expect(hero).toContainText("100+ EVENTS");
   await ready(page, "/projects");
   await expect(page.locator("#ripdpi")).toContainText("100+ releases");
-});
-
-test("the empty activity chart reports a zero peak", async ({ page }) => {
-  await page.route("**/api/github/events", (r) => r.fulfill({
-    json: { buckets: [0, 0], dates: ["2026-06-01", "2026-06-02"], truncated: false, total: 0, latest: null },
-  }));
-  await ready(page, "/");
-  const hero = page.locator('[data-section-name="hero"]');
-  await hero.getByRole("group", { name: /Public GitHub events/ }).scrollIntoViewIfNeeded();
-  await expect(hero).toContainText("PEAK 0");
 });

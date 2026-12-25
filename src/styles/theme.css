@@ -180,7 +180,7 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Display type — for hero name and post titles */
+/* Display type — page-level identity */
 .display-1 {
   font-family: var(--font-sans);
   font-size: var(--step-5);
@@ -188,117 +188,6 @@ kbd {
   letter-spacing: -0.028em;
   line-height: 1.02;
   color: var(--foreground);
-}
-
-/* Hero name only (DESIGN.md A9): a light given name and a heavy family name, on two lines below lg. */
-.display-name {
-  font-family: var(--font-sans);
-  font-size: var(--step-6);
-  letter-spacing: -0.035em;
-  line-height: 0.9;
-  color: var(--foreground);
-  overflow-wrap: normal;
-  hyphens: none;
-}
-
-.display-name-given {
-  font-weight: 300;
-}
-
-.display-name-family {
-  font-weight: 650;
-}
-
-/* From lg the name is one line across the 12 columns. The longer string, the Russian name, is
-   6.69em wide, so 14.4cqi fills the row with about 4% to spare; 10.5rem is that size at --grid-max. */
-@media (min-width: 1024px) {
-  .display-name {
-    font-size: clamp(3rem, 14.4cqi, 10.5rem);
-    white-space: nowrap;
-  }
-}
-
-/* Hero field (DESIGN.md hero field): a dithered layer behind the name. The zone is its own stacking
-   context so the layer sits above the page background and below every line of text. The poster is a
-   mask, not an image or background-image, so it is never an LCP candidate. */
-.hero-zone {
-  position: relative;
-  isolation: isolate;
-}
-
-.hero-field {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  /* Fade toward the bottom edge. Contrast does not depend on it: --field-opacity already clears 4.5:1 for every text token allowed over the field (no --muted-foreground-dim). */
-  mask-image: linear-gradient(to bottom, #000 2rem, transparent 9rem);
-}
-
-.hero-field-poster {
-  position: absolute;
-  inset: 0;
-  background-color: var(--foreground);
-  opacity: var(--field-opacity);
-  /* One poster per layout range, 1 image px per cell, drawn at the canvas's 2 CSS px per cell (never
-     stretched). Ranges and widths mirror POSTERS in scripts/generate-field-poster.ts. */
-  mask-image: url("/field-poster-phone.png");
-  mask-size: 432px auto;
-  mask-repeat: no-repeat;
-  mask-position: left top;
-  image-rendering: pixelated;
-}
-@media (min-width: 480px) {
-  .hero-field-poster {
-    mask-image: url("/field-poster-small.png");
-    mask-size: 720px auto;
-  }
-}
-@media (min-width: 768px) {
-  .hero-field-poster {
-    mask-image: url("/field-poster-tablet.png");
-    mask-size: 944px auto;
-  }
-}
-@media (min-width: 1024px) {
-  .hero-field-poster {
-    mask-image: url("/field-poster-desktop.png");
-    mask-size: 1144px auto;
-  }
-}
-
-.hero-field canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: var(--field-opacity);
-  image-rendering: pixelated;
-}
-
-/* The canvas replaces the poster once it has drawn its first frame. */
-.hero-field[data-field="live"] .hero-field-poster {
-  display: none;
-}
-
-/* Effects off removes the field, the poster and the caption row. Reduced and reduce-motion keep a still
-   field, so the pause control has nothing to pause: it keeps its space (no layout shift) but hides. */
-html[data-effects="off"] .hero-field,
-html[data-effects="off"] .hero-field-row {
-  display: none;
-}
-
-/* Hidden until the field is known to be live (no flash under saveData, where the mode is set on idle). */
-.hero-field-pause {
-  visibility: hidden;
-}
-.hero-zone[data-field-mode="live"] .hero-field-pause {
-  visibility: visible;
-}
-html[data-effects="reduced"] .hero-field-pause,
-html[data-motion="reduce"] .hero-field-pause {
-  visibility: hidden;
 }
 
 .display-2 {
