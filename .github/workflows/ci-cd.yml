@@ -240,8 +240,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # --force: the repo config wins over dashboard edits. Without it cf stops here in CI on any
+      # difference, after the D1 steps above have already run.
       - if: steps.head.outputs.latest == 'true'
-        run: npx cf deploy --prebuilt
+        run: npx cf deploy --prebuilt --force
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

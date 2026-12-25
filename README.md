@@ -160,7 +160,7 @@ npm run test:e2e        # Playwright (requires dev server)
 
 ## Deployment
 
-Pushes to `main` trigger CI (lint, typecheck, tests + coverage, build, Playwright e2e, Lighthouse) and then deploy via `cf deploy --prebuilt`, followed by `wrangler d1 execute blog-db --remote --file db/seed.sql`, which replaces the D1 content tables with the repo content. Required GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. The `ADMIN_PASSWORD` env var is set in the Cloudflare Workers dashboard.
+Pushes to `main` trigger CI (lint, typecheck, tests + coverage, build, Playwright e2e, Lighthouse) and then deploy via `cf deploy --prebuilt --force`, followed by `wrangler d1 execute blog-db --remote --file db/seed.sql`, which replaces the D1 content tables with the repo content. Required GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. The `ADMIN_PASSWORD` env var is set in the Cloudflare Workers dashboard.
 
 ## License
 
