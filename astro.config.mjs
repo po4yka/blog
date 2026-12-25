@@ -16,8 +16,6 @@ import { monoDark, monoLight } from "./src/lib/shiki-mono.ts";
 import { rehypeFootnoteLabels, rehypeFootnotes, rehypeMathFlag } from "./src/lib/rehype-footnotes.ts";
 import { rehypeCodeCopyLabel, transformerCodeBlock } from "./src/lib/shiki-code-block.ts";
 
-const isAstroDev = process.argv.includes("dev");
-
 const postLastmod = new Map(
   blogPosts
     .filter((p) => p.isoDate)
@@ -54,11 +52,7 @@ export default defineConfig({
     prefetchAll: false,
     defaultStrategy: "viewport",
   },
-  adapter: cloudflare(
-    isAstroDev
-      ? { platformProxy: { enabled: true }, imageService: "compile" }
-      : { imageService: "compile" },
-  ),
+  adapter: cloudflare({ imageService: "compile" }),
   image: {
     service: { entrypoint: "astro/assets/services/sharp" },
   },
