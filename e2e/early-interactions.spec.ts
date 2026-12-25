@@ -62,7 +62,7 @@ test("the last changelog filter wins", async ({ page }) => {
     await fix.click();
   });
   await expect(fix).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("main ol").first().locator("ul > li")).toHaveCount(Number(await fix.locator("span").innerText()));
+  await expect(page.locator('astro-island[component-url*="ChangelogIsland"] ol ul > li')).toHaveCount(Number(await fix.locator("span").innerText()));
 });
 
 test("early category and tag choices both reach the URL and results", async ({ page }) => {

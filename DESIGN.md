@@ -254,14 +254,20 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - Data rule: every row is a real entry (a route, a generated post or project, a theme or locale, the contact email, the shortcuts dialog, or a heading on the current page) and shows the equivalent typed command. Rows run through `run()` in `src/lib/commands.ts`, the same registry the footer shell uses. A typed command line also runs on Enter, and its output (or the unknown-command error) shows inside the palette. Post rows show the date label and word count. Project rows show the year and platforms. No invented commands, fields or counts
 - Loading: the palette chunk is requested on first open, or on idle after the first pointer or key event. It is not part of the first page load
 
-### Project Plates
+### Project Entries
 
-- Component: `src/components/ui/Plate.tsx`, on the home project rows (32px) and on `/projects` entries (96px, 12 px a cell, so each entry opens with its mark at the size of a real identity plate). Hidden below `sm`
-- Source: `plateArt` in `src/lib/plate.ts`, rendered as an inline SVG in the server HTML. Each is an 8x8 1-bit mark: a silhouette plus an ordered-dithered inside (`ditherField` in `src/lib/dither.ts`), mirrored on the vertical axis
-- Seeds (rule A8): the project's first platform picks the silhouette (backend: a rack, tooling: a hex nut, android: a phone, web: a browser window, anything else: a diamond), so projects of one kind look related; the FNV-1a hash of the slug picks the inside. A plate is an identity mark, not a metric. Its caption prints both seeds as `<kind> · seed <slug>`; the slug is text, because a hex digest beside a year reads as a commit hash on `/projects` and the home page. Hide the caption when the plate is hidden
-- Colour: the strokes are `currentColor`, so a plate is `var(--foreground)` at reduced opacity in both themes, with no fill colour of its own
-- Hover and keyboard focus (rule A3): the pixels a higher density adds dissolve in one Bayer rank at a time (`plate-late`, 40 ms per rank), by opacity alone; they leave at once. The caption decodes at the same moment (`data-decode="hover"`, see "Decode"). Home rows keep the name, year and description visible. The project page groups implementation notes and tools under a native disclosure. Links stay visible.
-- Budget: 0 KB runtime JS beyond the decode script, under 1 KB of markup per plate
+- Components: `Projects.tsx` (four home rows, server-only, no client JS) and `ProjectsPageIsland.tsx` (`/projects`)
+- The project name is the strongest element: `h3` (17px) on the home page, `h2` (20px) on `/projects`, weight 500 in `--foreground`. No picture, hash, seed or prompt line stands beside it
+- Facts line under the name, 14px: platforms, year, status, joined with ` · `. The source is `projects.json`
+- `/projects` adds the repository link (`po4yka/<repo>`) with its stars from `/api/github/repos`, and the latest release (tag, month, release count) from `/api/github/releases`. If the API has no value, or the value is zero stars, show nothing. Do not print a placeholder
+- Home rows do not show stars or releases, because these need client JS
+- Text to read (description, facts, links, technical details) is 14px or larger. Implementation notes and tools stay under a native disclosure
+
+### Repository List
+
+- Component: `OpenSourcePanel`, on `/projects` between the page header and the project list. `ProjectsPageIsland.tsx` fetches the data one time and gives it to the panel and to the project entries
+- Content: the four public repositories with the most stars. Each row is one link with the name, the language, the stars and, from `sm`, two lines of the description. The header shows the total stars and the number of repositories
+- Height: two rows of two from `sm`, four 44px rows on phones. The loading and unavailable states keep this height, so the project list does not move and its first entry stays in the first viewport
 
 ### Not Found Page
 
@@ -272,25 +278,29 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 ### Changelog Filter
 
-- Component: `ChangelogIsland.tsx` (`/changelog`), a `role="group"` of toggle buttons (`aria-pressed`) above the release list: `all`, `feat`, `fix`, `perf`, each with its real entry count from `changelog.ts`
-- Buttons follow the Settings toggles: 2px radius, 1px `var(--border)` and `var(--muted)` when pressed, a transparent border otherwise, 44px tall below `sm`
-- A filter hides entries of other types and any release left with none. A `label-meta` line (`N / total entries shown`, `aria-live="polite"`) reports the result
-- The default is `all`, on the server and on hydration, so the static HTML holds every entry
+- Page order on `/changelog`: header (`ChangelogHeader.tsx`, server-only), build facts (`BuildStats.tsx`, server-only), the filter and releases (`ChangelogIsland.tsx`), the architecture diagram. The build facts are one strip from `md` and one row per fact on phones. Their last item links to `#architecture`, so a visitor reaches the diagram without a scroll past the releases
+- Releases: the newest ones are open. `splitReleases` (`src/lib/changelogGroups.ts`) takes whole releases until they hold at least 12 entries. All older releases go into one native `<details>` per calendar month, closed by default. The summary shows the month and the real counts of releases and entries
+- Use native `<details>` only. The browser then opens a group for find-in-page, for a link to a release inside it, and on a page without JavaScript. Each release has its version as its `id`, and the version text links to it (`/changelog#2026.03.27`). A small effect in the island opens the group in a browser that does not do it for a link
+- Filter: a `role="group"` of toggle buttons (`aria-pressed`) above the releases: `all`, `feat`, `fix`, `perf`, each with its real entry count from `changelog.ts`
+- Buttons follow the Settings toggles: 2px radius, 1px `var(--border)` and `var(--muted)` when pressed, a transparent border otherwise, 44px tall below `md`
+- A filter hides entries of other types and any release or month left with none. It opens every month that has a match, and the counts in the summaries follow it. `all` closes the months again. A `label-meta` line (`N / total entries`, `aria-live="polite"`) reports the result
+- The default is `all`, on the server and on hydration, so the static HTML holds every entry, also inside the closed groups
 
 ### Architecture Diagram
 
-- Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `ARCHITECTURE`
+- Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `ARCHITECTURE`, anchor `#architecture`. The build facts at the top of the page and the site footer link to the anchor
 - Content: one inline SVG of the real request paths: browser, the Cloudflare edge route `po4yka.dev/*`, static assets (`.cloudflare/output`), the Worker `po4yka-blog`, `caches.default`, `api.github.com` and D1 `blog-db` (`env.DB`). Three numbered flows: a prerendered page, `/api/github/*` through the cache to GitHub on a miss, and `/admin/*` plus `/api/admin/*` through `withAdmin()` to D1. Every label names code in `cloudflare.config.ts`, `astro.config.mjs`, `src/lib/cf-cache.ts`, `src/pages/api/github/*` or `src/lib/admin-handler.ts`
 - No latency, throughput or uptime numbers: the site has no source for them. The only number is `CACHE_TTL_S`, read from the routes
 - Text: the SVG is `role="img"` with a summary label; the figcaption is a real, bilingual numbered list (`T`), one item per flow
-- Style: 1px `var(--border)` boxes with square corners, the edge as a dashed frame, flows in `currentColor` at 1.5px, labels in Geist Mono 11px
+- Style: 1px `var(--border)` boxes with square corners, the edge as a dashed frame, flows in `currentColor` at 1.5px, labels in Geist Mono 11px. On phones the diagram scrolls sideways at 1:1, so the labels stay 11px. The numbered list and the scroll hint are 14px
 - Motion: the flows draw in order as the diagram scrolls into view (`arch-draw`, `src/styles/scroll.css`, rule A2). The default and reduced-motion state is fully drawn
 - Budget: 0 KB JS, the SVG under 4 KB
 
 ### Activity Heatmap and Sparkline
 
-- Components: `ActivityCalendar` (home, 53 weeks) and `ActivitySparkline` (hero strip, up to 14 UTC dates) in `src/components/Decorations/`. Data: `/api/github/calendar` is the GitHub contribution calendar (GraphQL `contributionsCollection`, needs `GITHUB_TOKEN`; dates are in the GitHub profile time zone, so the grid can differ from the profile graph by a day at the edges); `/api/github/events` returns at most 100 public GitHub events. If a full page ends inside the date range, show only the observed dates, label the sample, mark the first count as a lower bound and omit the average. The heatmap header says "GitHub contributions"
+- Components: `ActivityCalendar` (`/projects`, below the project list, 53 weeks) and `ActivitySparkline` (hero strip, up to 14 UTC dates) in `src/components/Decorations/`. Data: `/api/github/calendar` is the GitHub contribution calendar (GraphQL `contributionsCollection`, needs `GITHUB_TOKEN`; dates are in the GitHub profile time zone, so the grid can differ from the profile graph by a day at the edges); `/api/github/events` returns at most 100 public GitHub events. If a full page ends inside the date range, show only the observed dates, label the sample, mark the first count as a lower bound and omit the average. The heatmap header says "GitHub contributions"
 - Heatmap: one `aria-hidden` SVG of 13px cells on a 16px pitch, Sunday-first columns; days after today are not drawn. The SVG stretches to the panel width and never renders below 1:1; a narrower panel scrolls the grid, starting at today. A month label that starts in the last two columns is dropped so it is never cut off. The sparkline is one SVG path with the latest value labelled `TODAY n`
+- Heatmap shades: level 0 is no contributions. Levels 1 to 4 split at the quartiles of the active days (`levelScale` in `src/lib/activity.ts`), because a split by share of the maximum put 276 of 306 active days in one shade. Equal counts share a level, and the busiest day is always level 4. The ranges are unequal, so the legend prints the counts behind each swatch and leaves out a shade that no day has
 - Readout: a mono line above the chart shows the hovered or focused day (`MAR 14 · 3 CONTRIBUTIONS` on the heatmap, `· 3 EVENTS` on the sparkline), and the totals otherwise. The chart is one tab stop; arrow keys, Home and End move a cursor (a 1.5px outline on a cell, or a 1px guide on the sparkline). A visually hidden table holds every value for screen readers
 - States: the frame and chart box render before data arrives, so the height never changes. Loading and fetch failure show `LOADING` or `ACTIVITY UNAVAILABLE` in the readout, inside the same frame
 - Motion: heatmap cells use `cell-in`; the sparkline path uses `rule-draw` (rule A1). Under reduced motion both show the final state at once
@@ -339,7 +349,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - Reading progress (`useCoverMap`, rule A2): the read part keeps full ink and the rest falls to 35% once the reading line passes the top of the content. The position is linear inside each section, between the h2 anchors, so it matches the cover columns. A JS-written custom property, not a scroll animation, so it also works under reduced motion
 - Hover and focus (rule A3): pointing at a section on the cover, or focusing or hovering its number, dims the other blocks to 30% and swaps the caption by opacity for `§<n> <heading> · <figures>, <code blocks>`. A click on a section goes to its heading, a click on a frame to its figure. Figures link only when the page has exactly as many figures as the outline. The art is a pointer enhancement: the keyboard and screen reader path is the numbers (a `nav` named "Sections on the cover", each link padded to a 44 px hit area) and the TOC
 - TOC map: on `lg` and up the sticky TOC shows the same cover turned to run top to bottom (2 px a cell, 40 px wide) beside the list. It follows reading progress, and the frame of the figure in the middle band of the viewport fills at 40%
-- Blog list strip: each `/blog` row shows the cover at the header width, 46rem (4 px a cell and 736 px at the 16px root; the row width on phones), so the strip is the row's image and the morph into the header cover keeps its size. At rest only ranks 0 and 1 show; on row hover or focus the later ranks dissolve in, 40 ms per rank. Under `(hover: none)` the strip and the plates show full density at rest. The strip and the header cover share `view-transition-name: post-cover-<slug>`, so opening a post morphs the strip into the header cover (`--dur-base`, rule A1)
+- Blog list strip: each `/blog` row shows the cover at the header width, 46rem (4 px a cell and 736 px at the 16px root; the row width on phones), so the strip is the row's image and the morph into the header cover keeps its size. At rest only ranks 0 and 1 show; on row hover or focus the later ranks dissolve in, 40 ms per rank. Under `(hover: none)` the strip shows full density at rest. The strip and the header cover share `view-transition-name: post-cover-<slug>`, so opening a post morphs the strip into the header cover (`--dur-base`, rule A1)
 - Home rows: the first writing row on the home page (the newest post) shows the same strip under its title. Only one row has it, so the section holds one signature (rule A11). It has no `view-transition-name` (only the `/blog` list marks the cover as arrived)
 - OG card: the same pixels, in the meta grey, as a 992px band between the title and the footer row of `public/og/<lang>-<slug>.png`
 - Budget: no new JS on the list; on the post page the hover state and `useCoverMap` (one scroll listener throttled to a frame, one IntersectionObserver)
@@ -378,7 +388,7 @@ Two styles, both flat with a `2px` radius (never pill-shaped):
 
 **Good layout patterns:**
 - Split hero: identity display + operator sidebar (desktop only)
-- Project rows with a short description and a plate with its caption from `sm`
+- Project rows that start with the name, then the facts (platforms, year, status) and a short description
 - Experience roles on a rail with the dates on the left
 - Editorial stacked blog list with strong metadata
 
@@ -435,7 +445,7 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 - Use IBM 3270-style field codes (`[01] KEY ......: value`) in InfoTable for dense data display
 - Use `.label-meta` (mono 11px uppercase letter-spaced) for all metadata strips and section labels
 - Use `font-variant-numeric: tabular-nums` on all numeric data
-- Seed generative art from real inputs only and print the seed in its caption (rule A8): the first platform and the slug for project plates (the caption prints the slug; its hash picks the pixels); the outline of the post (its headings, prose, lists, code and figures in reading order) for post covers. Allowed seeds are build-time `git log` day counts, GitHub public events, `projects.json` fields, and a post's slug, word count, block structure and publish date
+- Seed generative art from real inputs only and print the seed in its caption (rule A8): the outline of the post (its headings, prose, lists, code and figures in reading order) for post covers. Allowed seeds are build-time `git log` day counts, GitHub public events, `projects.json` fields, and a post's slug, word count, block structure and publish date
 
 ### Don't
 - No chromatic accent colors — no purple, no teal, no amber as accent
@@ -470,7 +480,7 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 | Hero `whois` panel | Stacked below the identity | Cols 8–12 |
 | Hero panel strip | Latest post only below `sm` | Latest post on the left, activity above releases on the right |
 | Hero layout | Stacked, identity-first, two-line name | One-line display name across 12 columns; under it identity text left + `whois` right |
-| Projects | Single column, with technical details on `/projects` | Plates and captions on both lists, sticky index on `/projects` |
+| Projects | Single column, with technical details on `/projects` | Same, with a sticky index on `/projects` |
 | Navigation | Hamburger → `var(--mobile-menu-bg)` overlay | Horizontal with border-bottom rule |
 | Blog post body | Full width, prose capped at 46rem; fixed bottom TOC bar with a bottom sheet | Article + 14rem sticky TOC; prose capped at 46rem |
 | Font size | Same on every width: 15px compact / 16px default / 17px large (Settings) | Same |
@@ -582,7 +592,7 @@ Permitted:
 - Pointer response (rule A6): the pointer displaces the hero field's dither only, on fine pointers, while the field is live; nothing else follows the cursor
 - `arch-draw` keyframe on the architecture diagram flows (`.arch-flow`): a scroll-linked `stroke-dashoffset` draw under rule A2, finished by default
 - Post cover print-in: the `cover-stroke` and `dither-in` keyframes, once on load (see "Post Covers")
-- Dither dissolve on row hover or focus: the late Bayer ranks of a plate or a blog list strip appear 40 ms apart, by opacity
+- Dither dissolve on row hover or focus: the late Bayer ranks of a blog list strip appear 40 ms apart, by opacity
 - Reading progress on the post cover and the TOC map (rule A2), and the list-to-post cover morph (rule A1)
 - `cell-in` keyframe on the activity heatmap cells (`ActivityCalendar`): a one-shot `--dur-fast` opacity fade after the data arrives, delayed 20 ms per week column. The hero sparkline path draws once with `rule-draw`
 - `progress-rail` keyframe on the blog reading progress rail (`src/styles/scroll.css`, rule A2)
@@ -665,14 +675,17 @@ The following components were removed during the Swiss refactor and its follow-u
 | Geist Pixel (`--font-pixel`, `.pixel-counter`, rule A10) | page chrome cleanup | 28 KB font for section numbers only |
 | Section numbers (`number` on `SectionHeader`, `sectionNumber` on `OperatorPanel`) | page chrome cleanup | They told the reader nothing and were wrong after each reorder |
 | "Effects" setting (`data-effects`) | page chrome cleanup | A second motion switch; the motion setting covers it |
+| `Plate` (`plateArt`, `plateCaption`) | content pass | An 8x8 picture from the hash of the slug with a `<kind> · seed <slug>` caption: it repeated the platform and the name shown beside it |
+| `$ ls projects` line on `/projects` | content pass | It repeated the page heading |
 
 Real-data equivalents that cover every functional use-case:
 
 | Need | Use |
 |---|---|
 | Recent commits | `RealGitLog` (GitHub API) |
-| Repo inventory | `OpenSourcePanel` (GitHub API) |
-| Activity heatmap | `ActivityCalendar` + `ActivitySparkline` (GitHub events) |
+| Repo inventory and stars | `OpenSourcePanel` (GitHub API) |
+| Activity heatmap | `ActivityCalendar` (GitHub contributions) |
+| Recent activity | `ActivitySparkline` (GitHub events) |
 | Build metadata | `BuildStats` (from `buildMeta.ts`) |
 | Latest post | `LatestPostPanel` (from `blogData`) |
 | Latest release | `LatestReleasePanel` (GitHub API) |

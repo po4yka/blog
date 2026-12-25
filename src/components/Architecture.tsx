@@ -21,15 +21,15 @@ export function Architecture() {
       <figure className="arch m-0 border border-border rounded-[2px] p-4">
         {/* The text alternative lives here, not in an svg aria-label, so <T> can give it in both languages. */}
         <figcaption className="sr-only"><T k="architecture.diagramLabel" /></figcaption>
-        {/* Phones scroll the diagram sideways instead of shrinking its 11px labels;
+        {/* Phones scroll the diagram sideways at 1:1 instead of shrinking its 11px labels;
             wide screens cap it so the labels do not grow past ~13px. */}
-        <p className="md:hidden m-0 mb-3 label-meta text-muted-foreground-dim">
+        <p className="md:hidden m-0 mb-3 font-sans text-sm text-muted-foreground">
           <T k="architecture.scrollHint" /> →
         </p>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="architecture-heading">
         <svg
           viewBox="0 0 680 264"
-          className="block w-full min-w-[600px] max-w-[800px] mx-auto h-auto text-foreground"
+          className="block w-full min-w-[680px] max-w-[800px] mx-auto h-auto text-foreground"
           aria-hidden="true"
         >
           <g fill="none" stroke="var(--border)">
@@ -71,7 +71,7 @@ export function Architecture() {
         </svg>
         </div>
         <figcaption className="mt-4">
-          <ol className="m-0 pl-5 space-y-1.5 font-sans text-mono-sm text-foreground/80">
+          <ol className="m-0 pl-5 list-decimal space-y-1.5 font-sans text-sm leading-[1.5] text-foreground/80">
             <li><T k="architecture.static" /></li>
             <li><T k="architecture.api" /></li>
             <li><T k="architecture.admin" /></li>

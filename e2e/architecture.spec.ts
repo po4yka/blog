@@ -17,6 +17,8 @@ for (const width of [375, 1280]) {
     const figure = page.locator("figure.arch");
     await figure.scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, 300));
+    // The flows are labelled 1 to 3 in the drawing, so the notes need their numbers.
+    await expect(figure.locator("ol")).toHaveCSS("list-style-type", "decimal");
     await expect.poll(() => figure.locator("path.arch-flow").evaluateAll((ps) => ps.map((p) => getComputedStyle(p).strokeDashoffset))).toEqual(["0px", "0px", "0px"]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
