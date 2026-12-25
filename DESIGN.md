@@ -13,7 +13,7 @@ Typography leads with **Geist Sans** for headings, navigation, UI labels, and si
 - No chromatic accent. Emphasis = `--emphasis` (pure white dark / pure black light) + weight + underline
 - Geist Sans as the primary type voice; Geist Mono for code and operator labels only; **Piazzolla** (variable serif) exclusively for `.prose-blog` long-form reading and `.display-serif` blog titles
 - Flat operator panels: `1px solid var(--border)`, `2px border-radius`, no shadow, no window chrome
-- Numbered section system: every section except the hero opens with `SectionHeader` — `02 / ABOUT`, `03 / CONTACT`, `04 / PROJECTS`, `05 / EXPERIENCE`, `06 / WRITING` (blog preview), `07 / WRITING` (blog index), `08 / CHANGELOG` and `08 / ARCHITECTURE` (both on `/changelog`), `09 / SETTINGS`, `10 / PRIVACY`, `!! / NOT FOUND`. The hero has a plain `01 / IDENTITY` label above the name and a `whois` OperatorPanel also numbered `01`
+- Numbered section system: every section except the hero opens with `SectionHeader` — `02 / ABOUT`, `03 / CONTACT`, `04 / PROJECTS`, `05 / EXPERIENCE`, `06 / WRITING` (blog preview), `07 / WRITING` (blog index), `08 / CHANGELOG` and `08 / ARCHITECTURE` (both on `/changelog`), `09 / SETTINGS`, `10 / PRIVACY`, `!! / 404`. The hero has a plain `01 / IDENTITY` label above the name and a `whois` OperatorPanel also numbered `01`
 - Hairline rules as structural dividers — `var(--rule)` token
 - 12-column grid with faint column guides and registration marks on wide screens (see "Grid guides and registration marks" in section 5)
 - Restrained motion that carries state: fade-in on mount, rules and frames that draw on, opacity shift on hover (rule A1, section 9)
