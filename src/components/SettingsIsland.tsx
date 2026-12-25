@@ -2,7 +2,7 @@ import { Reveal } from "./ui/Reveal";
 import { Zap, ZapOff, RotateCcw, Sun, Moon, Monitor, Keyboard, type LucideIcon } from "lucide-react";
 import { switchTheme, centerOf } from "@/lib/themeTransition";
 import { useSettings, useTemporaryPreferences, useLocale, type FontSize, type ThemeMode } from "@/stores/settingsStore";
-import type { TranslationKey } from "@/lib/i18n";
+import { t, type Locale, type TranslationKey } from "@/lib/i18n";
 import { useClientValue } from "@/hooks/useClientValue";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { OperatorPanel } from "./Terminal";
@@ -110,6 +110,10 @@ export function Settings() {
   const keyboardShortcuts = mounted ? live.keyboardShortcuts : true;
   const locale = mounted ? liveLocale : "en";
 
+  // One string per language: `T` puts a space between its languages, and it would show inside the brackets.
+  const systemTheme = (l: Locale) =>
+    `${t(l, "settings.system")} (${t(l, resolvedTheme === "dark" ? "settings.dark" : "settings.light")})`;
+
   const [resetDone, setResetDone] = useState(false);
   useEffect(() => {
     if (!resetDone) return;
@@ -144,7 +148,7 @@ export function Settings() {
             label="settings.theme"
             value={
               theme === "system"
-                ? <><T k="settings.system" /> (<T k={resolvedTheme === "dark" ? "settings.dark" : "settings.light"} />)</>
+                ? <Localized en={systemTheme("en")} ru={systemTheme("ru")} />
                 : <T k={themeLabelKeys[theme]} />
             }
             description="settings.themeDesc"
