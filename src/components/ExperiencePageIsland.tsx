@@ -2,9 +2,9 @@ import { Reveal } from "./ui/Reveal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OperatorPanel } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
-import { T, TCount } from "./ui/T";
+import { Localized, T, TCount } from "./ui/T";
 import { ErrorBoundary } from "./ErrorBoundary";
-import { roles, skills, type Role, type SkillGroup } from "@/data/experienceData";
+import { roles, skills } from "@/data/experienceData";
 import { MotionProvider } from "./MotionProvider";
 import { stagger } from "@/lib/motion";
 import { useSettings, useLocale } from "@/stores/settingsStore";
@@ -14,59 +14,67 @@ const TAG_HIGHLIGHT_STYLE = {
   backgroundColor: "var(--muted)",
 };
 
+/** At most about 70 characters of 15px Geist Sans in a line. */
+const MEASURE = "max-w-[30rem]";
+
 function RoleEntry({
   role,
   hoveredTag,
   onTagHover,
 }: {
-  role: Role;
+  role: (typeof roles)[number];
   hoveredTag: string | null;
   onTagHover: (tag: string | null) => void;
 }) {
-  const [start, end] = role.period.split(" — ");
-  const current = end === "Present" || end === "сейчас";
+  const [start = "", end] = role.period.split(" — ");
+  const [startRu = start, endRu = end] = role.ru.period.split(" — ");
+  const current = end === "Present";
   return (
-    <div className="relative py-5 pl-7 sm:pl-0 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-8">
+    <div className="relative py-6 pl-5 sm:pl-0 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-x-8 font-sans">
       {/* Rail node: filled for a role that is still running. */}
       <span
         aria-hidden="true"
-        className={`absolute top-[1.6rem] left-0 sm:left-[calc(9rem+0.75rem)] size-[9px] border border-foreground/70 ${current ? "bg-foreground" : "bg-background"}`}
+        className={`absolute top-[1.8rem] sm:top-8 left-0 sm:left-[calc(9rem+0.75rem)] size-[9px] border border-foreground/70 ${current ? "bg-foreground" : "bg-background"}`}
       />
-      <div className="font-mono text-label text-muted-foreground sm:pt-0.5">
-        <p className="m-0 whitespace-nowrap">{start}</p>
-        {end && <p className="m-0 whitespace-nowrap">{end}</p>}
-        <p className="m-0 mt-1 hidden sm:block text-muted-foreground-dim">{role.location}</p>
+      {/* One line above the title on phones, a stacked column from sm. */}
+      <div className="flex flex-wrap gap-x-1 sm:block sm:pt-0.5 text-mono text-muted-foreground tabular-nums">
+        <p className="m-0 whitespace-nowrap"><Localized en={start} ru={startRu} /></p>
+        {end && (
+          <p className="m-0 whitespace-nowrap">
+            <span className="sm:hidden">— </span>
+            <Localized en={end} ru={endRu ?? end} />
+          </p>
+        )}
+        {role.location && (
+          <p className="m-0 mt-1 hidden sm:block text-muted-foreground-dim">
+            <Localized en={role.location} ru={role.ru.location} />
+          </p>
+        )}
       </div>
-      <div className="min-w-0">
-      <div className="mt-1 sm:mt-0 flex items-baseline justify-between gap-x-4 gap-y-1 flex-wrap">
-        <h2 className="m-0 text-foreground/85 font-sans text-mono-lg font-medium">
-          {role.title}
-        </h2>
-        <span className="text-muted-foreground font-mono text-mono-sm">
-          {role.company}
-          {role.location && (
-            <span className="sm:hidden">
-              <span className="text-muted-foreground-dim" aria-hidden="true">{" · "}</span>
-              {role.location}
-            </span>
-          )}
-        </span>
-      </div>
+      <div className={`min-w-0 ${MEASURE}`}>
+      <h2 className="m-0 mt-1 sm:mt-0 text-foreground font-sans text-lg leading-snug font-medium">
+        <Localized en={role.title} ru={role.ru.title} />
+      </h2>
+      <p className="m-0 mt-0.5 text-foreground text-mono-lg font-medium">
+        {role.company}
+        {role.location && (
+          <span className="sm:hidden text-muted-foreground font-normal">
+            <span aria-hidden="true">{" · "}</span>
+            <Localized en={role.location} ru={role.ru.location} />
+          </span>
+        )}
+      </p>
 
-      <p className="mt-2 text-foreground/60 font-sans text-mono max-w-[70ch]" style={{ lineHeight: 1.75 }}>
-        {role.description}
+      <p className="m-0 mt-3 text-foreground/85 text-mono-lg leading-relaxed text-pretty">
+        <Localized en={role.description} ru={role.ru.description} />
       </p>
 
       {/* Highlights */}
       {role.highlights && (
-        <ul className="mt-2 space-y-1 pl-4 max-w-[70ch]">
+        <ul className="m-0 mt-3 space-y-1.5 pl-4 text-foreground/85 text-mono-lg leading-relaxed text-pretty marker:text-muted-foreground-dim">
           {role.highlights.map((h, i) => (
-            <li
-              key={i}
-              className="text-foreground/80 list-disc font-sans text-mono-sm"
-              style={{ lineHeight: 1.7 }}
-            >
-              {h}
+            <li key={i} className="list-disc">
+              <Localized en={h} ru={role.ru.highlights[i] ?? h} />
             </li>
           ))}
         </ul>
@@ -74,7 +82,7 @@ function RoleEntry({
 
       {/* Tags */}
       {role.tags && (
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <div className="mt-4 flex flex-wrap gap-1.5">
           {role.tags.map((tag) => {
             const tagKey = tag.toLowerCase();
             const isHighlighted = hoveredTag === tagKey;
@@ -82,7 +90,7 @@ function RoleEntry({
               <span
                 key={tag}
                 data-tag={tagKey}
-                className="px-2 py-0.5 text-muted-foreground bg-muted cursor-default text-xs transition-colors duration-150"
+                className="px-2 py-0.5 text-muted-foreground bg-muted cursor-default text-mono transition-colors duration-150"
                 style={{
                   borderRadius: "2px",
                   ...(isHighlighted ? TAG_HIGHLIGHT_STYLE : undefined),
@@ -101,13 +109,13 @@ function RoleEntry({
   );
 }
 
-function SkillsSection({ group }: { group: SkillGroup }) {
+function SkillsSection({ group }: { group: (typeof skills)[number] }) {
   return (
-    <div className="flex flex-col sm:flex-row gap-x-4 gap-y-0.5 py-1 font-mono text-mono-sm">
-      <span className="text-muted-foreground shrink-0 sm:min-w-[100px]">
-        {group.label}
+    <div className="grid sm:grid-cols-[9rem_1fr] gap-x-8 gap-y-0.5 py-1.5 font-sans text-sm leading-relaxed">
+      <span className="text-muted-foreground">
+        <Localized en={group.label} ru={group.labelRu} />
       </span>
-      <span className="text-foreground/80">
+      <span className={`text-foreground/85 ${MEASURE}`}>
         {group.items.map((item, i) => (
           <span key={item}>
             <span>{item}</span>
@@ -230,7 +238,7 @@ export function ExperiencePage() {
             <ol className="list-none m-0 p-0">
               {roles.map((role) => (
                 <li key={role.period} className="border-b border-border/50 last:border-b-0">
-                  <RoleEntry role={locale === "ru" ? { ...role, ...role.ru } : role} hoveredTag={hoveredTag} onTagHover={handleTagHover} />
+                  <RoleEntry role={role} hoveredTag={hoveredTag} onTagHover={handleTagHover} />
                 </li>
               ))}
             </ol>
@@ -243,7 +251,7 @@ export function ExperiencePage() {
         <OperatorPanel label={locale === "ru" ? "Навыки" : "Skills"} delay={0.05}>
           <Reveal className="space-y-1" speed="slow">
             {skills.map((group) => (
-              <SkillsSection key={group.label} group={locale === "ru" ? { ...group, label: group.labelRu } : group} />
+              <SkillsSection key={group.label} group={group} />
             ))}
           </Reveal>
         </OperatorPanel>

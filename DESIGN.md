@@ -316,7 +316,11 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 - Component: the role list in `ExperiencePageIsland.tsx` (`/experience`), an `ol` inside the work history panel
 - Rail: one 1px `var(--border)` hairline through a 9px square node per role. The node is filled with `var(--foreground)` while the role runs (`— Present`), hollow otherwise. Both are `aria-hidden`; the dates are text
-- From `sm`: a 9rem date column (start, end, location in mono) left of the rail, and the title, company and body right of it. Below `sm`: the rail sits at the left edge, and the dates stack above the title
+- From `sm`: a 9rem date column (start, end, location) left of the rail, and the title, company and body right of it. Below `sm`: the rail sits at the left edge, and the dates are one line above the title
+- Type: all text is Geist Sans. Title 18px 500 `--foreground` (`text-lg`), company 15px 500 `--foreground` (`text-mono-lg`) on its own line below the title, description and bullets 15px (`text-mono-lg`, line height 1.625, `--foreground` at /85), dates and location 13px (`text-mono`, tabular numbers)
+- Measure: entry text is at most 30rem wide, about 70 characters a line
+- Skills panel: Geist Sans 14px, not mono. From `sm` the group names use the 9rem date column, so the lists align with the role text
+- Home section (`Experience.tsx`): the three latest roles. Each role shows the title (16px), the company and the period (14px), and one line of 14px text from `summary` in `experience.json`. It does not repeat the description or the bullets of `/experience`
 - No motion on the rail
 
 ### Home Intro
@@ -356,7 +360,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 Two styles, both flat with a `2px` radius (never pill-shaped):
 
 - **Status tag** — the `Tag` primitive (`src/components/Terminal/ui.tsx`): transparent, `1px solid var(--border)`, Geist Mono 11px (`text-xs`) uppercase, tracking 0.08em, `--muted-foreground`. The `highlight` variant uses `--emphasis` text and a `var(--foreground)` border. Use it for states and types: `NEW`, changelog types (`feat`, `fix`, `perf`; `highlight` marks a breaking change)
-- **Tech chip** — `var(--muted)` fill, `--muted-foreground` text, no border, Geist Sans 11px (`text-xs` on `/projects` and `/experience`, `text-label` in the home Experience list; both tokens are 11px). Use it for stack and skill lists
+- **Tech chip** — `var(--muted)` fill, `--muted-foreground` text, no border, Geist Sans 13px (`text-mono`). Use it for the stack of a role on `/experience`
 - Use both sparingly. The Tag primitive has no hover state; the `/experience` tech chips shift to `--foreground` text on hover and draw their connector lines (see `draw-line`)
 
 ### Blog List Items
