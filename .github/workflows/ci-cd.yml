@@ -45,7 +45,7 @@ jobs:
       # The deploy job runs the committed db/seed.sql against production D1, so it must match its sources.
       - run: npm run validate:all
 
-  # The only build. Every later job tests or deploys this same dist/.
+  # The only build. Every later job tests or deploys this same .cloudflare/output/.
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -69,13 +69,12 @@ jobs:
           key: astro-assets-${{ runner.os }}-${{ hashFiles('src/assets/**') }}
           restore-keys: astro-assets-${{ runner.os }}-
       - run: npm run build
+      # The deploy job runs only on main, so check here that cf accepts the build output.
+      - run: npx cf deploy --prebuilt --dry-run
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist
-          # astro preview finds the build through .wrangler/deploy/config.json, so it travels with dist/.
-          path: |
-            dist/
-            .wrangler/deploy/config.json
+          name: build-output
+          path: .cloudflare/output/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
@@ -95,8 +94,8 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
-          path: .
+          name: build-output
+          path: .cloudflare/output
       - uses: ./.github/actions/playwright
         with:
           browsers: chromium webkit firefox
@@ -125,8 +124,8 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
-          path: .
+          name: build-output
+          path: .cloudflare/output
       - name: Run Lighthouse CI (desktop)
         run: npx lhci autorun
         env:
@@ -162,8 +161,8 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
-          path: .
+          name: build-output
+          path: .cloudflare/output
       - uses: ./.github/actions/playwright
         with:
           browsers: chromium
@@ -214,15 +213,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # Installs the wrangler version locked in package-lock.json. No lifecycle scripts: later steps
+      # Installs the cf and wrangler versions locked in package-lock.json. No lifecycle scripts: later steps
       # run installed code with CLOUDFLARE_API_TOKEN, so a dependency's install script must not run here.
       - if: steps.head.outputs.latest == 'true'
         run: npm ci --ignore-scripts
       - if: steps.head.outputs.latest == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
-          path: .
+          name: build-output
+          path: .cloudflare/output
       # Schema before code: the new Worker may read tables or columns that a new migration adds.
       - if: steps.head.outputs.latest == 'true'
         run: npx wrangler d1 migrations apply blog-db --remote
@@ -237,8 +236,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # --force: the repo config wins over dashboard edits. Without it cf stops here in CI on any
+      # difference, after the D1 steps above have already run.
       - if: steps.head.outputs.latest == 'true'
-        run: npx wrangler deploy --config dist/server/wrangler.json
+        run: npx cf deploy --prebuilt --force
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

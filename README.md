@@ -75,7 +75,7 @@ flowchart LR
         E --> LH["Lighthouse CI"]
     end
 
-    LH -->|"main only"| DEPLOY["wrangler deploy\nCloudflare Workers"]
+    LH -->|"main only"| DEPLOY["cf deploy\nCloudflare Workers"]
 ```
 
 ## Design
@@ -92,11 +92,11 @@ npm install
 npm run dev
 ```
 
-The dev server proxies Cloudflare bindings via `platformProxy`. For the admin panel you also need a local D1 database:
+The dev server proxies Cloudflare bindings from `cloudflare.config.ts`, with local state in `.cloudflare/state`. For the admin panel you also need a local D1 database:
 
 ```sh
-wrangler d1 execute blog-db --local --file=db/schema.sql
-wrangler d1 execute blog-db --local --file=db/seed.sql
+npx wrangler d1 execute blog-db --local --persist-to .cloudflare/state --file=db/schema.sql
+npx wrangler d1 execute blog-db --local --persist-to .cloudflare/state --file=db/seed.sql
 ```
 
 ### TypeScript migration
@@ -160,7 +160,7 @@ npm run test:e2e        # Playwright (requires dev server)
 
 ## Deployment
 
-Pushes to `main` trigger CI (lint, typecheck, tests + coverage, build, Playwright e2e, Lighthouse) and then deploy via `wrangler deploy`, followed by `wrangler d1 execute blog-db --remote --file db/seed.sql`, which replaces the D1 content tables with the repo content. Required GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. The `ADMIN_PASSWORD` env var is set in the Cloudflare Workers dashboard.
+Pushes to `main` trigger CI (lint, typecheck, tests + coverage, build, Playwright e2e, Lighthouse) and then deploy via `cf deploy --prebuilt --force`, followed by `wrangler d1 execute blog-db --remote --file db/seed.sql`, which replaces the D1 content tables with the repo content. Required GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. The `ADMIN_PASSWORD` env var is set in the Cloudflare Workers dashboard.
 
 ## License
 
