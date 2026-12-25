@@ -671,7 +671,7 @@ INSERT INTO projects (id, name, description, platforms, tags, links, featured, s
  '[{"type":"GitHub","href":"https://github.com/po4yka/RIPDPI"}]', 0, 7),
 ('ratatoskr', 'Ratatoskr',
  'Send Ratatoskr an article or a YouTube link to get a summary in Telegram, on the web or in the app.',
- '["Android","iOS","Backend","Web"]', '["KMP","Compose Multiplatform","Python","FastAPI","Telegram Bot","React","Ktor","SQLDelight"]',
+ '["Android","iOS","Backend","Web"]', '["Rust","PostgreSQL","Kotlin Multiplatform","Compose Multiplatform","Ktor","Room","React","Telegram Bot"]',
  '[{"type":"GitHub · workspace","href":"https://github.com/po4yka/ratatoskr-workspace"},{"type":"GitHub · mobile","href":"https://github.com/po4yka/ratatoskr-mobile"},{"type":"GitHub · web","href":"https://github.com/po4yka/ratatoskr-web"}]', 1, 8);
 
 -- Roles
