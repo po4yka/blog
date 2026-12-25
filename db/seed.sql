@@ -701,6 +701,6 @@ INSERT INTO roles (id, period, company, title, description, tags, sort_order) VA
 -- Site settings
 INSERT INTO site_settings (id, name, handle, role, bio, github, email, telegram, linkedin) VALUES
 (1, 'Nikita Pochaev', '@po4yka',
- 'AI Engineer & Senior Mobile Developer — Android, Kotlin Multiplatform',
- 'AI Engineer & Senior Mobile Developer at Garage IT. Works on Android apps, their CI/CD tooling, and multi-agent LLM systems.',
+ 'AI Engineer & Senior Android Developer',
+ 'AI Engineer & Senior Android Developer at Garage IT. Works on Android apps, their CI/CD tooling, and multi-agent LLM systems.',
  'https://github.com/po4yka', 'pochaev.nik@gmail.com', 'https://t.me/po4yka', 'https://linkedin.com/in/pochaev-nikita');

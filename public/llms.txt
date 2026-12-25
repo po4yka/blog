@@ -1,6 +1,6 @@
 # Nikita Pochaev
 
-> AI Engineer & Senior Mobile Developer at Garage IT. Works on Android apps, their CI/CD tooling, and multi-agent LLM systems.
+> AI Engineer & Senior Android Developer at Garage IT. Works on Android apps, their CI/CD tooling, and multi-agent LLM systems.
 
 ## About
 
