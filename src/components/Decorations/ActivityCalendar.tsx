@@ -6,6 +6,7 @@ import { pluralize } from "@/lib/plural";
 import {
   buildCalendar,
   dayFromKey,
+  levelRanges,
   shortMonth,
   shortWeekday,
   DAYS_PER_WEEK,
@@ -68,6 +69,7 @@ export function ActivityCalendar({ delay = 0 }: { delay?: number }) {
   const lastPast = cells.findLastIndex((c) => !c.future);
   const totalContributions = cells.reduce((sum, c) => sum + c.count, 0);
   const activeDays = cells.filter((c) => c.count > 0).length;
+  const legend = useMemo(() => levelRanges(cells), [cells]);
 
   const monthLabels = useMemo(() => {
     const labels: { col: number; label: string }[] = [];
@@ -139,10 +141,9 @@ export function ActivityCalendar({ delay = 0 }: { delay?: number }) {
         <p
           data-readout
           // Two reserved lines on phones, where the totals can wrap; the grid never shifts.
-          className="text-label select-none mb-2 line-clamp-2 min-h-[28px] sm:line-clamp-1 sm:min-h-[14px]"
-          style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.08em", lineHeight: "14px" }}
+          className="font-mono text-sm leading-5 tabular-nums select-none mb-3 line-clamp-2 min-h-10 sm:line-clamp-1 sm:min-h-5"
         >
-          <span className={activeCell ? "text-foreground/90" : "text-muted-foreground-dim"}>{readout}</span>
+          <span className={activeCell ? "text-foreground" : "text-muted-foreground"}>{readout}</span>
         </p>
 
         <div
@@ -250,13 +251,25 @@ export function ActivityCalendar({ delay = 0 }: { delay?: number }) {
           </div>
         )}
 
-        {/* Legend */}
-        <div className="flex items-center gap-1.5 mt-2" aria-hidden="true">
-          <span className="text-muted-foreground-dim label-meta">{t("activity.less")}</span>
-          {LEVEL_COLORS.map((color, i) => (
-            <div key={i} className="rounded-[2px] shrink-0" style={{ width: 11, height: 11, backgroundColor: color }} />
-          ))}
-          <span className="text-muted-foreground-dim label-meta">{t("activity.more")}</span>
+        {/* The shades split the active days into quartiles, so their ranges are unequal: each swatch
+            prints its own. Hidden from screen readers, which get every count from the table.
+            Two reserved lines on phones, where the ranges can wrap. */}
+        <div
+          data-legend
+          className="mt-3 flex flex-wrap content-start items-center gap-x-3 gap-y-1 min-h-10 sm:min-h-0 font-mono text-mono-sm leading-4 text-muted-foreground tabular-nums"
+          aria-hidden="true"
+        >
+          <span>{t("activity.scale")}</span>
+          {LEVEL_COLORS.map((color, level) => {
+            const range = legend.find((l) => l.level === level);
+            if (ready && !range) return null;
+            return (
+              <span key={level} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="rounded-[2px] shrink-0" style={{ width: 11, height: 11, backgroundColor: color }} />
+                {range && (range.from === range.to ? range.from : `${range.from}–${range.to}`)}
+              </span>
+            );
+          })}
         </div>
       </div>
     </PanelShell>

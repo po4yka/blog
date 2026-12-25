@@ -12,14 +12,17 @@ function LocalDate({ iso }: { iso: string }) {
   const d = new Date(iso);
   return (
     <>
-      <span data-l="en" data-decode>{d.toLocaleDateString(DATE_LOCALES.en, DATE_FORMAT)}</span>{" "}
-      <span data-l="ru" lang="ru" data-decode>{d.toLocaleDateString(DATE_LOCALES.ru, DATE_FORMAT)}</span>
+      <span data-l="en">{d.toLocaleDateString(DATE_LOCALES.en, DATE_FORMAT)}</span>{" "}
+      <span data-l="ru" lang="ru">{d.toLocaleDateString(DATE_LOCALES.ru, DATE_FORMAT)}</span>
     </>
   );
 }
 
-
-/** Server-only: the static HTML carries both languages (T). */
+/**
+ * Facts of the running build, plus the way to the diagram that closes the page.
+ * One row per fact on phones, one strip from `md`.
+ * Server-only: the static HTML carries both languages (T).
+ */
 export function BuildStats({ delay = 0 }: { delay?: number }) {
   const rows: Array<{ label: React.ReactNode; value: React.ReactNode }> = [
     {
@@ -39,7 +42,7 @@ export function BuildStats({ delay = 0 }: { delay?: number }) {
           rel="noopener noreferrer"
           className="hit-44 text-foreground/90 hover:text-foreground underline decoration-dotted underline-offset-2 transition-colors duration-150"
         >
-          <span data-decode>{buildMeta.commitHash}</span>
+          {buildMeta.commitHash}
           <span className="sr-only">
             {" ("}
             <T k="links.opensNewWindow" />)
@@ -47,16 +50,27 @@ export function BuildStats({ delay = 0 }: { delay?: number }) {
         </a>
       ),
     },
-    { label: "Astro", value: <span data-decode>{`v${buildMeta.astroVersion}`}</span> },
+    { label: "Astro", value: `v${buildMeta.astroVersion}` },
     {
       label: <T k="hero.buildContent" />,
       value: (
         <>
           {/* Each count stays on one line with its trailing separator; the row wraps only between counts. */}
-          <span className="whitespace-nowrap"><TCount decode n={buildMeta.postCount} forms={{ en: ["post", "posts"], ru: ["пост", "поста", "постов"] }} />{" ·"}</span>{" "}
-          <span className="whitespace-nowrap"><TCount decode n={buildMeta.projectCount} forms={{ en: ["project", "projects"], ru: ["проект", "проекта", "проектов"] }} />{" ·"}</span>{" "}
-          <span className="whitespace-nowrap"><TCount decode n={buildMeta.roleCount} forms={{ en: ["role", "roles"], ru: ["роль", "роли", "ролей"] }} /></span>
+          <span className="whitespace-nowrap"><TCount n={buildMeta.postCount} forms={{ en: ["post", "posts"], ru: ["пост", "поста", "постов"] }} />{" ·"}</span>{" "}
+          <span className="whitespace-nowrap"><TCount n={buildMeta.projectCount} forms={{ en: ["project", "projects"], ru: ["проект", "проекта", "проектов"] }} />{" ·"}</span>{" "}
+          <span className="whitespace-nowrap"><TCount n={buildMeta.roleCount} forms={{ en: ["role", "roles"], ru: ["роль", "роли", "ролей"] }} /></span>
         </>
+      ),
+    },
+    {
+      label: <T k="footer.architecture" />,
+      value: (
+        <a
+          href="#architecture"
+          className="hit-44 text-foreground/90 hover:text-foreground underline decoration-dotted underline-offset-2 transition-colors duration-150"
+        >
+          <T k="architecture.heading" /> <span aria-hidden="true">↓</span>
+        </a>
       ),
     },
   ];
@@ -66,18 +80,14 @@ export function BuildStats({ delay = 0 }: { delay?: number }) {
       label={<T k="hero.buildLabel" />}
       delay={delay}
     >
-      <div className="px-5 py-3 space-y-1.5">
+      <dl className="m-0 px-4 py-3 space-y-1.5 md:space-y-0 md:flex md:flex-wrap md:gap-x-10 md:gap-y-3">
         {rows.map((row, i) => (
-          <div key={i} className="flex items-baseline justify-between gap-4 min-w-0">
-            <span className="text-muted-foreground/80 text-mono-sm shrink-0">
-              {row.label}
-            </span>
-            <span className="text-foreground/90 text-mono-sm text-right min-w-0 break-words">
-              {row.value}
-            </span>
+          <div key={i} className="flex items-baseline justify-between gap-4 min-w-0 md:block">
+            <dt className="text-muted-foreground text-mono-sm shrink-0">{row.label}</dt>
+            <dd className="m-0 text-foreground/90 text-mono-sm text-right md:text-left min-w-0 break-words">{row.value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </PanelShell>
   );
 }
