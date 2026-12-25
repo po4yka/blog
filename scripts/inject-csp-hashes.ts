@@ -1,4 +1,4 @@
-// Post-build step: replaces 'unsafe-inline' in the script-src of dist/client/_headers with the
+// Post-build step: replaces 'unsafe-inline' in the script-src of .cloudflare/output/v1/workers/default/assets/_headers with the
 // sha256 hashes of every executable inline <script> found in the prerendered HTML.
 // public/_headers stays the readable source. Run via: npm run build (after astro build).
 
@@ -108,6 +108,6 @@ export function applyCspHashes(clientDir: string): number {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const count = applyCspHashes(path.resolve("dist/client"));
-  console.log(`[csp] wrote ${count} script hashes into dist/client/_headers`);
+  const count = applyCspHashes(path.resolve(".cloudflare/output/v1/workers/default/assets"));
+  console.log(`[csp] wrote ${count} script hashes into .cloudflare/output/v1/workers/default/assets/_headers`);
 }

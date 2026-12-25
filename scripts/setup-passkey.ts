@@ -17,7 +17,7 @@ const sqlFile = join(tmpdir(), `setup-passkey-${Date.now()}.sql`);
 writeFileSync(sqlFile, `INSERT INTO auth_challenges (challenge, type) VALUES ('${token}', 'setup');\n`);
 
 try {
-  execSync(`npx wrangler d1 execute ${dbName} --local --file "${sqlFile}"`, {
+  execSync(`npx wrangler d1 execute ${dbName} --local --persist-to .cloudflare/state --file "${sqlFile}"`, {
     encoding: "utf-8",
     stdio: "pipe",
   });
@@ -25,7 +25,7 @@ try {
 } catch (err) {
   try { unlinkSync(sqlFile); } catch { /* cleanup best-effort */ }
   console.error("Failed to insert setup token. Make sure wrangler is configured and D1 tables exist.");
-  console.error("Run: npx wrangler d1 execute blog-db --local --file db/migrations/001_passkey_tables.sql");
+  console.error("Run: npx wrangler d1 execute blog-db --local --persist-to .cloudflare/state --file db/migrations/001_passkey_tables.sql");
   if (err instanceof Error) console.error(err.message);
   process.exit(1);
 }
