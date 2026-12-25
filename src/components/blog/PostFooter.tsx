@@ -26,7 +26,7 @@ export function PostFooter({
 
   return (
     <div className="mt-8 pt-4 border-t border-border space-y-6" style={{ maxWidth: "46rem" }}>
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
         <div className="label-meta text-muted-foreground-dim">
           {t("blogPost.category")}{" "}
           <a href={`${listHref}?category=${encodeURIComponent(post.category)}`} className={FILTER_LINK_CLASS}>
