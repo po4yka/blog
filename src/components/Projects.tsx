@@ -29,7 +29,9 @@ export function Projects() {
               {project.status && (
                 <>
                   {" · "}
-                  <Localized en={project.status} ru={project.ru.status} />
+                  <span className="whitespace-nowrap">
+                    <Localized en={project.status} ru={project.ru.status} />
+                  </span>
                 </>
               )}
             </p>

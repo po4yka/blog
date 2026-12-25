@@ -49,7 +49,7 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1280, height: 800 
         ["RIPDPI", "rust-skills", "llm-wiki-skills", "ripdpi-vpn-deploy"].map((n) => `https://github.com/po4yka/${n}`),
       );
       await expect(links.first()).toHaveAccessibleName(/^RIPDPI.*95 stars/);
-      await expect(panel).toContainText("120 STARS · 5 REPOSITORIES");
+      await expect(panel).toContainText("120 stars · 5 repositories");
 
       expect(await top()).toBe(before);
       expect(before).toBeLessThan(viewport.height * 0.75);

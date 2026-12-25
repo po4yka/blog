@@ -53,9 +53,15 @@ export function OpenSourcePanel({
     <PanelShell
       label={t("projects.openSource")}
       labelRight={
-        status === "ready"
-          ? `${pluralize(totalStars, locale, STAR_FORMS)} · ${pluralize(repos.length, locale, REPO_FORMS)}`.toLocaleUpperCase(locale)
-          : "\u00a0"
+        status === "ready" ? (
+          <span className="uppercase">
+            {pluralize(totalStars, locale, STAR_FORMS)}
+            {/* No room beside the Russian title on a phone. */}
+            <span className="max-sm:hidden"> · {pluralize(repos.length, locale, REPO_FORMS)}</span>
+          </span>
+        ) : (
+          "\u00a0"
+        )
       }
       delay={delay}
     >
@@ -71,7 +77,8 @@ export function OpenSourcePanel({
                   data-umami-event="click-repository"
                   data-umami-event-target={repo.name}
                 >
-                  <span className="flex items-baseline gap-3">
+                  {/* Fixed height: the icon's baseline would stretch the line past the 24px of a loading row. */}
+                  <span className="flex h-6 items-baseline gap-3">
                     <span className="min-w-0 truncate font-medium text-foreground group-hover:underline underline-offset-4">
                       {repo.name}
                     </span>

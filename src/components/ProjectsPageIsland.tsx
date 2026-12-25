@@ -69,12 +69,15 @@ function ProjectEntry({ project, releases, stars }: { project: (typeof projects)
   const { t, locale } = useLocale();
   const copy = locale === "ru" ? project.ru : project;
   const release = project.links.map((l) => releases[repoOf(l.href) ?? ""]).find((r): r is GitHubProjectRelease => !!r);
-  const facts = [project.platforms.join(", "), project.year, project.status && copy.status].filter(Boolean);
+  const facts = [project.platforms.join(", "), project.year].filter(Boolean).join(" · ");
 
   return (
     <div id={project.slug} className="py-6 scroll-mt-20 font-sans text-sm">
       <h2 className="wrap-anywhere">{project.name}</h2>
-      <p className="mt-1.5 text-muted-foreground tabular-nums">{facts.join(" · ")}</p>
+      <p className="mt-1.5 text-muted-foreground tabular-nums">
+        {facts}
+        {project.status && <> · <span className="whitespace-nowrap">{copy.status}</span></>}
+      </p>
 
       <p className="mt-3 text-base leading-relaxed text-foreground/85 max-w-[70ch]">{copy.description}</p>
 
