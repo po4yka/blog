@@ -1,57 +1,27 @@
 ---
 import MainLayout from "@/layouts/MainLayout.astro";
-import Hero from "@/components/Hero/Hero.astro";
-import { About } from "@/components/About";
-import { Links } from "@/components/Links";
+import { Hero } from "@/components/Hero";
+import { BlogPreview } from "@/components/BlogPreview";
 import { Projects } from "@/components/Projects";
 import { Experience } from "@/components/Experience";
-import { BlogPreview } from "@/components/BlogPreview";
-import { RealGitLog } from "@/components/MobileTerminal";
-import { ActivityCalendar } from "@/components/Decorations";
 ---
+<!-- Every block is static HTML from repo data: no island, no GitHub request. -->
 <MainLayout isHomePage>
   <div class="space-y-8 md:space-y-14">
     <div data-section-name="hero">
       <Hero />
     </div>
-    <div data-section-name="about">
-      <About />
-    </div>
-
-    <div data-section-name="links">
-      <Links />
-    </div>
-
-    <!-- Chapter: links -> real git commits -> projects.
-         Grouped tighter than the outer chapter beat so the git-log lead-in
-         reads as bound to Projects, not as a standalone numbered section.
-         The open-source repo list lives on /projects, beside the full list. -->
-    <div class="space-y-4 md:space-y-5">
-      <!-- Real git commits from GitHub -->
-      <div data-section-name="git-log">
-        <RealGitLog client:visible delay={0.05} />
-      </div>
-
-      <div data-section-name="projects">
-        <Projects />
-      </div>
-    </div>
-
-    <!-- Chapter: experience -> GitHub activity calendar epilogue -->
-    <div class="space-y-4 md:space-y-5">
-      <div data-section-name="experience">
-        <Experience />
-      </div>
-
-      <!-- GitHub activity calendar (real data) -->
-      <div data-section-name="activity-calendar">
-        <ActivityCalendar client:visible delay={0.05} />
-      </div>
-    </div>
 
     <div data-section-name="blog">
       <BlogPreview />
     </div>
-  </div>
 
+    <div data-section-name="projects">
+      <Projects />
+    </div>
+
+    <div data-section-name="experience">
+      <Experience />
+    </div>
+  </div>
 </MainLayout>

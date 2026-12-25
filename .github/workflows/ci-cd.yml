@@ -68,10 +68,6 @@ jobs:
           path: node_modules/.astro/assets
           key: astro-assets-${{ runner.os }}-${{ hashFiles('src/assets/**') }}
           restore-keys: astro-assets-${{ runner.os }}-
-      - name: Fetch public release data for cold Worker caches
-        run: node scripts/snapshot-latest-release.ts
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
       # The deploy job runs only on main, so check here that cf accepts the build output.
       - run: npx cf deploy --prebuilt --dry-run
