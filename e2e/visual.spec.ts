@@ -53,7 +53,7 @@ for (const scheme of ["dark", "light"] as const) {
             fullPage: true,
             mask: dynamicRegions(page),
             animations: "disabled",
-            maxDiffPixelRatio: 0.01,
+            maxDiffPixelRatio: 0,
             stylePath: path.join(import.meta.dirname, "visual.css"),
             // Full-page shots of long posts need more than the default 5 s to capture twice.
             timeout: 20_000,
