@@ -1,8 +1,6 @@
 import { projects } from "@/data/projectsData";
 import { SectionHeader } from "./SectionHeader";
 import { Localized, T, TCount } from "./ui/T";
-import { Plate } from "./ui/Plate";
-import { plateCaption } from "@/lib/plate";
 
 /** Server-only (no client directive): static HTML with both languages, no JS. */
 export function Projects() {
@@ -23,22 +21,23 @@ export function Projects() {
           <a
             key={project.slug}
             href={`/projects#${project.slug}`}
-            className="group flex items-start gap-2 py-4 border-b border-border last:border-b-0 -mx-2 px-2 hover:bg-card transition-colors duration-150 rounded-[2px]"
+            className="group block py-4 border-b border-border last:border-b-0 -mx-2 px-2 hover:bg-card transition-colors duration-150 rounded-[2px] wrap-anywhere"
           >
-            <Plate slug={project.slug ?? project.id} platform={project.platforms[0]} size={32} className="hidden sm:block mt-0.5" />
-
-            <div className="flex-1 min-w-0 wrap-anywhere">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-medium group-hover:underline underline-offset-4">{project.name}</span>
-                <span className="label-meta">{project.year}</span>
-              </div>
-              <p className="mt-1 text-muted-foreground text-sm leading-relaxed max-w-[70ch]">
-                <Localized en={project.description} ru={project.ru.description} />
-              </p>
-              <span className="hidden sm:block mt-2 label-meta text-muted-foreground-dim" data-decode="hover">
-                {plateCaption(project.slug ?? project.id, project.platforms[0])}
-              </span>
-            </div>
+            <h3 className="group-hover:underline underline-offset-4">{project.name}</h3>
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+              {[project.platforms.join(", "), project.year].filter(Boolean).join(" · ")}
+              {project.status && (
+                <>
+                  {" · "}
+                  <span className="whitespace-nowrap">
+                    <Localized en={project.status} ru={project.ru.status} />
+                  </span>
+                </>
+              )}
+            </p>
+            <p className="mt-2 text-foreground/85 text-sm leading-relaxed max-w-[70ch]">
+              <Localized en={project.description} ru={project.ru.description} />
+            </p>
           </a>
         ))}
       </div>

@@ -42,10 +42,12 @@ export function dayFromKey(key: string): Date {
   return new Date(y!, m! - 1, d);
 }
 
+export type Level = 0 | 1 | 2 | 3 | 4;
+
 export interface DayCell {
   date: string; // YYYY-MM-DD, local
   count: number;
-  level: 0 | 1 | 2 | 3 | 4;
+  level: Level;
   label: string; // "MAR 14" in the requested locale
   future: boolean;
 }
@@ -73,13 +75,50 @@ export function buildCalendar(days: Array<{ date: string; count: number }>, now 
     });
   }
 
-  const max = Math.max(1, ...cells.map((c) => c.count));
-  for (const cell of cells) {
-    if (cell.count === 0) cell.level = 0;
-    else if (cell.count <= max * 0.25) cell.level = 1;
-    else if (cell.count <= max * 0.5) cell.level = 2;
-    else if (cell.count <= max * 0.75) cell.level = 3;
-    else cell.level = 4;
-  }
+  const level = levelScale(cells.map((c) => c.count));
+  for (const cell of cells) cell.level = level(cell.count);
   return cells;
+}
+
+/**
+ * Shades by rank, not by share of the maximum: levels 1 to 4 split at the
+ * quartiles of the active days, so one extreme day cannot push every other day
+ * into the lightest shade. Equal counts always share a level. The busiest day
+ * is always 4, also when there are too few active days (or too many equal
+ * ones) for the quartiles to reach it.
+ */
+export function levelScale(counts: number[]): (count: number) => Level {
+  const active = counts.filter((c) => c > 0).sort((a, b) => a - b);
+  // Nearest-rank quantile: always the count of a real day.
+  const quantile = (q: number) => active[Math.ceil(active.length * q) - 1] ?? 0;
+  const [q1, q2, q3, max] = [quantile(0.25), quantile(0.5), quantile(0.75), quantile(1)];
+  return (count) => {
+    if (count <= 0) return 0;
+    if (count >= max || count > q3) return 4;
+    if (count > q2) return 3;
+    if (count > q1) return 2;
+    return 1;
+  };
+}
+
+export interface LevelRange {
+  level: Level;
+  /** Lowest and highest count of the days that have this level. */
+  from: number;
+  to: number;
+}
+
+/** The counts behind each shade, for the legend. A level that no day has is left out. */
+export function levelRanges(cells: DayCell[]): LevelRange[] {
+  const ranges: LevelRange[] = [];
+  for (const { level, count, future } of cells) {
+    if (future) continue;
+    const range = ranges[level];
+    if (!range) ranges[level] = { level, from: count, to: count };
+    else {
+      range.from = Math.min(range.from, count);
+      range.to = Math.max(range.to, count);
+    }
+  }
+  return ranges.filter(Boolean);
 }

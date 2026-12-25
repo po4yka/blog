@@ -44,7 +44,7 @@ test("a page without a TOC keeps the status bar", async ({ page }) => {
 
 test("copying a command announces it in one shared live region", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/projects/");
+  await page.goto("/blog/");
   const cmd = page.locator('[role="button"]:has([data-cmd-text])').first();
   await expect(cmd).toHaveCount(1);
   await expect(cmd.locator("xpath=ancestor::astro-island")).not.toHaveAttribute("ssr", { timeout: 10_000 });
