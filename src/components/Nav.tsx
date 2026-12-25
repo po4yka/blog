@@ -8,6 +8,7 @@ import { openPalette } from "@/lib/shortcuts";
 import { switchTheme, centerOf, targetTheme } from "@/lib/themeTransition";
 import { MotionProvider } from "./MotionProvider";
 import { Reveal } from "./ui/Reveal";
+import { T } from "./ui/T";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { blogUrl, type Locale, type TranslationKey } from "@/lib/i18n";
 import { blogIndexPath, blogRouteLang, isBlogIndex } from "@/lib/blog/paths";
@@ -73,7 +74,6 @@ export function Nav({ pathname: currentPathname = "/", lang, translationSlug }: 
   const nextThemeFor = (m: ThemeMode): ThemeMode =>
     m === "system" ? "dark" : m === "dark" ? "light" : "system";
   const switchThemeLabel = `${t("nav.switchTheme")} (${nextThemeFor(theme)})`;
-  const themeLabel = t(`settings.${theme}` as TranslationKey);
 
   // On blog surfaces the content language is fixed by the route; reflect the
   // page language in the switcher instead of the stored UI locale.
@@ -149,7 +149,7 @@ export function Nav({ pathname: currentPathname = "/", lang, translationSlug }: 
                   }`}
                 >
                   <span className="relative inline-block">
-                    {t(link.labelKey)}
+                    <T k={link.labelKey} />
                     {active && (
                       <span
                         aria-hidden="true"
@@ -175,7 +175,7 @@ export function Nav({ pathname: currentPathname = "/", lang, translationSlug }: 
               aria-haspopup="dialog"
             >
               <Command size={14} strokeWidth={1.8} aria-hidden="true" />
-              <span className="hidden lg:inline">{t("nav.paletteShort")}</span>
+              <span className="hidden lg:inline"><T k="nav.paletteShort" /></span>
             </button>
 
             <LanguageSwitcher translationUrl={translationUrl} activeLang={translationSlug ? lang : blogPageLang} />
@@ -194,7 +194,7 @@ export function Nav({ pathname: currentPathname = "/", lang, translationSlug }: 
               data-umami-event-next={nextThemeFor(theme)}
             >
               <ThemeIcon size={14} strokeWidth={1.8} aria-hidden="true" />
-              <span className="hidden lg:inline">{themeLabel}</span>
+              <span className="hidden lg:inline"><T k={`settings.${theme}`} /></span>
             </button>
 
           </div>

@@ -8,7 +8,6 @@ export function ChangelogHeader() {
   return (
     <SectionHeader
       level={1}
-      number="08"
       label="CHANGELOG"
       heading={<T k="changelog.heading" />}
       meta={latest ? <><T k="changelog.latest" /> {latest.version} ({latest.build})</> : undefined}

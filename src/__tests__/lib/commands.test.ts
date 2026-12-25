@@ -5,6 +5,7 @@ import { projects } from "@/data/projectsData";
 import { blogPostsMeta } from "@/data/blogMeta";
 import { getAllCommands, getCommand, getCommandNames, parseLine, run, type CommandContext } from "@/lib/commands";
 import { postPath, postsInLocale } from "@/lib/blog/paths";
+import { closeShortcutDialog, openPalette, useShortcutDialog } from "@/lib/shortcuts";
 import { buildMeta } from "@/data/buildMeta";
 
 vi.mock("@/stores/settingsStore", () => ({ useSettingsStore: { getState: () => ({ setLocale: vi.fn() }) } }));
@@ -95,6 +96,16 @@ describe("postPath", () => {
 
   it("returns null for an unknown slug", () => {
     expect(postPath(posts, "x", "en")).toBeNull();
+  });
+});
+
+describe("shortcuts", () => {
+  it("opens the shortcuts dialog after the palette that ran it has closed", () => {
+    openPalette({} as HTMLElement);
+    closeShortcutDialog();
+    expect(run("shortcuts", ctx())).toBeNull();
+    expect(useShortcutDialog.getState().active).toBe("help");
+    closeShortcutDialog();
   });
 });
 

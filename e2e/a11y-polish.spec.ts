@@ -52,9 +52,10 @@ test("a tag link filters the blog, and clearing the tag announces the new count"
   await expect(page).toHaveURL(/\/blog\/?$/);
 });
 
-test("gg top jumps without smooth scrolling under reduced motion", async ({ page }) => {
+test("g g jumps to the top without smooth scrolling under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.locator('astro-island[component-url*="KeyboardShortcuts"]')).not.toHaveAttribute("ssr", { timeout: 10_000 });
   await page.evaluate(() => window.scrollTo(0, 2000));
   await page.evaluate(() => {
     const calls: unknown[] = [];
@@ -65,10 +66,43 @@ test("gg top jumps without smooth scrolling under reduced motion", async ({ page
       return (orig as (...a: unknown[]) => void)(...args);
     }) as typeof window.scrollTo;
   });
-  await page.setViewportSize({ width: 1280, height: 800 });
-  const top = page.getByRole("button", { name: /scroll to top/i });
-  await expect(top).toBeVisible();
-  await top.click();
-  const calls = await page.evaluate(() => (window as unknown as { __calls: { behavior?: string }[] }).__calls);
-  expect(calls.at(-1)?.behavior).toBe("auto");
+  await page.keyboard.press("g");
+  await page.keyboard.press("g");
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __calls: { behavior?: string }[] }).__calls.at(-1)?.behavior))
+    .toBe("auto");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test.describe("at 375px", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("the contents bar sits on the bottom edge of a post, and the page end clears it", async ({ page }) => {
+    await page.goto("/blog/rag-breaks-earlier-than-people-think");
+    const bar = page.locator(".mobile-toc-bar");
+    for (const width of [375, 820]) {
+      await page.setViewportSize({ width, height: 812 });
+      await expect(bar).toBeVisible();
+      const m = await bar.evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        bottom: window.innerHeight - el.getBoundingClientRect().bottom,
+        clearance: parseFloat(getComputedStyle(document.body).paddingBottom),
+      }));
+      expect(m.bottom).toBe(0);
+      expect(m.clearance).toBeGreaterThanOrEqual(Math.floor(m.height));
+    }
+  });
+
+  test("no bar takes the bottom edge on a page without contents", async ({ page }) => {
+    await page.goto("/projects/");
+    await expect(page.locator("astro-island[ssr][client=idle]")).toHaveCount(0);
+    expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px");
+    const fixed = await page.evaluate(() =>
+      [...document.querySelectorAll("body *")].filter((el) => {
+        const cs = getComputedStyle(el);
+        return cs.position === "fixed" && cs.display !== "none" && el.getBoundingClientRect().height > 1 && el.getBoundingClientRect().bottom >= window.innerHeight;
+      }).length,
+    );
+    expect(fixed).toBe(0);
+  });
 });

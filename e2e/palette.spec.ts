@@ -97,6 +97,19 @@ test.describe("Command palette", () => {
     await expect(dialog(page)).toBeVisible();
   });
 
+  test("the shortcuts row opens the shortcuts dialog, and closing it returns focus to the opener", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await ready(page);
+    await navButton(page).click();
+    await dialog(page).getByRole("option", { name: /keyboard shortcuts/i }).click();
+    const help = page.getByRole("dialog", { name: /keyboard shortcuts/i });
+    await expect(help).toBeVisible();
+    await expect(input(page)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(help).toBeHidden();
+    await expect(navButton(page)).toBeFocused();
+  });
+
   test("typing filters the rows and updates the live count", async ({ page }) => {
     await ready(page);
     await page.keyboard.press("Control+k");
@@ -168,5 +181,23 @@ test.describe("Command palette", () => {
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("by touch", () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
+
+  test("the shortcuts dialog opens from the mobile menu, and focus returns to the menu button", async ({ page }) => {
+    await ready(page, "/projects");
+    const menu = page.locator('[aria-controls="mobile-menu"]');
+    await menu.tap();
+    await page.locator("#mobile-menu").getByRole("button", { name: /command palette/i }).tap();
+    await dialog(page).getByRole("option", { name: /keyboard shortcuts/i }).tap();
+    const help = page.getByRole("dialog", { name: /keyboard shortcuts/i });
+    await expect(help).toBeVisible();
+    await expect(input(page)).toHaveCount(0);
+    await help.getByRole("button").tap();
+    await expect(help).toBeHidden();
+    await expect(menu).toBeFocused();
   });
 });

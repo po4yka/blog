@@ -1,14 +1,14 @@
 import { Reveal } from "./ui/Reveal";
-import { Zap, ZapOff, RotateCcw, Sun, Moon, Monitor, Keyboard, Grid3x3, Sparkles, type LucideIcon } from "lucide-react";
+import { Zap, ZapOff, RotateCcw, Sun, Moon, Monitor, Keyboard, type LucideIcon } from "lucide-react";
 import { switchTheme, centerOf } from "@/lib/themeTransition";
-import { useSettings, useTemporaryPreferences, useLocale, type Effects, type FontSize, type ThemeMode } from "@/stores/settingsStore";
+import { useSettings, useTemporaryPreferences, useLocale, type FontSize, type ThemeMode } from "@/stores/settingsStore";
 import type { TranslationKey } from "@/lib/i18n";
 import { useClientValue } from "@/hooks/useClientValue";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { OperatorPanel } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
 import { MotionProvider } from "./MotionProvider";
-import { T } from "./ui/T";
+import { Localized, T } from "./ui/T";
 
 const themeOptions: { value: ThemeMode; icon: typeof Sun; labelKey: TranslationKey }[] = [
   { value: "dark", icon: Moon, labelKey: "settings.dark" },
@@ -20,12 +20,6 @@ const themeLabelKeys: Record<ThemeMode, TranslationKey> = {
   dark: "settings.dark",
   light: "settings.light",
   system: "settings.system",
-};
-
-const effectsLabelKeys: Record<Effects, TranslationKey> = {
-  full: "settings.effectsFull",
-  reduced: "settings.effectsReduced",
-  off: "settings.effectsOff",
 };
 
 const fontSizeLabelKeys: Record<FontSize, TranslationKey> = {
@@ -63,7 +57,7 @@ function OptionButton({
   );
 }
 
-/** One setting: icon, label, current value, description, then its toggle group. */
+/** One setting: icon, label, current value, description, then its toggle group. Text is `T`, so the static HTML shows the right language before hydration. */
 function SettingRow({
   icon: Icon,
   label,
@@ -73,23 +67,25 @@ function SettingRow({
   children,
 }: {
   icon?: LucideIcon;
-  label: string;
-  value: string;
-  description: string;
+  label: TranslationKey;
+  value: ReactNode;
+  description: TranslationKey;
   first?: boolean;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
+  // gap, not space-y: a margin utility on a child cancels the space-y margin.
   return (
-    <div className={`space-y-3 ${first ? "" : "border-t border-border pt-6"}`}>
+    <div className={`flex flex-col gap-3 ${first ? "" : "border-t border-border pt-6"}`}>
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           {Icon && <Icon size={14} className="text-muted-foreground" aria-hidden="true" />}
-          <span className="text-foreground/80 text-base">{label}</span>
+          <span className="text-foreground/80 text-base"><T k={label} /></span>
         </div>
         <span className="text-muted-foreground text-sm">{value}</span>
       </div>
-      <p className="m-0 text-muted-foreground text-sm">{description}</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+      <p className="text-muted-foreground text-sm"><T k={description} /></p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t(label)}>
         {children}
       </div>
     </div>
@@ -99,8 +95,8 @@ function SettingRow({
 export function Settings() {
   const live = useSettings();
   const temporary = useTemporaryPreferences();
-  const { setReduceMotion, setEffects, setFontSize, setKeyboardShortcuts, setGridGuides, resetPreferences } = live;
-  const { locale: liveLocale, setLocale, t: tt } = useLocale();
+  const { setReduceMotion, setFontSize, setKeyboardShortcuts, resetPreferences } = live;
+  const { locale: liveLocale, setLocale } = useLocale();
 
   // Persisted preferences rehydrate before the first client render, and
   // resolvedTheme reads matchMedia, so rendering them straight from the store
@@ -112,8 +108,6 @@ export function Settings() {
   const reduceMotion = mounted ? live.reduceMotion : false;
   const fontSize: FontSize = mounted ? live.fontSize : "default";
   const keyboardShortcuts = mounted ? live.keyboardShortcuts : true;
-  const gridGuides = mounted ? live.gridGuides : true;
-  const effects: Effects = mounted ? live.effects : "full";
   const locale = mounted ? liveLocale : "en";
 
   const [resetDone, setResetDone] = useState(false);
@@ -133,7 +127,6 @@ export function Settings() {
     <div className="space-y-8">
       <SectionHeader
         level={1}
-        number="09"
         label="SETTINGS"
         heading={<T k="settings.heading" />}
         meta={temporary ? undefined : <T k="settings.storedLocally" />}
@@ -148,77 +141,51 @@ export function Settings() {
           <SettingRow
             first
             icon={resolvedTheme === "dark" ? Moon : Sun}
-            label={tt("settings.theme")}
+            label="settings.theme"
             value={
               theme === "system"
-                ? `${tt("settings.system")} (${tt(resolvedTheme === "dark" ? "settings.dark" : "settings.light")})`
-                : tt(themeLabelKeys[theme])
+                ? <><T k="settings.system" /> (<T k={resolvedTheme === "dark" ? "settings.dark" : "settings.light"} />)</>
+                : <T k={themeLabelKeys[theme]} />
             }
-            description={tt("settings.themeDesc")}
+            description="settings.themeDesc"
           >
             {themeOptions.map(({ value, icon: Icon, labelKey }) => (
               <OptionButton key={value} preference="theme" pressed={theme === value} onClick={(e) => switchTheme(value, centerOf(e.currentTarget))}>
                 <Icon size={11} strokeWidth={2} aria-hidden="true" />
-                {tt(labelKey)}
+                <T k={labelKey} />
               </OptionButton>
             ))}
           </SettingRow>
 
           <SettingRow
             icon={reduceMotion ? ZapOff : Zap}
-            label={tt("settings.motion")}
-            value={tt(reduceMotion ? "settings.motionReduced" : "settings.motionFull")}
-            description={tt("settings.motionDesc")}
+            label="settings.motion"
+            value={<T k={reduceMotion ? "settings.motionReduced" : "settings.motionFull"} />}
+            description="settings.motionDesc"
           >
             {[false, true].map((val) => (
               <OptionButton key={String(val)} pressed={reduceMotion === val} onClick={() => setReduceMotion(val)}>
-                {tt(val ? "settings.motionReduced" : "settings.motionFull")}
+                <T k={val ? "settings.motionReduced" : "settings.motionFull"} />
               </OptionButton>
             ))}
           </SettingRow>
 
           <SettingRow
-            icon={Sparkles}
-            label={tt("settings.effects")}
-            value={tt(effectsLabelKeys[effects])}
-            description={tt("settings.effectsDesc")}
-          >
-            {(["full", "reduced", "off"] as Effects[]).map((level) => (
-              <OptionButton key={level} pressed={effects === level} onClick={() => setEffects(level)}>
-                {tt(effectsLabelKeys[level])}
-              </OptionButton>
-            ))}
-          </SettingRow>
-
-          <SettingRow
-            icon={Grid3x3}
-            label={tt("settings.grid")}
-            value={tt(gridGuides ? "settings.gridOn" : "settings.gridOff")}
-            description={tt("settings.gridDesc")}
-          >
-            {[true, false].map((val) => (
-              <OptionButton key={String(val)} pressed={gridGuides === val} onClick={() => setGridGuides(val)}>
-                {tt(val ? "settings.gridOn" : "settings.gridOff")}
-              </OptionButton>
-            ))}
-          </SettingRow>
-
-          <SettingRow
-            label={tt("settings.fontSize")}
-            value={tt(fontSizeLabelKeys[fontSize])}
-            description={tt("settings.fontSizeDesc")}
+            label="settings.fontSize"
+            value={<T k={fontSizeLabelKeys[fontSize]} />}
+            description="settings.fontSizeDesc"
           >
             {(["compact", "default", "large"] as FontSize[]).map((size) => (
               <OptionButton key={size} pressed={fontSize === size} onClick={() => setFontSize(size)}>
-                {tt(fontSizeLabelKeys[size])}
+                <T k={fontSizeLabelKeys[size]} />
               </OptionButton>
             ))}
           </SettingRow>
 
           <SettingRow
-            label={tt("settings.language")}
-            value={locale.toUpperCase()}
-            description={tt("settings.languageDesc")}
+            label="settings.language"
+            value={<Localized en="EN" ru="RU" />}
+            description="settings.languageDesc"
           >
             {(["en", "ru"] as const).map((loc) => (
               <OptionButton key={loc} preference="locale" pressed={locale === loc} onClick={() => setLocale(loc)}>
@@ -229,13 +196,13 @@ export function Settings() {
 
           <SettingRow
             icon={Keyboard}
-            label={tt("settings.shortcuts")}
-            value={tt(keyboardShortcuts ? "settings.shortcutsOn" : "settings.shortcutsOff")}
-            description={tt("settings.shortcutsDesc")}
+            label="settings.shortcuts"
+            value={<T k={keyboardShortcuts ? "settings.shortcutsOn" : "settings.shortcutsOff"} />}
+            description="settings.shortcutsDesc"
           >
             {[true, false].map((val) => (
               <OptionButton key={String(val)} pressed={keyboardShortcuts === val} onClick={() => setKeyboardShortcuts(val)}>
-                {tt(val ? "settings.shortcutsOn" : "settings.shortcutsOff")}
+                <T k={val ? "settings.shortcutsOn" : "settings.shortcutsOff"} />
               </OptionButton>
             ))}
           </SettingRow>
@@ -249,10 +216,10 @@ export function Settings() {
               className="inline-flex items-center gap-2 min-h-11 md:min-h-0 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors duration-150 cursor-pointer font-mono text-mono-sm active:opacity-70"
             >
               <RotateCcw size={12} aria-hidden="true" />
-              {tt("settings.resetDefaults")}
+              <T k="settings.resetDefaults" />
             </button>
             <span role="status" className="label-meta text-muted-foreground">
-              {resetDone ? tt("settings.defaultsRestored") : ""}
+              {resetDone && <T k="settings.defaultsRestored" />}
             </span>
           </div>
         </Reveal>

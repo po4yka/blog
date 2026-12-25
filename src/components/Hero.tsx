@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CONTACT_EMAIL, GITHUB_USERNAME } from "@/lib/constants";
+import { t, type Locale } from "@/lib/i18n";
 import { T } from "./ui/T";
 
 const CONTACTS: { id: string; label: ReactNode; href: string }[] = [
@@ -8,6 +9,13 @@ const CONTACTS: { id: string; label: ReactNode; href: string }[] = [
   { id: "linkedin", label: "LinkedIn", href: "https://linkedin.com/in/pochaev-nikita/" },
   { id: "telegram", label: "Telegram", href: "https://t.me/po4yka" },
 ];
+
+/** The job title. A hyphenated word ("Android-разработчик") stays on one line; the shared string keeps its plain hyphen. */
+function roleTitle(locale: Locale): ReactNode[] {
+  return t(locale, "hero.role")
+    .split(/(\S+-\S+)/)
+    .map((part) => (part.includes("-") ? <span key={part} className="whitespace-nowrap">{part}</span> : part));
+}
 
 /**
  * Home intro: who the author is and how to reach them. Server-only (no client
@@ -21,7 +29,8 @@ export function Hero() {
         <T k="hero.name" />
       </h1>
       <p className="mt-1 text-foreground/80">
-        <T k="hero.role" />
+        <span data-l="en">{roleTitle("en")}</span>{" "}
+        <span data-l="ru" lang="ru">{roleTitle("ru")}</span>
       </p>
       <p className="mt-4 text-[1.0625rem] leading-[1.6] text-muted-foreground">
         <T k="hero.intro" />

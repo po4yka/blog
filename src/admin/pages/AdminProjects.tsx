@@ -11,7 +11,6 @@ export function AdminProjects() {
   return (
     <div className="px-6 md:px-10 py-8 md:py-10 max-w-[900px]">
       <AdminPageHeader
-        number="03"
         label="PROJECTS"
         meta={<>{projects.length} {projects.length === 1 ? "project" : "projects"} in D1</>}
         title="Projects"

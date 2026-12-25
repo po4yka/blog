@@ -33,13 +33,11 @@ export function RevealPanel({ delay = 0, instant = false, ...panel }: PanelProps
  * Operator panel — hairline border, thin label row, no window chrome.
  *
  * Optional density props:
- *   sectionNumber — `01`, `02`… for the operator-console left-label prefix
- *   statusLine    — current operation status
- *   titleExt      — right-side metadata (path, branch, mode)
+ *   statusLine — current operation status
+ *   titleExt   — right-side metadata (path, branch, mode)
  */
 export function OperatorPanel({
   label,
-  sectionNumber,
   children,
   delay = 0,
   className = "",
@@ -48,7 +46,6 @@ export function OperatorPanel({
   instant = false,
 }: {
   label?: string;
-  sectionNumber?: string;
   children: ReactNode;
   delay?: number;
   className?: string;
@@ -59,7 +56,7 @@ export function OperatorPanel({
 }) {
   const resolvedLabel = label ?? "";
 
-  const hasHeader = resolvedLabel || sectionNumber || titleExt;
+  const hasHeader = resolvedLabel || titleExt;
   const body = (
     <div className="font-mono p-5 md:p-6">{children}</div>
   );
@@ -69,15 +66,7 @@ export function OperatorPanel({
     <>
       {hasHeader && (
         <div className="relative flex items-baseline justify-between gap-4 px-4 py-2">
-          <span className="label-meta min-w-0 truncate">
-            {sectionNumber && (
-              <>
-                <span className="text-foreground">{sectionNumber}</span>
-                <span className="text-muted-foreground-dim"> / </span>
-              </>
-            )}
-            {resolvedLabel}
-          </span>
+          <span className="label-meta min-w-0 truncate">{resolvedLabel}</span>
           {titleExt && (
             <span
               className="shrink-0 text-right font-mono"

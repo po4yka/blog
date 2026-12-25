@@ -50,10 +50,8 @@ export function NotFound({ routes }: { routes: KnownRoute[] }) {
       <Reveal as={Panel} clip="visible" speed="slow" className="p-4 md:p-6 flex flex-col gap-6">
         <SectionHeader
           level={1}
-          number="!!"
           label="404"
           heading={<T k="notFound.pageNotFound" />}
-          marks={false}
         />
 
         <div className="flex flex-col items-start gap-2">

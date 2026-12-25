@@ -5,6 +5,16 @@ export type Locale = "en" | "ru";
 export const defaultLocale: Locale = "en";
 export const locales: Locale[] = ["en", "ru"];
 
+/** The first site language in a browser's language list, else English. ThemeScript.astro repeats this rule before paint. */
+export function matchLocale(languages: readonly string[]): Locale {
+  for (const tag of languages) {
+    const base = tag.toLowerCase().split("-")[0];
+    const match = locales.find((l) => l === base);
+    if (match) return match;
+  }
+  return defaultLocale;
+}
+
 // --- Blog URL helpers ---
 
 export function parsePostId(id: string): { lang: Locale; baseSlug: string } {
@@ -122,18 +132,6 @@ const en = {
   "settings.theme": "theme",
   "settings.dark": "dark",
   "settings.light": "light",
-  "statusline.build": "build",
-  "settings.effects": "effects",
-  "settings.effectsDesc": "full runs the hero field; reduced shows it as a still frame; off removes it",
-  "settings.effectsFull": "full",
-  "settings.effectsReduced": "reduced",
-  "settings.effectsOff": "off",
-  "statusline.open": "Open status",
-  "statusline.title": "Status",
-  "statusline.close": "Close status",
-  "statusline.mode": "mode",
-  "statusline.route": "path",
-  "statusline.scroll": "position",
   "footer.label": "Site footer",
   "footer.changelog": "Changelog",
   "footer.architecture": "Architecture",
@@ -174,7 +172,7 @@ const en = {
   "settings.themeDesc": "controls color scheme. system follows your OS preference",
   "settings.motionDesc": "controls animation intensity. reduced minimizes transitions across the site",
   "settings.fontSizeDesc": "adjusts base text size for readability",
-  "settings.languageDesc": "sets the interface and content language",
+  "settings.languageDesc": "sets the interface and content language. follows your browser until you choose",
   "settings.fontSize": "font_size",
   "settings.compact": "compact",
   "settings.default": "default",
@@ -184,10 +182,6 @@ const en = {
   "settings.shortcutsDesc": "enables single-key navigation shortcuts (j, k, g, t, ?)",
   "settings.shortcutsOn": "enabled",
   "settings.shortcutsOff": "disabled",
-  "settings.grid": "grid_guides",
-  "settings.gridDesc": "shows column lines and section marks behind the page, on wide screens only",
-  "settings.gridOn": "shown",
-  "settings.gridOff": "hidden",
   "settings.resetDefaults": "Reset preferences",
   "settings.defaultsRestored": "defaults restored",
 
@@ -355,18 +349,6 @@ const ru: TranslationKeys = {
   "settings.theme": "\u0442\u0435\u043c\u0430",
   "settings.dark": "\u0442\u0435\u043c\u043d\u0430\u044f",
   "settings.light": "\u0441\u0432\u0435\u0442\u043b\u0430\u044f",
-  "statusline.build": "\u0441\u0431\u043e\u0440\u043a\u0430",
-  "settings.effects": "\u044d\u0444\u0444\u0435\u043a\u0442\u044b",
-  "settings.effectsDesc": "\u043f\u043e\u043b\u043d\u044b\u0435 \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u044e\u0442 \u043f\u043e\u043b\u0435 \u0432 \u0448\u0430\u043f\u043a\u0435; \u0443\u043c\u0435\u043d\u044c\u0448\u0435\u043d\u043d\u044b\u0435 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u044e\u0442 \u0435\u0433\u043e \u043d\u0435\u043f\u043e\u0434\u0432\u0438\u0436\u043d\u044b\u043c; \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u044b \u0443\u0431\u0438\u0440\u0430\u044e\u0442 \u0435\u0433\u043e",
-  "settings.effectsFull": "\u043f\u043e\u043b\u043d\u044b\u0435",
-  "settings.effectsReduced": "\u0443\u043c\u0435\u043d\u044c\u0448\u0435\u043d\u043d\u044b\u0435",
-  "settings.effectsOff": "\u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u044b",
-  "statusline.open": "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0441\u0442\u0430\u0442\u0443\u0441",
-  "statusline.title": "\u0421\u0442\u0430\u0442\u0443\u0441",
-  "statusline.close": "\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u0441\u0442\u0430\u0442\u0443\u0441",
-  "statusline.mode": "\u0440\u0435\u0436\u0438\u043c",
-  "statusline.route": "\u043f\u0443\u0442\u044c",
-  "statusline.scroll": "\u043f\u043e\u0437\u0438\u0446\u0438\u044f",
   "footer.label": "\u041f\u043e\u0434\u0432\u0430\u043b \u0441\u0430\u0439\u0442\u0430",
   "footer.changelog": "\u0418\u0441\u0442\u043e\u0440\u0438\u044f \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0439",
   "footer.architecture": "\u0410\u0440\u0445\u0438\u0442\u0435\u043a\u0442\u0443\u0440\u0430",
@@ -407,7 +389,7 @@ const ru: TranslationKeys = {
   "settings.themeDesc": "\u0443\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442 \u0446\u0432\u0435\u0442\u043e\u0432\u043e\u0439 \u0441\u0445\u0435\u043c\u043e\u0439. \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u0430\u044f \u0441\u043b\u0435\u0434\u0443\u0435\u0442 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u043c \u041e\u0421",
   "settings.motionDesc": "\u0443\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442 \u0438\u043d\u0442\u0435\u043d\u0441\u0438\u0432\u043d\u043e\u0441\u0442\u044c\u044e \u0430\u043d\u0438\u043c\u0430\u0446\u0438\u0438. \u0443\u043c\u0435\u043d\u044c\u0448\u0435\u043d\u043d\u0430\u044f \u0441\u0432\u043e\u0434\u0438\u0442 \u043f\u0435\u0440\u0435\u0445\u043e\u0434\u044b \u043a \u043c\u0438\u043d\u0438\u043c\u0443\u043c\u0443",
   "settings.fontSizeDesc": "\u0440\u0435\u0433\u0443\u043b\u0438\u0440\u0443\u0435\u0442 \u0431\u0430\u0437\u043e\u0432\u044b\u0439 \u0440\u0430\u0437\u043c\u0435\u0440 \u0442\u0435\u043a\u0441\u0442\u0430 \u0434\u043b\u044f \u0443\u0434\u043e\u0431\u0441\u0442\u0432\u0430 \u0447\u0442\u0435\u043d\u0438\u044f",
-  "settings.languageDesc": "\u0443\u0441\u0442\u0430\u043d\u0430\u0432\u043b\u0438\u0432\u0430\u0435\u0442 \u044f\u0437\u044b\u043a \u0438\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430 \u0438 \u043a\u043e\u043d\u0442\u0435\u043d\u0442\u0430",
+  "settings.languageDesc": "устанавливает язык интерфейса и контента. до выбора берётся язык браузера",
   "settings.fontSize": "\u0440\u0430\u0437\u043c\u0435\u0440 \u0448\u0440\u0438\u0444\u0442\u0430",
   "settings.compact": "\u043a\u043e\u043c\u043f\u0430\u043a\u0442\u043d\u044b\u0439",
   "settings.default": "\u043e\u0431\u044b\u0447\u043d\u044b\u0439",
@@ -419,10 +401,6 @@ const ru: TranslationKeys = {
   "settings.shortcutsDesc": "\u0432\u043a\u043b\u044e\u0447\u0430\u0435\u0442 \u043d\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044e \u043e\u0434\u0438\u043d\u043e\u0447\u043d\u044b\u043c\u0438 \u043a\u043b\u0430\u0432\u0438\u0448\u0430\u043c\u0438 (j, k, g, t, ?)",
   "settings.shortcutsOn": "\u0432\u043a\u043b\u044e\u0447\u0435\u043d\u044b",
   "settings.shortcutsOff": "\u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u044b",
-  "settings.grid": "\u043b\u0438\u043d\u0438\u0438 \u0441\u0435\u0442\u043a\u0438",
-  "settings.gridDesc": "\u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442 \u043b\u0438\u043d\u0438\u0438 \u043a\u043e\u043b\u043e\u043d\u043e\u043a \u0438 \u043c\u0435\u0442\u043a\u0438 \u0440\u0430\u0437\u0434\u0435\u043b\u043e\u0432 \u0437\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435\u0439, \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u0430 \u0448\u0438\u0440\u043e\u043a\u0438\u0445 \u044d\u043a\u0440\u0430\u043d\u0430\u0445",
-  "settings.gridOn": "\u043f\u043e\u043a\u0430\u0437\u0430\u043d\u044b",
-  "settings.gridOff": "\u0441\u043a\u0440\u044b\u0442\u044b",
 
   // 404
   "notFound.goHome": "\u041d\u0430 \u0433\u043b\u0430\u0432\u043d\u0443\u044e",

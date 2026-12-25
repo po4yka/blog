@@ -2,7 +2,7 @@
 
 ## 1. Visual Theme & Atmosphere
 
-The site is a **Swiss / International Typographic Style surface fused with an operator-console industrial layer** — a well-configured developer workstation, not a startup landing page. The terminal metaphor is kept: `$` prompts, boot blocks, tree branches, IBM 3270 field codes, numbered section labels. What is stripped is the macOS window theatre: no traffic lights, no drop shadows on flat panels, no chromatic accent color.
+The site is a **Swiss / International Typographic Style surface fused with an operator-console industrial layer** — a well-configured developer workstation, not a startup landing page. The terminal metaphor is kept: `$` prompts, boot blocks, tree branches, IBM 3270 field codes, mono section labels. What is stripped is the macOS window theatre: no traffic lights, no drop shadows on flat panels, no chromatic accent color.
 
 The palette is neutral greyscale. Dark mode defaults to a near-black graphite canvas (`#0b0b0c`) with eggshell text (`#e9e8e4`). Light mode is warm paper (`#f5f3ee`) with ink (`#101012`). Emphasis is pure white on dark, pure black on light — weight and rule weight do the work that color used to do.
 
@@ -13,9 +13,9 @@ Typography leads with **Geist Sans** for headings, navigation, UI labels, and si
 - No chromatic accent. Emphasis = `--emphasis` (pure white dark / pure black light) + weight + underline
 - Geist Sans as the primary type voice; Geist Mono for code and operator labels only; **Piazzolla** (variable serif) exclusively for `.prose-blog` long-form reading and `.display-serif` blog titles
 - Flat operator panels: `1px solid var(--border)`, `2px border-radius`, no shadow, no window chrome
-- Numbered section system: every section except the home intro opens with `SectionHeader` — `04 / PROJECTS`, `05 / EXPERIENCE`, `06 / WRITING` (blog preview), `07 / WRITING` (blog index), `08 / CHANGELOG` and `08 / ARCHITECTURE` (both on `/changelog`), `09 / SETTINGS`, `10 / PRIVACY`, `!! / 404`. The home intro has no label and no number
+- One header for every section: each section except the home intro opens with `SectionHeader`, a plain label (`PROJECTS`), a heading and a hairline rule. Sections have no numbers, and the home intro has no label
 - Hairline rules as structural dividers — `var(--rule)` token
-- 12-column grid with faint column guides and registration marks on wide screens (see "Grid guides and registration marks" in section 5)
+- 12-column grid that aligns the panels and the text. The grid itself is never drawn
 - Restrained motion that carries state: fade-in on mount, rules and frames that draw on, opacity shift on hover (rule A1, section 9)
 - Terminal output shows real data or a real captured run of a real tool (`adb`, `gradle`, `xcode`, `fastlane`, `git`, `ktlint`). Agents never invent output or narrate a page load
 
@@ -94,7 +94,6 @@ Primary families (the full stacks add fallbacks):
 ```css
 --font-sans:  "Geist Variable", "Geist", system-ui, sans-serif;
 --font-mono:  "Geist Mono Variable", "Geist Mono", "Fira Code", ui-monospace, monospace;
---font-pixel: "Geist Pixel", "Geist Mono Variable", ui-monospace, monospace;
 --font-serif: "Piazzolla Variable", "Piazzolla", "Piazzolla Fallback", "Piazzolla Fallback Times", Georgia, "Iowan Old Style", "Charter", "Times New Roman", serif;
 ```
 
@@ -102,7 +101,6 @@ The full stacks are defined once, in the `@theme static` block of `src/styles/ta
 
 - **`--font-sans`** — headings (including inside blog prose), navigation, labels, button text, UI copy, site chrome
 - **`--font-mono`** — code blocks, terminal output (`Cmd`, `BootBlock`, `InfoTable`), `.label-meta` metadata strips. Code blocks are syntax-highlighted in monochrome only (`src/lib/shiki-mono.ts`): keywords at `--emphasis` weight 500, identifiers at `--foreground`, strings at `--muted-foreground`, comments at `--muted-foreground-dim` italic. Never introduce a chromatic Shiki theme
-- **`--font-pixel`** — rule A10: decorative counters only, never body text or labels. There is no cap on the number of uses per page
 - **`--font-serif`** — blog post body prose only (`.prose-blog` block-level text). Variable wght 100–900. Latin + Latin-Ext + Cyrillic + Cyrillic-Ext subsets self-hosted in `public/fonts/piazzolla-*.woff2`. Never ship on non-post surfaces.
 
 Fira Code is an optional fallback in the mono stack for code blocks where programming ligatures help. Do not ship it unless ligatures are intentionally enabled.
@@ -112,23 +110,23 @@ Fira Code is an optional fallback in the mono stack for code blocks where progra
 | Class | Size | Weight | Tracking | Use |
 |-------|------|--------|----------|-----|
 | `display-1` | clamp(40px–64px) | 500 | -0.028em | Page-level identity |
-| `display-2` | clamp(28px–40px) | 500 | -0.020em | The author's name on the home page and major section heads; with `.display-serif` (Piazzolla, wt 560, clamp 30–44px) for blog post titles and blog-index titles; `.display-serif-row` sets the same face at `--step-3` (28–36px) for the post titles in the home `06 / WRITING` rows |
+| `display-2` | clamp(28px–40px) | 500 | -0.020em | The author's name on the home page and major section heads; with `.display-serif` (Piazzolla, wt 560, clamp 30–44px) for blog post titles and blog-index titles; `.display-serif-row` sets the same face at `--step-3` (28–36px) for the post titles in the home writing rows |
 | `h1` | clamp(28px–36px) | 500 | -0.015em | Page headings |
 | `h2` | 20px | 500 | -0.010em | Section headings |
 | `h3` | 17px | 500 | 0 | Sub-section headings |
 | `h4` | 15px | 500 | 0 | Minor labels |
 | body | 15–17px | 400 | 0 | UI copy, navigation |
-| `label-meta` | 11px mono, uppercase | 500 | 0.12em | Metadata strips, section number labels |
+| `label-meta` | 11px mono, uppercase | 500 | 0.12em | Metadata strips, section labels |
 
 **Minimum text size: 11px**, everywhere including the admin SPA. Sizes in rem that can drop below it at the compact 15px root (the smallest of the three) use `max(11px, <rem>)` (the `text-xs` and `text-label` tokens do this). The fluid sizes of `display-1` (`--step-5`), `.display-serif` (`--step-4`), `h1` (`--step-3`) and the blog prose (`--step-0` to `--step-2`) come from tokens in `src/styles/tokens.css`.
 
-All headings use `--font-sans` — including h2/h3/h4 *inside* blog prose, so the TOC and the article structure stay in the same voice as site chrome. The exceptions are the post `<h1>`, the blog-index `<h2>` titles and the post titles in the home `06 / WRITING` rows (`<h3>` with `.display-serif-row`, one step smaller at `--step-3`), which take `.display-serif` (Piazzolla) so the blog has its own editorial voice against the geometric chrome. `label-meta` uses `--font-mono`. Blog post body prose uses `--font-serif` (Piazzolla) at a fluid 15 to 17px at the default 16px root (`--step-0`, rem-based, so it follows the Settings size), line-height 1.7, `letter-spacing: 0`, `font-feature-settings: "kern","liga","clig","calt"`, max-width 46rem (~70ch with Piazzolla).
+All headings use `--font-sans` — including h2/h3/h4 *inside* blog prose, so the TOC and the article structure stay in the same voice as site chrome. The exceptions are the post `<h1>`, the blog-index `<h2>` titles and the post titles in the home writing rows (`<h3>` with `.display-serif-row`, one step smaller at `--step-3`), which take `.display-serif` (Piazzolla) so the blog has its own editorial voice against the geometric chrome. `label-meta` uses `--font-mono`. Blog post body prose uses `--font-serif` (Piazzolla) at a fluid 15 to 17px at the default 16px root (`--step-0`, rem-based, so it follows the Settings size), line-height 1.7, `letter-spacing: 0`, `font-feature-settings: "kern","liga","clig","calt"`, max-width 46rem (~70ch with Piazzolla).
 
 ### Hierarchy Rules
 
 - Create depth through **weight** (400 → 500), **opacity** (`/70`, `/50`, `/30`), and **rule weight** — not through font switching
 - Opacity layers: primary text full, secondary at `/70`, tertiary at `/50`, decorative at `/25`–`/35`
-- `--font-mono` appears only where its character is load-bearing: code, status output, numbered labels
+- `--font-mono` appears only where its character is load-bearing: code, status output, section labels
 - Base font size: 16px (user-configurable in Settings: 15px compact / 16px default / 17px large via `--font-size`, `settingsStore.ts`)
 - Line height: 1.4 for headings, 1.7 for prose, 1.5 for UI labels
 - Tabular figures on all numeric data: `font-variant-numeric: tabular-nums`
@@ -144,7 +142,7 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 **Primitives** (`src/components/ui/`, styles in `src/styles/primitives.css`)
 - `Panel` draws every flat panel frame: `var(--card)` (or `tone="translucent"`, `var(--panel-bg)`), `1px solid var(--border)`, 2px radius. `clip` sets overflow: `hidden` (default), `clip` (clips without a scroll container, so `position: sticky` children such as the blog TOC keep working) or `visible`. Do not hand-write the border, radius and background again.
 - `Reveal` is the entrance fade: a CSS `@starting-style` opacity fade on first render, with `delay` (seconds, for staggers) and `speed` (`fast`, `base`, `slow` = `--dur-*`). The static HTML is already in its final state, so content shows without JS, without `@starting-style` support and under reduced motion. Never ship content at `opacity: 0` in the server HTML. A `transition-*` utility on the same element replaces the fade, so its property list must include `opacity` (as the nav and the blog back link do), or the element goes inside a wrapper Reveal. `instant` skips the fade for above-the-fold LCP content.
-- `T` renders a translated string in both languages for server-only sections; `html[data-locale]`, set before paint by `ThemeScript.astro` and kept in sync by `settingsStore`, shows one, so there is no wrong-language flash and no client JS. Sections with no interactive state (all home sections) render with no `client:*` directive and use `T`; hydrated islands keep `useLocale().t`.
+- `T` renders a translated string in both languages for server-only sections; `html[data-locale]`, set before paint by `ThemeScript.astro` and kept in sync by `settingsStore`, shows one, so there is no wrong-language flash and no client JS. Chrome that shows in the static HTML of an island (the nav links, the settings rows) uses `T` too. Sections with no interactive state (all home sections) render with no `client:*` directive and use `T`; hydrated islands keep `useLocale().t`.
 - Data panels that load on the client (commit log, open source, activity) render their full frame in every state (loading, loaded, unavailable), so the page never shifts, and say plainly when their data is unavailable.
 
 **OperatorPanel**
@@ -152,7 +150,7 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 - Border: `1px solid var(--border)`, `border-radius: 2px`
 - No shadow, no traffic lights, no titlebar gradient
 - Header row: 32px tall, hairline `border-bottom: 1px solid var(--rule)`
-- Header left: `<span class="label-meta">{sectionNumber} / {LABEL}</span>`
+- Header left: `<span class="label-meta">{LABEL}</span>`
 - Header right: `titleExt` in `--font-mono` 11px `--muted-foreground-dim`
 - Use `statusLine` only for an actual operation status. Show a copyable command only if the terminal accepts it. Report success after the clipboard write completes.
 
@@ -175,7 +173,7 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 - Prompt `$`: `--emphasis` at full opacity, weight 500
 - Command text: `--foreground` at 0.92 opacity
 - Font: `--font-mono`, 15px (`text-mono-lg`)
-- Click or Enter copies the command; the row is 44px tall below `sm`, with `active:opacity-70`; the copied tick only fades
+- Click or Enter copies the command; the row is 44px tall below `sm`, with `active:opacity-70`; the copied tick only fades. The copy is announced through one shared, visually hidden live region ("Command copied")
 - Introduces content sections; acts as a section divider
 
 **OutputBlock**
@@ -193,10 +191,9 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 
 **SectionHeader**
 - Shared component at `src/components/SectionHeader.tsx`. `level` (default 2) picks the heading element: page headers pass `level={1}` and render the `h1`
-- Row 1: `.label-meta` left (`04 / PROJECTS`) + right meta (`8 RECORDS · 2025–26`). The number and label keep their width; a long meta truncates
+- Row 1: `.label-meta` left (`PROJECTS`) + right meta (`8 RECORDS · 2025–26`). The label keeps its width; a long meta wraps. There is no section number
 - Row 2: the heading (`h2`, or `h1` with `level={1}`) at 20px Geist Sans — visible, not `sr-only`
 - Row 3: `border-bottom: 1px solid var(--rule)`. The rule draws as the header scrolls into view where scroll timelines exist, and on load otherwise (rule A2)
-- `marks` prop (default `true`) puts a registration mark on each end of the rule (see "Grid guides and registration marks" in section 5). Set `marks={false}` on narrow or nested headers, for example in `NotFoundIsland` and `PrivacyPageIsland`
 - Applied to every home section except the intro, and to every primary page header
 
 **Error flash** (`form-flash` keyframe — for invalid form feedback)
@@ -249,8 +246,8 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - Panel: flat, 1px `var(--border)`, 2px radius, `var(--overlay-shadow)` like other dialogs, max width 40rem, placed in the top third of the viewport, full width and anchored to the top below `sm`. Rows are at least 44px high. The active row uses `bg-muted`, `var(--emphasis)` text and a 2px `var(--emphasis)` left rule, with no accent color. The input border changes to `var(--emphasis)` on focus
 - Type: Geist Sans for row titles, Geist Mono for the input, the typed command and the row fields (`label-meta` for group names)
 - Motion: opacity only on open and close, none under reduced motion
-- Shortcuts: Cmd+K or Ctrl+K (matched by physical key, so it works on any keyboard layout) opens it. This is a modifier shortcut, so the Settings toggle for single-key shortcuts does not gate it. Opener buttons are in the desktop nav and the mobile menu. The home page has no hint line. `/` still focuses the footer shell
-- Data rule: every row is a real entry (a route, a generated post or project, a theme or locale, the contact email, or a heading on the current page) and shows the equivalent typed command. Rows run through `run()` in `src/lib/commands.ts`, the same registry the footer shell uses. A typed command line also runs on Enter, and its output (or the unknown-command error) shows inside the palette. Post rows show the date label and word count. Project rows show the year and platforms. No invented commands, fields or counts
+- Shortcuts: Cmd+K or Ctrl+K (matched by physical key, so it works on any keyboard layout) opens it. This is a modifier shortcut, so the Settings toggle for single-key shortcuts does not gate it. Opener buttons are in the desktop nav and the mobile menu. The home page has no hint line. `/` still focuses the footer shell. The "Keyboard shortcuts" row (command `shortcuts`) opens the shortcuts dialog, so a visitor without a keyboard can reach it. When the dialog closes, focus returns to the button that opened the palette
+- Data rule: every row is a real entry (a route, a generated post or project, a theme or locale, the contact email, the shortcuts dialog, or a heading on the current page) and shows the equivalent typed command. Rows run through `run()` in `src/lib/commands.ts`, the same registry the footer shell uses. A typed command line also runs on Enter, and its output (or the unknown-command error) shows inside the palette. Post rows show the date label and word count. Project rows show the year and platforms. No invented commands, fields or counts
 - Loading: the palette chunk is requested on first open, or on idle after the first pointer or key event. It is not part of the first page load
 
 ### Project Entries
@@ -298,7 +295,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 ### Architecture Diagram
 
-- Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `08 / ARCHITECTURE`, anchor `#architecture`. The build facts at the top of the page and the site footer link to the anchor
+- Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `ARCHITECTURE`, anchor `#architecture`. The build facts at the top of the page and the site footer link to the anchor
 - Content: one inline SVG of the real request paths: browser, the Cloudflare edge route `po4yka.dev/*`, static assets (`.cloudflare/output`), the Worker `po4yka-blog`, `caches.default`, `api.github.com` and D1 `blog-db` (`env.DB`). Three numbered flows: a prerendered page, `/api/github/*` through the cache to GitHub on a miss, and `/admin/*` plus `/api/admin/*` through `withAdmin()` to D1. Every label names code in `cloudflare.config.ts`, `astro.config.mjs`, `src/lib/cf-cache.ts`, `src/pages/api/github/*` or `src/lib/admin-handler.ts`
 - No latency, throughput or uptime numbers: the site has no source for them. The only number is `CACHE_TTL_S`, read from the routes
 - Text: the SVG is `role="img"` with a summary label; the figcaption is a real, bilingual numbered list (`T`), one item per flow
@@ -335,31 +332,18 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - The post list starts on the first screen at 1280×900 and at 375×812 (`e2e/home.spec.ts`). Do not add a block between the intro and the posts
 - Rules A4 (one ambient loop) and A6 (pointer response) covered the dither field that stood here. They are withdrawn with it: the site has no ambient loop, and nothing follows the pointer
 
-### Effects Setting
+### Settings and Language
 
-- Settings shows `effects: full / reduced / off` (`settingsStore.ts`, persisted, storage version 4 with a migrate that keeps every other preference). `ThemeScript.astro` sets `html[data-effects="reduced|off"]` before paint; no attribute means full. Every effect reads only the DOM: motion runs when `data-motion` is not `reduce` and `data-effects` is absent or `full`
-- It governs decode, the lightbox morph and the theme wipe (reduced and off use the plain fade). It is the rollback switch for the new effects: a visitor can turn them off without a deploy
-
-### Decode
-
-- `src/lib/decode.ts`, one delegated observer started from `MainLayout.astro`. An element with `data-decode` swaps its letters and digits for mono Latin glyphs and settles left to right over `--dur-slow` (420 ms), once when it first enters the viewport and again when its value changes. Inline script, 1015 B gzip (budget 1 KB)
-- Only monospace values decode (a runtime check skips anything else): a same-length scramble then has the same width, so nothing is pinned and no layout changes. No element uses it now. Not on prose, not on locale-dependent text React re-renders, never on SectionHeader numbers
-- `data-decode="hover"` also decodes when the pointer enters the element's `.group` row or keyboard focus lands inside it (`.group:focus-within`). No element uses it now
-- The final text is in the server HTML; during a decode the element has `role="img"` and an `aria-label` with the final text. Frames write into the existing text node. React hydrates an island asynchronously, so an island never renders `data-decode` on the server: it adds the attribute after it mounts (`useClientValue`), and the observer picks it up then, so React never sees a scrambled frame
-- Off under `data-motion="reduce"` and when `data-effects` is not `full`
+- `/settings` has five rows: theme, motion, font size, language and single-key shortcuts. `settingsStore.ts` saves them in `localStorage` (storage version 5, with a migrate that keeps every other preference of older versions). `ThemeScript.astro` applies them before the first paint
+- The motion setting is the only switch for motion. The lightbox morph and the theme wipe follow it and the OS setting; there is no separate effects level
+- Language: a saved choice always wins. Without one, the site uses the first of the browser's languages that it has, English or Russian, and English when it has none (`matchLocale` in `i18n.ts`, repeated in `ThemeScript.astro`). Only a choice is saved, so "Reset preferences" follows the browser again. A blog URL fixes the language of its content, and the site never redirects between languages
+- A settings row spaces its children with `gap`, not `space-y-*`: a margin utility on a child cancels the `space-y` margin
 
 ### Footnotes and Math (blog prose)
 
 - A GFM footnote is one `<li>` inside `section[data-footnotes]`; nothing is duplicated (`src/lib/rehype-footnotes.ts`, `FootnotePopover.astro`). Notes sit in the right margin only when the article column (`.blog-article` container) is at least 59.5rem wide (46rem prose, 1.5rem gap, 12rem note) and the browser supports anchor positioning. Below that, each note opens as a native popover from its reference (light dismiss, Esc, focus returns to the reference). Without JavaScript the notes stay a list at the end of the post, and print always shows a numbered list
 - Russian posts get Russian labels for the screen-reader heading and the backref; the sr-only `#footnote-label` heading has no permalink and is not in the TOC. References and backrefs have 44px hit areas on coarse pointers (neighbouring references can overlap; the later one wins)
 - Math: `remark-math` reads `$...$` as inline math, so two dollar amounts in one paragraph (`$5 and $6`) render as math. Write `\$5` in MDX. `KatexStyles.astro` loads the KaTeX stylesheet only on posts whose HTML contains math (`hasMath`, which also sees math inside JSX components)
-
-### Mobile Status Bar and Sheet (below md)
-
-- Below 768px the StatusLine is a one-line bar fixed to the bottom, `2.75rem` plus `env(safe-area-inset-bottom)`, with a 1px `--rule` top line on `--background`. It shows the mode, the path and the scroll position. Its gutter is `--grid-pad`, widened by the safe-area insets. The whole bar is one button; its name is the visible text plus an sr-only localised "open status" suffix
-- It opens a native modal `<dialog>` bottom sheet (at most 70vh, flat, 2px top radius): mode, path, theme, language, position and build, then the shortcuts and back-to-top actions. Rows and buttons are at least 44px; Esc, the backdrop or the close button close it and focus returns to the bar. No motion. From `md` up the desktop bar takes over and an open sheet closes
-- On posts with a table of contents the MobileToc bar owns the bottom edge: the status bar is `display: none` there, and an open sheet closes as soon as the TOC bar appears (a MutationObserver on `documentElement`, which survives page swaps)
-- The command line's copy action is announced through one shared, visually hidden live region ("Command copied")
 
 ### Post Header and Footer
 
@@ -394,9 +378,9 @@ Two styles, both flat with a `2px` radius (never pill-shaped):
 ## 5. Layout Principles
 
 - **Max content width:** `--grid-max` (1240px) in `src/styles/tokens.css`, used by the page shell, nav and footer
-- **Grid:** 12-column CSS grid primitive (`.page-grid` in `src/styles/theme.css`): `grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr))` and `gap: var(--grid-gap)` (1.5rem). It has no padding. The page gutter is `--grid-pad` on the page shell (`MainLayout` `<main>`, `Nav`, `Footer`, `StatusLine`): 1.5rem, 2.5rem from 768px and 3rem from 1024px
+- **Grid:** 12-column CSS grid primitive (`.page-grid` in `src/styles/theme.css`): `grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr))` and `gap: var(--grid-gap)` (1.5rem). It has no padding. The page gutter is `--grid-pad` on the page shell (`MainLayout` `<main>`, `Nav`, `Footer`): 1.5rem, 2.5rem from 768px and 3rem from 1024px
 - **Base radius:** `2px` — sharp, Swiss-derived; no soft rounded corners on panels
-- **Atmosphere (rule A11):** one signature per viewport, never two decorative blocks adjacent. Each decorative block is backed by real data (see section 10) and relates to a real mobile dev tool (adb, gradle, xcode, fastlane, git, ktlint). There is no fixed count of decorative blocks per page.
+- **Atmosphere (rule A11):** one signature per viewport, and none is fine, never two decorative blocks adjacent. Each decorative block is backed by real data (see section 10) and relates to a real mobile dev tool (adb, gradle, xcode, fastlane, git, ktlint). There is no fixed count of decorative blocks per page.
 - **Asymmetric over symmetric:** editorial, off-center compositions. Vary section layout while keeping the same design language.
 - **Whitespace:** generous. Panels need breathing room. Never pack sections tightly.
 
@@ -418,33 +402,19 @@ Two styles, both flat with a `2px` radius (never pill-shaped):
 - Full-width background fills on every section
 - Atmospheric blocks hidden behind primary content
 
-### Grid guides and registration marks
+### Grid tokens and body column
 
-The page shows its 12-column grid as faint vertical hairlines (guides) and a small crosshair (registration mark) on each end of a `SectionHeader` rule. Styles are in `src/styles/grid.css`. Both are decoration only.
-
-**Body column** (`.col-body`, `src/styles/grid.css`): from 1024px the content of each numbered home section starts on column 4. The `SectionHeader` keeps the full 12 columns and its text starts on column 1, so the label and heading stand left of the body and the body text keeps a short measure. The home intro starts on column 1. Use it only on a direct child of a container that spans the page grid
+**Body column** (`.col-body`, `src/styles/grid.css`): from 1024px the content of each home section after the intro starts on column 4. The `SectionHeader` keeps the full 12 columns and its text starts on column 1, so the label and heading stand left of the body and the body text keeps a short measure. The home intro starts on column 1. Use it only on a direct child of a container that spans the page grid
 
 **Tokens** (`src/styles/tokens.css`, "Layout grid" block)
 - `--grid-max`: 1240px
 - `--grid-cols`: 12
-- `--grid-gap`: 1.5rem. It equals the `gap-6` of the 12-column grid on `/projects`, so its columns line up with the guides
+- `--grid-gap`: 1.5rem. It equals the `gap-6` of the 12-column grid on `/projects`
 - `--grid-pad`: the page gutter, 1.5rem, 2.5rem from 768px, 3rem from 1024px
-- `--grid-line`: `color-mix(in oklab, var(--border) 55%, transparent)`, the guide colour in both themes
-- `--mark-size`: 7px
 
-**Guides.** `MainLayout.astro` renders a `.grid-guides` layer before `<main>`: `position: fixed`, `inset: 0`, `z-index: -1`, `pointer-events: none`, `aria-hidden="true"`, with 12 empty `<span>` elements in a `.page-grid`. It is plain markup with no island and no JavaScript. Its content box equals the content box of `<main>`, so the first and last guide sit on the panel edges. The layer paints above the page background and below every panel, so panels hide the lines and transparent sections show them.
+**The grid is not drawn.** No column lines and no registration marks: the vertical lines crossed the reading text.
 
-**Marks.** A `SectionHeader` with `marks` (default `true`) gets the `.reg-marks` class. Two 7px crosshairs (`::before` and `::after`, `--muted-foreground-dim`) sit on the bottom corners of the header, centred on the outer guides. `marks={false}` turns them off for narrow or nested headers.
-
-**When shown.** Guides and marks show only from 1024px (`lg`), where the 12 columns exist. Below 1024px the layouts have one column and a line would cross running text.
-
-**Toggle.** The Settings page has a "grid guides" setting (`gridGuides`, default on). `ThemeScript.astro` sets `data-grid="off"` on `<html>` before first paint when the visitor turns it off, and `settingsStore` keeps the attribute in sync. Under `html[data-grid="off"]` both guides and marks are hidden.
-
-**Print and forced colors.** Guides and marks are hidden in `@media print` and in `@media (forced-colors: active)`. The hiding is on purpose: in those modes the lines add noise and no meaning.
-
-**Guides and marks are the baseline (rule A11).** They are the page grid, not a signature: they do not count toward the one signature per viewport, and a signature (for example a post cover) sits on top of them.
-
-**Alignment rule.** Full-width panels and the 12-column grid on `/projects` sit on the guides. A new layout uses the same gutter (`--grid-pad`), the same gap (`--grid-gap`) and column spans of the `.page-grid`. Do not add a second grid with other values.
+**Alignment rule.** Full-width panels and the 12-column grid on `/projects` share the same column edges. A new layout uses the same gutter (`--grid-pad`), the same gap (`--grid-gap`) and column spans of the `.page-grid`. Do not add a second grid with other values.
 
 ---
 
@@ -469,7 +439,7 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 
 ### Do
 - Use operator panels (`OperatorPanel`, `PanelShell`, both built on `Panel`) as the primary content framing unit
-- Use `SectionHeader` with numbered labels (`04 / PROJECTS`) at the top of every major section except the home intro
+- Use `SectionHeader` with a plain label (`PROJECTS`) at the top of every major section except the home intro
 - Build hierarchy through weight (400→500), opacity layers, and hairline rules — not color
 - Keep terminal output real, not invented: it comes from real data or a real captured run of a real tool (`adb`, `gradle`, `xcode`, `fastlane`, `git`, `ktlint`). Never write output for a tool that did not run
 - Keep GitHub-fed panels off the home page
@@ -477,7 +447,7 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 - Respect reduced motion — `<html data-motion="reduce">` is set before paint when the OS asks for it or the visitor turns motion off in Settings; `tokens.css` cuts CSS animations and transitions under it, and Motion animations follow the same setting because `MotionProvider` reads the settings store (not the attribute)
 - Use tree-branch unicode (`├──` `└──` `│`) inside panel list content for terminal density
 - Use IBM 3270-style field codes (`[01] KEY ......: value`) in InfoTable for dense data display
-- Use `.label-meta` (mono 11px uppercase letter-spaced) for all metadata strips and the section label after the number (the number itself is Geist Pixel, rule A10)
+- Use `.label-meta` (mono 11px uppercase letter-spaced) for all metadata strips and section labels
 - Use `font-variant-numeric: tabular-nums` on all numeric data
 - Seed generative art from real inputs only and print the seed in its caption (rule A8). Allowed seeds are build-time `git log` day counts, GitHub public events and `projects.json` fields. Projects and blog posts have no generative art
 
@@ -492,6 +462,8 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 - No Matrix/hacker aesthetic — no green-on-black, no code rain, no CRT bezels
 - No phosphor glow, no scanlines, no cursor-glow, no parallax, no mouse-follow
 - No more than one decorative signature per viewport (rule A11)
+- No chrome that repeats the page: no status bar, no section numbers, no column guides or registration marks, no text scramble (see section 10)
+- No bar fixed to the bottom edge, except the contents bar of a post below `lg`
 - No stacking two decorative blocks back-to-back
 - No ASCII art illustrations — box-drawing characters for structure are fine; character art is not
 - No `--font-mono` for body text or headings — monospace is demoted to code and operator labels only
@@ -527,7 +499,6 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 Stack: Astro 7 + React 19 + TypeScript + Tailwind CSS 4 + Motion library
 Primary font: Geist Sans (all UI + headings, including h2/h3/h4 inside blog prose)
 Mono font: Geist Mono (code, terminal output, label-meta strips)
-Pixel font: Geist Pixel (decorative counters only, never body or labels)
 Serif font: Piazzolla (blog prose and blog titles only — .prose-blog block text and .display-serif titles)
 Dark bg: #0b0b0c | Card: #141416 | Emphasis: #ffffff
 Light bg: #f5f3ee | Card: #fefefc  | Emphasis: #000000
@@ -537,27 +508,15 @@ Radius: 2px base | Body: 15–17px Geist Sans | label-meta: 11px Geist Mono caps
 Grid: 12-column, max-width 1240px
 ```
 
-### Section number convention
+### Section headers
 
-Every home section except the intro, and every primary page header, uses `<SectionHeader>`. `/changelog` carries two headers that share `08`, one per section of the page:
-
-```
-04 / PROJECTS    — Projects
-05 / EXPERIENCE  — Experience
-06 / WRITING     — Blog preview (home)
-07 / WRITING     — Blog index
-08 / CHANGELOG   — Changelog
-08 / ARCHITECTURE — Architecture diagram (second header on /changelog)
-09 / SETTINGS    — Settings
-10 / PRIVACY     — Privacy
-!! / 404         — Not found page
-```
+Every home section except the intro, and every primary page header, uses `<SectionHeader>` with a plain uppercase label (`PROJECTS`, `EXPERIENCE`, `SETTINGS`). Sections have no numbers: the order of the sections can change, and a number tells the reader nothing.
 
 ### Operator panel prompts
 
 **New content section:**
 ```
-Wrap in <OperatorPanel label="SECTION-NAME" sectionNumber="04">.
+Wrap in <OperatorPanel label="SECTION-NAME">.
 Background var(--card), border 1px solid var(--border), border-radius 2px.
 No shadow, no traffic lights. Header row label-meta left + titleExt right.
 ```
@@ -610,7 +569,7 @@ Durations and easings come from the tokens in `src/styles/tokens.css`: `--dur-in
 
 - Live figure state transitions, under rule A12. Added with the first live figure, the fat-header probe in "The Network Isn't Broken Everywhere"
 
-Existing state feedback stays as it is (menu open, form flash and the terminal caret blink). It is not a new class, and no new loop may use it. All other motion stays banned. A later phase adds a class (text decode, chart transitions) only with its own amendment in the PR that first uses it.
+Existing state feedback stays as it is (menu open, form flash and the terminal caret blink). It is not a new class, and no new loop may use it. All other motion stays banned. A later phase adds a class (chart transitions, for example) only with its own amendment in the PR that first uses it.
 
 **Rule A2. Scroll effects.** Use CSS `animation-timeline` first, behind `@supports (animation-timeline: view())` and `@media (prefers-reduced-motion: no-preference)`, and not under `data-motion="reduce"`, except for a position-state indicator (the blog reading progress rail), which keeps tracking under reduced motion because it shows where the visitor is and not decoration. The default state is the finished, visible state: content, full-page capture, print and no-JS views show the end state, and a rule whose header is 48px or more above the bottom of the viewport is fully drawn. Do not move content to `opacity: 0` and wait for scroll. Scroll-jacking and smooth-scroll libraries stay banned. `Reveal` stays a load-time fade, so below-the-fold content fades at load before the visitor reaches it. The `SectionHeader` rule (`.rule-scroll`, `src/styles/scroll.css`) is the first scroll-linked effect.
 
@@ -631,7 +590,6 @@ Permitted:
 - `blink` keyframe on TerminalPrompt caret (focused-input indicator)
 - `rule-draw` keyframe on SectionHeader hairline, the panel header hairline (`DrawnRule`) and the active nav-link underline (steps(24) left→right plotter wipe). The SectionHeader rule draws as the header scrolls into view where scroll timelines exist (rule A2), and on load otherwise. Panel rules always draw on load, after their Reveal delay. The nav underline replays on route change
 - `draw-line` keyframe on the /experience tag connectors (`TagConnections`, `src/styles/theme.css`): a one-shot `--dur-base` `stroke-dashoffset` draw when a tag is hovered, delayed `stagger.base` per line. Hover enrichment only; the connector SVG is `aria-hidden`
-- Decode (`src/lib/decode.ts`): monospace values settle from glyphs to their final text over `--dur-slow`, once on entering the viewport and again when the value changes (see "Decode")
 - `arch-draw` keyframe on the architecture diagram flows (`.arch-flow`): a scroll-linked `stroke-dashoffset` draw under rule A2, finished by default
 - `cell-in` keyframe on the activity heatmap cells (`ActivityCalendar`): a one-shot `--dur-fast` opacity fade after the data arrives, delayed 20 ms per week column.
 - `progress-rail` keyframe on the blog reading progress rail (`src/styles/scroll.css`, rule A2)
@@ -670,7 +628,7 @@ Before finalizing any UI output, verify:
 - [ ] Feels like a real developer's site — not a generic AI portfolio
 - [ ] No gradient backgrounds, no pill buttons, no shadows on flat panels
 - [ ] No chromatic accent — emphasis only via weight and `--emphasis` white/black
-- [ ] Numbered `SectionHeader` present on every major section
+- [ ] `SectionHeader` present on every major section, without a number
 - [ ] Terminal output comes from real data or a real captured run; no invented tool output
 - [ ] WCAG AA contrast on all functional text
 - [ ] Reduced motion respected on all animations
@@ -709,6 +667,12 @@ The following components were removed during the Swiss refactor and its follow-u
 | `AnimatedNumber` (+ `_animatedNumber.utils`) | Phase 12.4 | Count-up from 0; the static HTML showed 0 and count-ups are not a permitted motion class |
 | `BlogStats` category bar chart and count summary | Phase 12.4 | A scaleX bar-grow animation outside rule A1, under an invented `wc -l` line; the tag filter stays |
 | `BlogStatsPanel` | _editorial pass_ | Statistics about the site itself (post counts, minutes of reading) under a two-post blog: self-referential, and it emphasised how little was there |
+| `StatusLine` and its mobile sheet | page chrome cleanup | Vim-style bar with mode, path, scroll, commit, theme and language: it repeated the nav and took 44px of every phone screen. The command palette opens the shortcuts dialog, and `g g` scrolls to the top |
+| Decode (`src/lib/decode.ts`, `data-decode`) | page chrome cleanup | Text scramble on numbers and captions: motion with no state behind it |
+| Grid guides, registration marks (`.grid-guides`, `.reg-marks`, the "grid guides" setting) | page chrome cleanup | The vertical lines crossed the reading text |
+| Geist Pixel (`--font-pixel`, `.pixel-counter`, rule A10) | page chrome cleanup | 28 KB font for section numbers only |
+| Section numbers (`number` on `SectionHeader`, `sectionNumber` on `OperatorPanel`) | page chrome cleanup | They told the reader nothing and were wrong after each reorder |
+| "Effects" setting (`data-effects`) | page chrome cleanup | A second motion switch; the motion setting covers it |
 | `DitherField`, `fieldSeed.ts`, the field posters | home simplification | The dither claimed to show 13 weeks of commits, but it had no axis and no scale and it moved, so nobody could read it |
 | `ActivitySparkline` | home simplification | The events API returns at most 100 events, so the 14-day chart drew two points |
 | `LatestReleasePanel` | home simplification | It sampled three repositories and said "NO RELEASE" while other projects had releases; `/projects` shows the release of each project |

@@ -1,5 +1,5 @@
 /* Design system source: DESIGN.md · stack: Astro 7 + React 19 + Tailwind v4
- * type: Geist Sans + Geist Mono + Geist Pixel (decorative counters) + Piazzolla (blog prose only)
+ * type: Geist Sans + Geist Mono + Piazzolla (blog prose only)
  * accent: emphasis-only (no chromatic accent — pure white on dark / pure black on light)
  * macrostructure: long-document + operator-panel kit (SectionHeader + Panel + Cmd + BootBlock)
  * radius: 2px · motion (DESIGN.md A1): enter reveals, draw-ons for rules, frames and SVG paths,
@@ -10,8 +10,7 @@
 /* ═══════════════════════════════════════════════════════════════════
    po4yka.dev — Swiss + operator-console design system.
    Neutral greyscale, no chromatic accent.
-   Typography: Geist Sans primary, Geist Mono for code + technical data,
-   Geist Pixel Square for decorative counters (sparingly).
+   Typography: Geist Sans primary, Geist Mono for code + technical data.
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -213,12 +212,12 @@ kbd {
   text-wrap: balance;
   font-feature-settings: "kern", "liga", "clig", "calt";
 }
-/* Post titles in the home 06 / WRITING rows: the same voice, one step below the /blog index. */
+/* Post titles in the home writing rows: the same voice, one step below the /blog index. */
 .display-serif-row {
   font-size: var(--step-3);
 }
 
-/* Operator-console label — numbered section IDs, metadata strips */
+/* Operator-console label — section labels, metadata strips */
 .label-meta {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -227,14 +226,6 @@ kbd {
   text-transform: uppercase;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
-}
-
-/* Decorative counter glyphs — Geist Pixel Square, strictly chrome */
-.pixel-counter {
-  font-family: var(--font-pixel);
-  font-size: 14px;
-  letter-spacing: 0.08em;
-  color: var(--muted-foreground);
 }
 
 /* Hairline divider — rule weight for section separators */

@@ -35,18 +35,13 @@ test.describe("early mobile controls", () => {
     await expect(menu).toHaveAttribute("aria-expanded", "false");
   });
 
-  for (const [path, island, trigger, title] of [
-    ["/settings", "StatusLine", /Open status/, "Status"],
-    [post, "BlogPostIsland", /^Contents$/, "CONTENTS"],
-  ] as const) {
-    test(`the ${title} sheet opens on the first tap`, async ({ page }) => {
-      await beforeHydration(page, path, island, () => page.getByRole("button", { name: trigger }).tap());
-      const sheet = page.getByRole("dialog", { name: title });
-      await expect(sheet).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(sheet).toBeHidden();
-    });
-  }
+  test("the contents sheet opens on the first tap", async ({ page }) => {
+    await beforeHydration(page, post, "BlogPostIsland", () => page.getByRole("button", { name: /^Contents$/ }).tap());
+    const sheet = page.getByRole("dialog", { name: "CONTENTS" });
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+  });
 });
 
 test("rapid choices in settings keep the last value and independent changes", async ({ page }) => {
@@ -83,16 +78,10 @@ test("early category and tag choices both reach the URL and results", async ({ p
   await expect(page).toHaveURL(/\?category=Networking$/);
 });
 
-for (const trigger of ["?", "status bar"]) {
-  test(`help opens from ${trigger} before the shortcuts host loads`, async ({ page }) => {
-    await beforeHydration(page, "/settings", "KeyboardShortcuts", async () => {
-      await expect(page.locator('astro-island[component-url*="/StatusLine."]')).not.toHaveAttribute("ssr");
-      if (trigger === "?") await page.keyboard.press("?");
-      else await page.getByRole("button", { name: "Keyboard Shortcuts", exact: true }).click();
-    });
-    await expect(page.getByRole("dialog", { name: /keyboard shortcuts/i })).toBeVisible();
-  });
-}
+test("help opens from ? before the shortcuts host loads", async ({ page }) => {
+  await beforeHydration(page, "/settings", "KeyboardShortcuts", () => page.keyboard.press("?"));
+  await expect(page.getByRole("dialog", { name: /keyboard shortcuts/i })).toBeVisible();
+});
 
 test("the terminal accepts a command before the footer loads without navigating", async ({ page }) => {
   const prompt = page.locator("#terminal-input");

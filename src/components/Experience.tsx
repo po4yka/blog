@@ -11,7 +11,6 @@ export function Experience() {
   return (
     <section id="experience" aria-labelledby="experience-heading" className="space-y-5">
       <SectionHeader
-        number="05"
         label="EXPERIENCE"
         heading={<T k="experience.heading" />}
         meta={<TCount n={roles.length} forms={{ en: ["role", "roles"], ru: ["должность", "должности", "должностей"] }} />}

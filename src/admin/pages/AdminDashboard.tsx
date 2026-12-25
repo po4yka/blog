@@ -59,7 +59,6 @@ export function AdminDashboard() {
   return (
     <div className="px-6 md:px-10 py-8 md:py-10 max-w-[900px]">
       <AdminPageHeader
-        number="01"
         label="DASHBOARD"
         meta={settings?.handle}
         title="Dashboard"

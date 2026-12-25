@@ -28,7 +28,7 @@ The site should not feel corporate, over-marketed, gimmicky, or visually overdes
 - Every section should have a clear purpose.
 - Use **responsive layouts** by default.
 - Prefer **grid and flex layouts** over unnecessary absolute positioning.
-- On screens 1024px and wider the page shows its 12-column grid as faint guides, with registration marks on the ends of section rules, and a Settings toggle turns them off. Guides and marks are the page grid, not a signature, so they do not count toward one signature per viewport. Full-width panels and the 12-column grid on `/projects` sit on the guides (see "Grid guides and registration marks" in `DESIGN.md`).
+- The 12-column grid aligns panels and text, but the page never draws it: no column lines and no registration marks. Full-width panels and the grid on `/projects` share the same column edges (see "Grid tokens and body column" in `DESIGN.md`).
 - Keep the structure modular and reusable.
 - Keep code and layout clean and easy to extend.
 - Use a small number of reusable components with consistent spacing and behavior.
@@ -121,7 +121,7 @@ The visual language combines:
 - terminal authenticity (real CLI patterns, not decorative approximations)
 - Geist Sans as the primary type voice; Geist Mono demoted to code and operator labels; Piazzolla (variable serif with Cyrillic) carries blog post body prose
 - neutral greyscale palette — dark graphite (`#0b0b0c`) / warm paper (`#f5f3ee`)
-- numbered section labels (`04 / PROJECTS`) with hairline dividers
+- plain mono section labels (`PROJECTS`), without numbers, with hairline dividers
 - calm whitespace between operator panels
 - restrained motion that carries state: fade-in on mount, rules that draw on (also while scrolling into view), opacity shift on hover
 - real-data operator panels (build, activity) on the pages they belong to, not on the home page
@@ -138,7 +138,7 @@ The site should feel like a **well-used workstation**, not a freshly opened one.
 
 **Information density inside operator panels:**
 - IBM 3270-style field codes: `[01] FIELD ......: value` format in InfoTable (fieldCodes mode)
-- A panel can show the current operation in `statusLine`. Keep the editor mode in the global `StatusLine`. Copyable commands must work in the site terminal.
+- A panel can show the current operation in `statusLine`. There is no global status bar. Copyable commands must work in the site terminal.
 - Secondary metadata in panel header right slot: `title | ~/path | branch` (titleExt prop)
 
 **List and content formatting:**
@@ -206,7 +206,6 @@ Typography should carry the design.
 - **Geist Sans** (`--font-sans`) is the primary font for site chrome: headings (including inside blog prose), UI copy, navigation, labels, and button text. It replaces the former monospace-everywhere approach.
 - **Piazzolla** (`--font-serif`) is reserved for the blog: body prose plus the post title, blog-index titles and home post-row titles (`.display-serif`) — a variable-weight high-contrast serif with native Cyrillic. It gives long-form reading surfaces editorial warmth while site chrome stays geometric.
 - **Geist Mono** (`--font-mono`) is demoted to code blocks, terminal output components (`Cmd`, `BootBlock`, `InfoTable`), and `.label-meta` metadata strips.
-- **Geist Pixel** (`--font-pixel`) is for decorative counters only, never body text or labels (rule A10 in `DESIGN.md`). There is no cap on uses per page.
 - Create a clear type hierarchy using **weight** (400→500), **opacity**, and **size** -- not font switching between families.
 - Headings should feel deliberate and confident; use `display-1` / `display-2` at display sizes with negative tracking.
 - Body prose (blog posts) uses Piazzolla (`--font-serif`) at a fluid 15 to 17px at the default 16px root (`--step-0`, rem-based, so it follows the Settings size), line-height 1.7, `letter-spacing: 0`, max-width 46rem (~70ch). Headings *inside* the prose stay in Geist Sans so they match the TOC and the rest of the site.
@@ -223,7 +222,7 @@ Typography should carry the design.
 | `h2` | 20px | Section headings (inside SectionHeader) |
 | `h3` | 17px | Sub-section headings |
 | body | 15–17px | UI copy, navigation |
-| `label-meta` | 11px Geist Mono, uppercase, tracking 0.12em | Metadata strips, section number labels |
+| `label-meta` | 11px Geist Mono, uppercase, tracking 0.12em | Metadata strips, section labels |
 
 ## Typography tone
 
@@ -350,8 +349,8 @@ Cards may be used, but do not rely on them for every layout.
 
 The project uses a flat operator-panel kit as its primary design system. All components use `1px solid var(--border)`, `border-radius: 2px`, no shadow, no traffic lights, no window chrome gradients.
 
-- **OperatorPanel** -- flat operator panel with a `.label-meta` header row (`sectionNumber / LABEL` left, `titleExt` right); opt-in `statusLine` prop; replaces former macOS window mockup
-- **SectionHeader** -- shared component; numbered label row + heading (`h2`, or `h1` with `level={1}` on page headers) + `border-bottom: 1px solid var(--rule)`; applied to every home section except the intro, and to every primary page header
+- **OperatorPanel** -- flat operator panel with a `.label-meta` header row (`LABEL` left, `titleExt` right); opt-in `statusLine` prop; replaces former macOS window mockup
+- **SectionHeader** -- shared component; label row without a number + heading (`h2`, or `h1` with `level={1}` on page headers) + `border-bottom: 1px solid var(--rule)`; applied to every home section except the intro, and to every primary page header
 - **BootBlock** -- status output lines prefixed with `OK ·` / `INFO ·` / `WARN ·` in `--muted-foreground`; no color coding; keep to 4–6 lines
 - **Cmd** -- `$ command` prompt line in `--font-mono`; prompt `$` at full `--emphasis` weight 500, command at 0.92 opacity, 15px; click or Enter copies; introduces content sections
 - **OutputBlock** -- indented output wrapper with fade-in stagger; `1px solid var(--rule)` left border

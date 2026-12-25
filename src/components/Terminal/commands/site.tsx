@@ -7,6 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/constants";
 import { blogUrl, locales, type Locale } from "@/lib/i18n";
 import { blogRouteLang, isBlogIndex, postPath } from "@/lib/blog/paths";
 import { getSectionIds } from "@/lib/sections";
+import { toggleHelp } from "@/lib/shortcuts";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { Em } from "../ui";
 
@@ -76,4 +77,14 @@ const jump: Command = {
   },
 };
 
-[lang, copy, jump].forEach(registerCommand);
+// The palette lists this command, so the dialog opens without a keyboard too.
+const shortcuts: Command = {
+  name: "shortcuts",
+  description: "Show the keyboard shortcuts",
+  execute: () => {
+    toggleHelp();
+    return null;
+  },
+};
+
+[lang, copy, jump, shortcuts].forEach(registerCommand);

@@ -6,8 +6,7 @@ const DECODE_CAP_MS = 150;
 function canAnimate(trigger: HTMLImageElement | null): trigger is HTMLImageElement {
   if (typeof document === "undefined" || !trigger) return false;
   if (typeof document.startViewTransition !== "function") return false;
-  const { motion, effects } = document.documentElement.dataset;
-  if (motion === "reduce" || (effects ?? "full") !== "full") return false;
+  if (document.documentElement.dataset.motion === "reduce") return false;
   // An off-screen thumbnail has nothing to expand from or shrink to.
   const rect = trigger.getBoundingClientRect();
   return rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
