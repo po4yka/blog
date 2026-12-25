@@ -11,8 +11,6 @@ import { generateSeedSource } from "./generate-seed.js";
 import { generateBuildMetaSource } from "./generate-build-meta.js";
 import { generateChangelogSource } from "./generate-changelog.js";
 import { generateOgImages } from "./generate-og-images.js";
-import { FIELD_SEED_FILE, generateFieldSeedSource, parseFieldSeed } from "./generate-field-seed.js";
-import { writeFieldPosters } from "./generate-field-poster.js";
 
 interface GeneratorConfig {
   name: string;
@@ -56,11 +54,6 @@ const generators: GeneratorConfig[] = [
     outputFile: path.resolve("src/data/buildMeta.ts"),
     generate: generateBuildMetaSource,
   },
-  {
-    name: "fieldSeed",
-    outputFile: FIELD_SEED_FILE,
-    generate: generateFieldSeedSource,
-  },
 ];
 
 let hasError = false;
@@ -73,18 +66,6 @@ for (const gen of generators) {
     console.log(`Generated ${gen.outputFile}`);
   } catch (err) {
     console.error(`Failed to generate ${gen.name}: ${err}`);
-    hasError = true;
-  }
-}
-
-// The posters render from the seed file the loop above just wrote.
-const writePosters = () => writeFieldPosters(parseFieldSeed(fs.readFileSync(FIELD_SEED_FILE, "utf-8")).counts);
-
-for (const [name, write] of [["field posters", writePosters]] as const) {
-  try {
-    write();
-  } catch (err) {
-    console.error(`Failed to generate ${name}: ${err}`);
     hasError = true;
   }
 }

@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { blogPostsMeta as blogPosts } from "@/data/blogMeta";
 import { Tag } from "./Terminal";
 import { SectionHeader } from "./SectionHeader";
-import { T } from "./ui/T";
+import { T, TCount } from "./ui/T";
 import { blogUrl, t, type Locale } from "@/lib/i18n";
 
 interface GroupedPost {
@@ -77,7 +77,7 @@ export function BlogPreview() {
       <SectionHeader
         label="WRITING"
         heading={<T k="blogPreview.heading" />}
-        meta={`${totalPosts} POSTS`}
+        meta={<TCount n={totalPosts} forms={{ en: ["post", "posts"], ru: ["пост", "поста", "постов"] }} />}
         id="blog-heading"
       />
       <div className="col-body space-y-0">

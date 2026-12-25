@@ -3,7 +3,9 @@ import { test, expect, type Page } from "@playwright/test";
 // Reveal (src/components/ui/Reveal.tsx) must never hide content: the server
 // HTML is final, and the @starting-style fade is only an enhancement.
 
-const PAGES = ["/", "/blog/", "/blog/rag-breaks-earlier-than-people-think/", "/projects/", "/experience/", "/this-page-does-not-exist/"];
+// The home page has no reveal: nothing on it fades.
+const POST = "/blog/rag-breaks-earlier-than-people-think/";
+const PAGES = ["/blog/", POST, "/projects/", "/experience/", "/this-page-does-not-exist/"];
 
 async function revealOpacities(page: Page) {
   const reveals = page.locator("[data-reveal]");
@@ -40,7 +42,7 @@ test.describe("Reveal keeps content visible", () => {
     test.use({ reducedMotion: "reduce" });
 
     test("content is at full opacity with no opacity transition running", async ({ page }) => {
-      await page.goto("/");
+      await page.goto(POST);
       expect((await revealOpacities(page)).every((o) => o === "1")).toBe(true);
       const running = await page.evaluate(() =>
         document
@@ -55,7 +57,7 @@ test.describe("Reveal keeps content visible", () => {
 
 test("the fade is wired: @starting-style is loaded and reveals transition opacity", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "CSSStartingStyleRule check is Chromium-specific");
-  await page.goto("/");
+  await page.goto(POST);
   const startingStyleRules = await page.evaluate(() => {
     let count = 0;
     const walk = (rules: CSSRuleList) => {
@@ -89,7 +91,7 @@ test("the fade is wired: @starting-style is loaded and reveals transition opacit
 const DRAWN = /^inset\(0px( 0(px|%) 0px 0px)?\)$/;
 
 test.describe("scroll-drawn rules", () => {
-  for (const path of ["/", "/blog/rag-breaks-earlier-than-people-think/"]) {
+  for (const path of ["/", POST]) {
     test(`every rule on ${path} is fully drawn once scrolled to`, async ({ page }) => {
       await page.goto(path);
       const rules = page.locator(".rule-draw");

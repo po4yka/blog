@@ -1,16 +1,16 @@
 ---
 name: add-data-panel
-description: "Add a homepage PanelShell panel in src/components/Decorations/ backed by real data (build-time files or an /api/* fetch). Never for fabricated terminal output."
+description: "Add a PanelShell data panel (not on the home page) in src/components/Decorations/ backed by real data (build-time files or an /api/* fetch). Never for fabricated terminal output."
 ---
 
 # Add Data Panel
 
-Homepage panels are small, flat operator widgets that show real data. `DESIGN.md` section 10 lists the deleted fake widgets (CPU monitors, fabricated CI output, hardcoded git logs) and the real-data panels that replaced them. If there is no real data source for the idea, stop and say so instead of building a placeholder.
+Data panels are small, flat operator widgets that show real data. The home page has no panels (`DESIGN.md`, "Home Intro"). `DESIGN.md` section 10 lists the deleted fake widgets (CPU monitors, fabricated CI output, hardcoded git logs) and the real-data panels that replaced them. If there is no real data source for the idea, stop and say so instead of building a placeholder.
 
 ## Pick the data path
 
-- **Build-time data** (`@/data/blogMeta`, `@/data/buildMeta`, `@/data/projectsData`): import synchronously and render directly. Import the component directly in the parent island (no `React.lazy`, no `Suspense`) so its content is in the prerendered HTML. Reference: `LatestPostPanel.tsx`, `BuildStats.tsx`.
-- **Runtime data** (`/api/github/*` or browser APIs): fetch in `useEffect` (defer with `deferIdle` from `./_utils`), keep an explicit `undefined` loading state and `null` empty state, render nothing or a `.loading-bracket` while loading. Lazy-load it from the parent with `React.lazy` + `<Suspense fallback={null}>`. Reference: `LatestReleasePanel.tsx`, `ActivitySparkline.tsx`.
+- **Build-time data** (`@/data/blogMeta`, `@/data/buildMeta`, `@/data/projectsData`): import synchronously and render directly. Import the component directly in the parent island (no `React.lazy`, no `Suspense`) so its content is in the prerendered HTML. Reference: `BuildStats.tsx`.
+- **Runtime data** (`/api/github/*` or browser APIs): fetch in `useEffect` (defer with `deferIdle` from `./_utils`), keep an explicit `undefined` loading state and `null` empty state, render nothing or a `.loading-bracket` while loading. Lazy-load it from the parent with `React.lazy` + `<Suspense fallback={null}>`. Reference: `ActivityCalendar.tsx`.
 
 Client code imports post metadata from `@/data/blogMeta`, never `@/data/blogData`.
 
@@ -31,7 +31,7 @@ export function MyPanel({ delay = 0 }: { delay?: number }) {
 }
 ```
 
-`PanelShell` already provides the border, 2px radius, header row, drawn rule, and the in-view fade, so do not add another motion wrapper. Export the panel from `src/components/Decorations/index.ts` if it is imported through the barrel, and place it in `Hero.tsx` or the relevant page island.
+`PanelShell` already provides the border, 2px radius, header row, drawn rule, and the in-view fade, so do not add another motion wrapper. Export the panel from `src/components/Decorations/index.ts` if it is imported through the barrel, and place it in the relevant page.
 
 ## Rules that are easy to miss
 

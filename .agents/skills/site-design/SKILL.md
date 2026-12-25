@@ -45,7 +45,7 @@ New island: load `add-island` after this skill. New data panel: load `add-data-p
 | Any motion outside the permitted list; new motion needs its own amendment | Rule A1 |
 | Content at `opacity: 0` in server HTML; scroll-jacking | Rules A1, A2 |
 | More than one decorative signature per viewport; two decorative blocks in a row | Rule A11 |
-| Weights 300 or 650 outside the hero name | Rule A9 |
+| Weights 300 or 650 | Rule A9 |
 | `--font-mono` for prose or headings; serif outside blog prose and `.display-serif` titles | Section 9, "Typography guidance" |
 | ASCII art, Matrix or hacker styling, scanlines, cursor-glow, parallax | Section 7 |
 | Generic SaaS card grids | Section 7 |
@@ -114,7 +114,7 @@ Take from these families only the ideas that do not contradict `DESIGN.md`: cont
 ### Judgment questions
 
 - [ ] Name the real data source of every panel on the page. If you cannot, delete the panel.
-- [ ] Does any fact appear twice on the page (hero, about, spec sheet, meta row, footer)? Keep one.
+- [ ] Does any fact appear twice on the page (intro, sections, meta row, footer)? Keep one.
 - [ ] Which element exists only on this site (real output, a real star count, a real revision)? If none, the page is generic.
 - [ ] Count the decorative signatures in one viewport. More than one fails rule A11.
 - [ ] Read every new string aloud. Apply the `voice` skill.
