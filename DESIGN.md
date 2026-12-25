@@ -279,7 +279,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 ### Architecture Diagram
 
-- Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `08 / ARCHITECTURE`
+- Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `ARCHITECTURE`
 - Content: one inline SVG of the real request paths: browser, the Cloudflare edge route `po4yka.dev/*`, static assets (`.cloudflare/output`), the Worker `po4yka-blog`, `caches.default`, `api.github.com` and D1 `blog-db` (`env.DB`). Three numbered flows: a prerendered page, `/api/github/*` through the cache to GitHub on a miss, and `/admin/*` plus `/api/admin/*` through `withAdmin()` to D1. Every label names code in `cloudflare.config.ts`, `astro.config.mjs`, `src/lib/cf-cache.ts`, `src/pages/api/github/*` or `src/lib/admin-handler.ts`
 - No latency, throughput or uptime numbers: the site has no source for them. The only number is `CACHE_TTL_S`, read from the routes
 - Text: the SVG is `role="img"` with a summary label; the figcaption is a real, bilingual numbered list (`T`), one item per flow
@@ -340,7 +340,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - Hover and focus (rule A3): pointing at a section on the cover, or focusing or hovering its number, dims the other blocks to 30% and swaps the caption by opacity for `§<n> <heading> · <figures>, <code blocks>`. A click on a section goes to its heading, a click on a frame to its figure. Figures link only when the page has exactly as many figures as the outline. The art is a pointer enhancement: the keyboard and screen reader path is the numbers (a `nav` named "Sections on the cover", each link padded to a 44 px hit area) and the TOC
 - TOC map: on `lg` and up the sticky TOC shows the same cover turned to run top to bottom (2 px a cell, 40 px wide) beside the list. It follows reading progress, and the frame of the figure in the middle band of the viewport fills at 40%
 - Blog list strip: each `/blog` row shows the cover at the header width, 46rem (4 px a cell and 736 px at the 16px root; the row width on phones), so the strip is the row's image and the morph into the header cover keeps its size. At rest only ranks 0 and 1 show; on row hover or focus the later ranks dissolve in, 40 ms per rank. Under `(hover: none)` the strip and the plates show full density at rest. The strip and the header cover share `view-transition-name: post-cover-<slug>`, so opening a post morphs the strip into the header cover (`--dur-base`, rule A1)
-- Home rows: the first `06 / WRITING` row on the home page (the newest post) shows the same strip under its title. Only one row has it, so the section holds one signature (rule A11). It has no `view-transition-name` (only the `/blog` list marks the cover as arrived)
+- Home rows: the first writing row on the home page (the newest post) shows the same strip under its title. Only one row has it, so the section holds one signature (rule A11). It has no `view-transition-name` (only the `/blog` list marks the cover as arrived)
 - OG card: the same pixels, in the meta grey, as a 992px band between the title and the footer row of `public/og/<lang>-<slug>.png`
 - Budget: no new JS on the list; on the post page the hover state and `useCoverMap` (one scroll listener throttled to a frame, one IntersectionObserver)
 
