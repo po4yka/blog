@@ -48,9 +48,10 @@ test("filtering the blog by tag presses the tag and announces the count", async 
   await expect(page.locator('main [role="status"]').first()).toHaveText(/\d/);
 });
 
-test("gg top jumps without smooth scrolling under reduced motion", async ({ page }) => {
+test("g g jumps to the top without smooth scrolling under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.locator('astro-island[component-url*="KeyboardShortcuts"]')).not.toHaveAttribute("ssr", { timeout: 10_000 });
   await page.evaluate(() => window.scrollTo(0, 2000));
   await page.evaluate(() => {
     const calls: unknown[] = [];
@@ -61,12 +62,12 @@ test("gg top jumps without smooth scrolling under reduced motion", async ({ page
       return (orig as (...a: unknown[]) => void)(...args);
     }) as typeof window.scrollTo;
   });
-  await page.setViewportSize({ width: 1280, height: 800 });
-  const top = page.getByRole("button", { name: /scroll to top/i });
-  await expect(top).toBeVisible();
-  await top.click();
-  const calls = await page.evaluate(() => (window as unknown as { __calls: { behavior?: string }[] }).__calls);
-  expect(calls.at(-1)?.behavior).toBe("auto");
+  await page.keyboard.press("g");
+  await page.keyboard.press("g");
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __calls: { behavior?: string }[] }).__calls.at(-1)?.behavior))
+    .toBe("auto");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test.describe("at 375px", () => {

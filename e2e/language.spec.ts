@@ -134,7 +134,7 @@ test.describe("Language choice with a Russian browser", () => {
   });
 
   test("blog URLs keep the language of the URL", async ({ page }) => {
-    for (const [path, lang] of [["/blog/", "en"], ["/blog/rag-breaks-earlier-than-people-think/", "en"], ["/blog/ru/", "ru"]] as const) {
+    for (const [path, lang] of [["/blog", "en"], ["/blog/rag-breaks-earlier-than-people-think", "en"], ["/blog/ru", "ru"]] as const) {
       await page.goto(path);
       await expect(page.locator("astro-island[ssr][client=idle]")).toHaveCount(0);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
