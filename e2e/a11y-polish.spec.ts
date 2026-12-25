@@ -39,13 +39,17 @@ test("the experience page prints real counts in its static HTML", async ({ reque
   }
 });
 
-test("filtering the blog by tag presses the tag and announces the count", async ({ page }) => {
-  await page.goto("/blog/");
-  await expect(page.locator('astro-island[component-url*="BlogListIsland"]')).not.toHaveAttribute("ssr", { timeout: 10_000 });
-  const tag = page.locator("button[aria-pressed]").first();
-  await tag.click();
-  await expect(tag).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator('main [role="status"]').first()).toHaveText(/\d/);
+test("a tag link filters the blog, and clearing the tag announces the new count", async ({ page }) => {
+  await page.goto("/blog/?tag=RAG");
+  const status = page.locator('main [role="status"]').first();
+  const clear = page.getByRole("button", { name: "Clear filter: #RAG" });
+  await expect(clear).toBeVisible();
+  const tagged = await status.innerText();
+  expect(tagged).toMatch(/^\d+ posts?$/);
+  await clear.click();
+  await expect(status).toHaveText(/^\d+ posts?$/);
+  await expect(status).not.toHaveText(tagged);
+  await expect(page).toHaveURL(/\/blog\/?$/);
 });
 
 test("gg top jumps without smooth scrolling under reduced motion", async ({ page }) => {

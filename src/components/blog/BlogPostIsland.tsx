@@ -17,7 +17,6 @@ import { PostHeader } from "./PostHeader";
 import { PostPager } from "./PostPager";
 import { Toc } from "./Toc";
 import { useScrollSpy } from "./useScrollSpy";
-import { useCoverMap } from "./useCoverMap";
 import { useReadComplete } from "./useReadComplete";
 import { useResumePosition } from "./useResumePosition";
 import type { AdjacentPost, PostMeta, RelatedPost } from "./types";
@@ -73,9 +72,6 @@ function BlogPost({ post, slug, prev, next, related, toc, children, lang: langPr
   const { saved: resumeAt, resume, dismiss: dismissResume } = useResumePosition(lang, slug, percent, reduceMotion);
   const activeId = useScrollSpy(toc, contentRef, tocRef);
   const tocLabel = t("blogPost.toc");
-  const coverRef = useRef<HTMLElement>(null);
-  const h2s = toc.filter((i) => i.level === 2);
-  const { activeFigure, onBlock } = useCoverMap(post.outline, h2s, contentRef, [coverRef, tocRef]);
 
   useEffect(() => {
     if (knownMinutes == null && contentRef.current) {
@@ -123,14 +119,13 @@ function BlogPost({ post, slug, prev, next, related, toc, children, lang: langPr
         {/* File viewer */}
         <LessViewer
           filename={markdownUrl(slug, lang)}
-          meta={`${readingTime} ${t("blogPost.min")}`}
           delay={0.1}
           instant
           statusLine={<PagerStatus filename={markdownUrl(slug, lang)} percent={percent} />}
         >
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-10">
           <article className="blog-article min-w-0">
-            <PostHeader post={post} slug={slug} lang={lang} listHref={listHref} sections={h2s} coverRef={coverRef} activeFigure={activeFigure} onBlock={onBlock} />
+            <PostHeader post={post} slug={slug} lang={lang} minutes={readingTime} />
 
             {/* MDX Content rendered by Astro, passed as children */}
             <div
@@ -142,15 +137,9 @@ function BlogPost({ post, slug, prev, next, related, toc, children, lang: langPr
             <ImageLightbox contentRef={contentRef} />
             <CodeBlockCopy contentRef={contentRef} />
 
-            <PostFooter slug={slug} lang={lang} related={related} />
+            <PostFooter post={post} slug={slug} lang={lang} listHref={listHref} related={related} />
           </article>
-          <Toc
-            items={toc}
-            activeId={activeId}
-            label={tocLabel}
-            progressRef={tocRef}
-            map={post.outline ? { outline: post.outline, activeFigure, onBlock } : undefined}
-          />
+          <Toc items={toc} activeId={activeId} label={tocLabel} progressRef={tocRef} />
           </div>
         </LessViewer>
 

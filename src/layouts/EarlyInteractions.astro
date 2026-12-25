@@ -39,7 +39,7 @@ const { nonce } = Astro.locals;
 
     function activate(event) {
       if (event.defaultPrevented || !(event.target instanceof Element)) return;
-      const control = event.target.closest('button, [role="button"], .cover-hit rect, .prose-blog img');
+      const control = event.target.closest('button, [role="button"], .prose-blog img');
       if (!control || control.closest("a, form")) return;
       if (event.type === "keydown" && !control.matches('[role="button"]:not(button)')) return;
       // Nav and Settings can change the same preference in either load order.
