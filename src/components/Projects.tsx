@@ -12,7 +12,6 @@ export function Projects() {
   return (
     <section id="projects" aria-labelledby="projects-heading" className="space-y-5">
       <SectionHeader
-        number="04"
         label="PROJECTS"
         heading={<T k="projects.heading" />}
         meta={<TCount n={projects.length} forms={{ en: ["project", "projects"], ru: ["проект", "проекта", "проектов"] }} />}

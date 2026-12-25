@@ -55,7 +55,6 @@ export function NotFound({ routes }: { routes: KnownRoute[] }) {
         <div className="px-4 py-[10px] border-b border-border">
           <SectionHeader
             level={1}
-            number="!!"
             label="NOT FOUND"
             heading={t("notFound.windowTitle")}
             className="pb-0"

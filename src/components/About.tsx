@@ -8,7 +8,6 @@ export function About() {
   return (
     <section id="about" aria-labelledby="about-heading" className="space-y-5">
       <SectionHeader
-        number="02"
         label="ABOUT"
         heading={<T k="about.heading" />}
         meta="README.md"

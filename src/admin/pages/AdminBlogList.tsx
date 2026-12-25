@@ -20,7 +20,6 @@ export function AdminBlogList() {
   return (
     <div className="px-6 md:px-10 py-8 md:py-10 max-w-[900px]">
       <AdminPageHeader
-        number="02"
         label="BLOG POSTS"
         meta={<>{blogPosts.length} {blogPosts.length === 1 ? "post" : "posts"} in D1</>}
         title="Blog Posts"

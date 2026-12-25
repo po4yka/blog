@@ -18,7 +18,6 @@ export function Links() {
   return (
     <section aria-labelledby="links-heading" className="space-y-5">
       <SectionHeader
-        number="03"
         label="CONTACT"
         heading={<T k="links.heading" />}
         id="links-heading"

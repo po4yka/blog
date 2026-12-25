@@ -29,7 +29,7 @@ test.describe("settings at 375px", () => {
     await page.goto("/settings/");
     await expect(page.locator('astro-island[component-url*="SettingsIsland"]')).not.toHaveAttribute("ssr", { timeout: 10_000 });
     const buttons = page.locator("main [role=group] button");
-    expect(await buttons.count()).toBeGreaterThan(10);
+    expect(await buttons.count()).toBe(12);
     for (const box of await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThanOrEqual(44);
@@ -41,6 +41,15 @@ test.describe("settings at 375px", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   });
 
+  test("every setting leaves a gap between its description and its buttons", async ({ page }) => {
+    await page.goto("/settings/");
+    const gaps = await page.locator("main [role=group]").evaluateAll((groups) =>
+      groups.map((g) => g.getBoundingClientRect().top - g.previousElementSibling!.getBoundingClientRect().bottom),
+    );
+    expect(gaps).toHaveLength(5);
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(8);
+  });
+
   test("reset keeps its label and announces the result in a status line", async ({ page }) => {
     await page.goto("/settings/");
     await expect(page.locator('astro-island[component-url*="SettingsIsland"]')).not.toHaveAttribute("ssr", { timeout: 10_000 });
@@ -48,7 +57,7 @@ test.describe("settings at 375px", () => {
     const box = (await reset.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
     await reset.click();
-    await expect(reset).toHaveText("Reset preferences");
+    await expect(reset).toHaveText("Reset preferences", { useInnerText: true });
     await expect(page.getByRole("status")).toHaveText(/restored/i);
   });
 });

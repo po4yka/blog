@@ -40,7 +40,6 @@ export function ChangelogPage() {
     <div className="space-y-8">
       <SectionHeader
         level={1}
-        number="08"
         label="CHANGELOG"
         heading={t("changelog.heading")}
         meta={latest ? `${t("changelog.latest")} ${latest.version} (${latest.build})` : undefined}

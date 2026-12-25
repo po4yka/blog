@@ -212,7 +212,6 @@ export function ExperiencePage() {
     <div className="space-y-8">
       <SectionHeader
         level={1}
-        number="05"
         label="EXPERIENCE"
         heading={<T k="experience.heading" />}
         meta={<TCount n={roles.length} forms={{ en: ["role", "roles"], ru: ["должность", "должности", "должностей"] }} />}

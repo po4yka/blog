@@ -14,7 +14,6 @@ export function Architecture() {
     <section id="architecture" aria-labelledby="architecture-heading" className="space-y-6 scroll-mt-20">
       <SectionHeader
         id="architecture-heading"
-        number="08"
         label="ARCHITECTURE"
         heading={<T k="architecture.heading" />}
         description={<T k="architecture.description" />}

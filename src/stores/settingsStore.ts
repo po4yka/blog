@@ -1,15 +1,13 @@
 import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist, subscribeWithSelector, type PersistStorage } from "zustand/middleware";
-import { t, defaultLocale, type Locale, type TranslationKey } from "@/lib/i18n";
+import { t, defaultLocale, matchLocale, type Locale, type TranslationKey } from "@/lib/i18n";
 import { applyReducedMotion, onSystemReducedMotionChange } from "@/lib/motion";
 import { applyLocale } from "@/lib/localeDom";
 import { setThemeColor } from "@/lib/themeColors";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type FontSize = "default" | "large" | "compact";
-/** Visual effects: the hero field runs (full), shows as a still (reduced) or is removed (off). Independent of reduceMotion. */
-export type Effects = "full" | "reduced" | "off";
 
 export interface SitePreferences {
   theme: ThemeMode;
@@ -17,9 +15,10 @@ export interface SitePreferences {
   fontSize: FontSize;
   locale: Locale;
   keyboardShortcuts: boolean;
-  gridGuides: boolean;
-  effects: Effects;
 }
+
+/** What localStorage holds: `locale` only after the visitor picks a language. */
+export type StoredPreferences = Omit<SitePreferences, "locale"> & { locale?: Locale };
 
 interface SettingsActions {
   setTheme: (theme: ThemeMode) => void;
@@ -27,12 +26,13 @@ interface SettingsActions {
   setFontSize: (fontSize: FontSize) => void;
   setLocale: (locale: Locale) => void;
   setKeyboardShortcuts: (keyboardShortcuts: boolean) => void;
-  setGridGuides: (gridGuides: boolean) => void;
-  setEffects: (effects: Effects) => void;
   resetPreferences: () => void;
 }
 
-type SettingsStore = SitePreferences & SettingsActions;
+type SettingsStore = SitePreferences & SettingsActions & {
+  /** False while `locale` follows the browser. */
+  localeChosen: boolean;
+};
 
 // Seed reduceMotion from the OS accessibility preference so hand-rolled JS
 // animations (which gate on this flag, not on Motion's own media-query check)
@@ -40,27 +40,30 @@ type SettingsStore = SitePreferences & SettingsActions;
 const systemReduceMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const defaults: SitePreferences = {
+// Until the visitor picks a language, use the browser's. ThemeScript.astro applies the same rule before paint.
+const browserLocale = () => (typeof window === "undefined" ? defaultLocale : matchLocale(window.navigator?.languages ?? []));
+
+const defaults: SitePreferences & { localeChosen: boolean } = {
   theme: "system",
   reduceMotion: systemReduceMotion(),
   fontSize: "default",
-  locale: defaultLocale,
+  locale: browserLocale(),
+  localeChosen: false,
   keyboardShortcuts: true,
-  gridGuides: true,
-  effects: "full",
 };
 
-/** Validate stored fields on every load, including data from the current version. */
-export function migratePreferences(persisted: unknown): SitePreferences {
+/**
+ * Validate stored fields on every load, including data from the current version. Version 5 drops
+ * `gridGuides` and `effects`, and leaves `locale` out until the visitor picks a language.
+ */
+export function migratePreferences(persisted: unknown): StoredPreferences {
   const p = persisted && typeof persisted === "object" ? (persisted as Partial<SitePreferences>) : {};
   return {
     theme: p.theme === "dark" || p.theme === "light" ? p.theme : "system",
-    locale: p.locale === "ru" ? "ru" : "en",
     fontSize: p.fontSize === "large" || p.fontSize === "compact" ? p.fontSize : "default",
-    effects: p.effects === "reduced" || p.effects === "off" ? p.effects : "full",
     reduceMotion: typeof p.reduceMotion === "boolean" ? p.reduceMotion : defaults.reduceMotion,
     keyboardShortcuts: p.keyboardShortcuts !== false,
-    gridGuides: p.gridGuides !== false,
+    ...((p.locale === "en" || p.locale === "ru") && { locale: p.locale }),
   };
 }
 
@@ -69,7 +72,7 @@ function getSystemTheme(): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function applyToDOM(prefs: Pick<SitePreferences, "theme" | "reduceMotion" | "fontSize" | "gridGuides" | "effects">) {
+export function applyToDOM(prefs: Pick<SitePreferences, "theme" | "reduceMotion" | "fontSize">) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
 
@@ -82,13 +85,6 @@ export function applyToDOM(prefs: Pick<SitePreferences, "theme" | "reduceMotion"
 
   const sizes: Record<FontSize, string> = { compact: "15px", default: "16px", large: "17px" };
   root.style.setProperty("--font-size", sizes[prefs.fontSize]);
-
-  if (prefs.gridGuides) delete root.dataset.grid;
-  else root.dataset.grid = "off";
-
-  // No attribute means full; islands read only this attribute, never the store.
-  if (prefs.effects === "full") delete root.dataset.effects;
-  else root.dataset.effects = prefs.effects;
 }
 
 const storageListeners = new Set<() => void>();
@@ -110,7 +106,7 @@ export function useTemporaryPreferences() {
 }
 
 // Access to the storage object itself can throw. Keep Zustand's in-memory state usable.
-const storage: PersistStorage<SitePreferences> = {
+const storage: PersistStorage<StoredPreferences> = {
   getItem(name) {
     if (typeof window === "undefined") return null;
     try {
@@ -146,19 +142,20 @@ export const useSettingsStore = create<SettingsStore>()(
         setTheme: (theme) => set({ theme }),
         setReduceMotion: (reduceMotion) => set({ reduceMotion }),
         setFontSize: (fontSize) => set({ fontSize }),
-        setLocale: (locale) => set({ locale }),
+        setLocale: (locale) => set({ locale, localeChosen: true }),
         setKeyboardShortcuts: (keyboardShortcuts) => set({ keyboardShortcuts }),
-        setGridGuides: (gridGuides) => set({ gridGuides }),
-        setEffects: (effects) => set({ effects }),
         resetPreferences: () => set({ ...defaults }),
       }),
       {
         name: "site_preferences",
         storage,
-        partialize: ({ theme, reduceMotion, fontSize, locale, keyboardShortcuts, gridGuides, effects }) => ({ theme, reduceMotion, fontSize, locale, keyboardShortcuts, gridGuides, effects }),
+        partialize: ({ theme, reduceMotion, fontSize, locale, localeChosen, keyboardShortcuts }): StoredPreferences => ({ theme, reduceMotion, fontSize, keyboardShortcuts, ...(localeChosen && { locale }) }),
         migrate: migratePreferences,
-        merge: (stored, current) => ({ ...current, ...migratePreferences(stored) }),
-        version: 4,
+        merge: (stored, current) => {
+          const prefs = migratePreferences(stored);
+          return { ...current, ...prefs, localeChosen: prefs.locale !== undefined };
+        },
+        version: 5,
       },
     ),
   ),
@@ -184,7 +181,7 @@ if (typeof window !== "undefined") {
 
   // Subscribe to future changes
   useSettingsStore.subscribe(
-    (state) => ({ theme: state.theme, reduceMotion: state.reduceMotion, fontSize: state.fontSize, gridGuides: state.gridGuides, effects: state.effects }),
+    (state) => ({ theme: state.theme, reduceMotion: state.reduceMotion, fontSize: state.fontSize }),
     (prefs) => applyToDOM(prefs),
     { fireImmediately: false },
   );
@@ -194,7 +191,7 @@ if (typeof window !== "undefined") {
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     const state = useSettingsStore.getState();
     if (state.theme === "system") {
-      applyToDOM({ theme: state.theme, reduceMotion: state.reduceMotion, fontSize: state.fontSize, gridGuides: state.gridGuides, effects: state.effects });
+      applyToDOM(state);
     }
   });
 
@@ -204,7 +201,7 @@ if (typeof window !== "undefined") {
 
 /** Convenience hook preserving the original useSettings() API */
 export function useSettings() {
-  const { theme, reduceMotion, fontSize, locale, keyboardShortcuts, gridGuides, effects, setTheme, setReduceMotion, setFontSize, setLocale, setKeyboardShortcuts, setGridGuides, setEffects, resetPreferences } =
+  const { theme, reduceMotion, fontSize, locale, keyboardShortcuts, setTheme, setReduceMotion, setFontSize, setLocale, setKeyboardShortcuts, resetPreferences } =
     useSettingsStore();
 
   const resolvedTheme: "light" | "dark" = theme === "system" ? getSystemTheme() : theme;
@@ -215,16 +212,12 @@ export function useSettings() {
     fontSize,
     locale,
     keyboardShortcuts,
-    gridGuides,
-    effects,
     resolvedTheme,
     setTheme,
     setReduceMotion,
     setFontSize,
     setLocale,
     setKeyboardShortcuts,
-    setGridGuides,
-    setEffects,
     resetPreferences,
   };
 }

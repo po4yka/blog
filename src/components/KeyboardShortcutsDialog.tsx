@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { useLocale } from "@/stores/settingsStore";
 import type { TranslationKey } from "@/lib/i18n";
@@ -41,16 +42,24 @@ function Kbd({ children }: { children: string }) {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Element that opened the palette. Takes focus back when the dialog was opened from a palette row. */
+  opener: HTMLElement | null;
 }
 
-export default function ShortcutsDialog({ open, onOpenChange }: Props) {
+export default function ShortcutsDialog({ open, onOpenChange, opener }: Props) {
   const { t } = useLocale();
+  // The dialog has no Radix trigger, so it returns focus itself. A palette input is gone by then.
+  const [previous] = useState(() => document.activeElement as HTMLElement | null);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className="max-w-md bg-card border border-border"
         aria-describedby={undefined}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          (previous?.isConnected ? previous : opener)?.focus({ preventScroll: true });
+        }}
       >
         <DialogHeader>
           <DialogTitle className="text-sm text-muted-foreground uppercase tracking-widest font-medium">

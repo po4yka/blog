@@ -14,8 +14,8 @@ If a generic design skill or a user-level skill disagrees with `DESIGN.md`, `DES
 | Job | Use | Where |
 |---|---|---|
 | Any flat frame | `Panel` (never hand-write border, radius, background) | `src/components/ui/Panel.tsx`; DESIGN.md section 4, "Primitives" |
-| Section or page heading | `SectionHeader` (`level={1}` on page headers) | `src/components/SectionHeader.tsx`; section 4, "SectionHeader"; numbers in section 9 |
-| Content block with a numbered label | `OperatorPanel` | `src/components/Terminal/windows.tsx`; section 4, "OperatorPanel" |
+| Section or page heading | `SectionHeader` (`level={1}` on page headers) | `src/components/SectionHeader.tsx`; section 4, "SectionHeader"; no section numbers (section 9) |
+| Content block with a label | `OperatorPanel` | `src/components/Terminal/windows.tsx`; section 4, "OperatorPanel" |
 | Compact real-data widget | `PanelShell` | `src/components/Decorations/_helpers.tsx`; section 4, "PanelShell" |
 | Command line that introduces output | `Cmd` | `src/components/Terminal/commands.tsx` |
 | Output of that command | `OutputBlock` | `src/components/Terminal/commands.tsx` |
@@ -27,7 +27,7 @@ If a generic design skill or a user-level skill disagrees with `DESIGN.md`, `DES
 | Project identity mark | Plate (`plateArt`, `ditherField`) | `src/lib/plate.ts`, `src/lib/dither.ts`; section 4, "Project Plates", rule A8 |
 | Blog prose | `.prose-blog` (Piazzolla body only); `.display-serif` on post, blog-index and home post-row titles | `src/styles/prose.css` (`.prose-blog`), `src/styles/theme.css` (`.display-serif`); section 9, "Typography guidance" |
 
-Piazzolla lanes: body text of `.prose-blog`, plus post titles, blog-index titles and the post titles in the home writing rows. Headings inside prose stay Geist Sans. Geist Mono is for code, terminal output and `.label-meta`. Geist Pixel is for decorative counters only.
+Piazzolla lanes: body text of `.prose-blog`, plus post titles, blog-index titles and the post titles in the home writing rows. Headings inside prose stay Geist Sans. Geist Mono is for code, terminal output and `.label-meta`.
 
 `BootBlock` (`OK ·`, `INFO ·`, `WARN ·`) is for real status only, at most 6 lines. It is not filler. If there is no real status, omit the block.
 
@@ -49,6 +49,7 @@ New island: load `add-island` after this skill. New data panel: load `add-data-p
 | `--font-mono` for prose or headings; serif outside blog prose and `.display-serif` titles | Section 9, "Typography guidance" |
 | ASCII art, Matrix or hacker styling, scanlines, cursor-glow, parallax | Section 7 |
 | Generic SaaS card grids | Section 7 |
+| Status bar, section numbers, column guides, registration marks, text scramble, pixel font | Section 7, "Don't"; section 10 |
 | Deleted components (`TrafficLights`, `CpuMonitor`, `FastlaneDeploy`, `BlogStatsPanel`, and others) | Section 10 |
 | Raw duration numbers in new code | Section 9, "Motion guidance" (use `--dur-*` tokens) |
 
@@ -69,8 +70,7 @@ Ports of upstream skills must not bring these back. The site chose the opposite 
 | Upstream rule | Source family | Site decision |
 |---|---|---|
 | Ban tracked uppercase mono labels | Hallmark, taste | `.label-meta` is the metadata voice (section 7, "Do") |
-| Ban `01 /` section numbers and index numbers | Hallmark | Numbered `SectionHeader` is required (section 9) |
-| Ban hairline rules, 1px boxes, registration marks | Hallmark, taste | 1px `--border` and `--rule` are the panel language (sections 4, 5, 6) |
+| Ban hairline rules and 1px boxes | Hallmark, taste | 1px `--border` and `--rule` are the panel language (sections 4, 5, 6) |
 | Ban mono outside code | taste, unslop | Mono is for code, terminal output and `.label-meta` (section 3) |
 | Accent colour ramps, tinted neutrals | better-ui, better-colors, frontend-design | No chromatic accent (section 2, "Emphasis Rule") |
 | Press feedback with `scale(0.97)` | emil-design-eng | `active:opacity-70` only (rule A3) |

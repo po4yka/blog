@@ -101,11 +101,9 @@ export function PrivacyPage() {
     <div className="space-y-8">
       <SectionHeader
         level={1}
-        number="10"
         label="PRIVACY"
         heading={<T k="privacy.heading" />}
         meta={<T k="privacy.lastUpdated" />}
-        marks={false}
       />
 
       {/* Privacy log */}

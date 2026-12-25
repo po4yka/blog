@@ -19,7 +19,7 @@ Before generating anything, read `DESIGN.md` at the repo root. The generated log
 - **No gradients.** Solid fills only. SVG `<linearGradient>` / `<radialGradient>` are forbidden in the logo itself.
 - **No glow / `filter="url(#...)"` drop shadows / `text-shadow` / phosphor / halo.** Flat geometric forms only.
 - **No pill radii.** Any container radius in presentation HTML is exactly `2px`.
-- **Geist typography.** Geist Sans for body + headings, Geist Mono for metadata, Geist Pixel for decorative counters only. Never Inter, never JetBrains Mono.
+- **Geist typography.** Geist Sans for body + headings, Geist Mono for metadata. Never Inter, never JetBrains Mono.
 - **Hairline rules.** Dividers are `1px solid var(--rule)` (not shadows, not thick borders).
 - **Restrained motion.** Press feedback is `active:opacity-70`. Never `scale`, `translate`, `rotate` on hover.
 

@@ -28,7 +28,7 @@ export function AuthShell({
           po4yka.dev
         </a>
         <h1 className="sr-only">Admin {label.toLowerCase()}</h1>
-        <OperatorPanel sectionNumber="00" label={`ADMIN / ${label}`} titleExt={window.location.host} statusLine={status}>
+        <OperatorPanel label={`ADMIN / ${label}`} titleExt={window.location.host} statusLine={status}>
           <div className="font-sans">{children}</div>
         </OperatorPanel>
       </div>

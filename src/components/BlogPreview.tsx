@@ -109,7 +109,6 @@ export function BlogPreview() {
   return (
     <section id="blog-preview" aria-labelledby="blog-heading" className="space-y-5">
       <SectionHeader
-        number="06"
         label="WRITING"
         heading={<T k="blogPreview.heading" />}
         meta={`${totalPosts} POSTS`}

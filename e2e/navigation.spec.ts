@@ -26,38 +26,33 @@ test.describe("navigation", () => {
     });
   }
 
-  test("navigation before hydration shows the new route in the menu and status line", async ({ page }) => {
+  test("navigation before hydration shows the new route in the menu", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
       if (message.type() === "error" && /hydration|React error #418/i.test(message.text())) errors.push(message.text());
     });
     const release = Promise.withResolvers<void>();
-    await page.route(/\/_astro\/(Nav|StatusLine)\.[^/]+\.js$/, async (route) => {
+    await page.route(/\/_astro\/Nav\.[^/]+\.js$/, async (route) => {
       await release.promise;
       await route.continue();
     });
     const nav = page.getByRole("navigation", { name: "Primary" });
     const current = nav.locator('a[aria-current="page"]');
-    const status = page.locator('astro-island[component-url*="/StatusLine."]');
     const pending = page.locator('astro-island[ssr]').filter({ has: page.locator("nav") });
     try {
       await page.goto("/projects", { waitUntil: "domcontentloaded" });
       await expect(pending).toHaveCount(1);
-      await expect(status).toHaveAttribute("ssr", "");
       await nav.getByRole("link", { name: "experience", exact: true }).click();
       await expect(page).toHaveURL("/experience");
-      await expect(current).toHaveText("experience");
-      await expect(status).toContainText("~/experience");
+      await expect(current).toHaveText("experience", { useInnerText: true });
     } finally {
       release.resolve();
     }
     await expect(pending).toHaveCount(0);
-    await expect(status).not.toHaveAttribute("ssr");
     await nav.getByRole("link", { name: "settings", exact: true }).click();
     await expect(page).toHaveURL("/settings");
-    await expect(current).toHaveText("settings");
-    await expect(status).toContainText("~/settings");
+    await expect(current).toHaveText("settings", { useInnerText: true });
     expect(errors).toEqual([]);
   });
 
@@ -67,7 +62,7 @@ test.describe("navigation", () => {
     const current = nav.locator('a[aria-current="page"]');
     await nav.getByRole("link", { name: "settings", exact: true }).click();
     await expect(page).toHaveURL("/settings");
-    await expect(current).toHaveText("settings");
+    await expect(current).toHaveText("settings", { useInnerText: true });
 
     const home = new URL("/", page.url()).href;
     const release = Promise.withResolvers<void>();
@@ -81,12 +76,12 @@ test.describe("navigation", () => {
         nav.getByRole("link", { name: "home", exact: true }).click(),
       ]);
       await expect(page).toHaveURL("/settings");
-      await expect(current).toHaveText("settings");
+      await expect(current).toHaveText("settings", { useInnerText: true });
     } finally {
       release.resolve();
     }
     await expect(page).toHaveURL("/");
-    await expect(current).toHaveText("home");
+    await expect(current).toHaveText("home", { useInnerText: true });
     await expect(page.getByRole("heading", { level: 1, name: "Nikita Pochaev" })).toBeVisible();
   });
 
@@ -150,31 +145,25 @@ test.describe("page transitions", () => {
 
   // Named transition:persist keeps the island node across navigations; Astro passes the new props
   // (an unnamed persist hashes the props, so islands with a `pathname` prop used to remount).
-  test("persisted islands keep their node and take the new route", async ({ page }) => {
+  test("persisted islands keep their node", async ({ page }) => {
     await page.goto("/blog/");
     await page.getByRole("button", { name: "All" }).waitFor({ state: "visible" });
     await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
     await page.evaluate(() => {
       const w = window as unknown as Record<string, Element | null>;
       w.__nav = document.querySelector("nav");
-      w.__status = document.querySelector("astro-island[component-url*='StatusLine']");
       w.__footer = document.querySelector("footer");
     });
-    const href = (await listRow(page).getAttribute("href")) ?? "";
     await listRow(page).click();
     await expect(page.locator("article > header > h1")).toBeVisible();
     const same = await page.evaluate(() => {
       const w = window as unknown as Record<string, Element | null>;
       return {
         nav: w.__nav === document.querySelector("nav"),
-        status: w.__status === document.querySelector("astro-island[component-url*='StatusLine']"),
         footer: w.__footer === document.querySelector("footer"),
       };
     });
-    expect(same).toEqual({ nav: true, status: true, footer: true });
-    // The kept StatusLine shows the new path, so the props did reach it.
-    const path = href.replace(/\/$/, "");
-    await expect(page.locator("astro-island[component-url*='StatusLine']")).toContainText(path.split("/").pop() ?? "");
+    expect(same).toEqual({ nav: true, footer: true });
   });
 
   test("view-transition-name is unique on both blog lists", async ({ page }) => {

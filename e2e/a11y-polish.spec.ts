@@ -68,3 +68,46 @@ test("gg top jumps without smooth scrolling under reduced motion", async ({ page
   const calls = await page.evaluate(() => (window as unknown as { __calls: { behavior?: string }[] }).__calls);
   expect(calls.at(-1)?.behavior).toBe("auto");
 });
+
+test.describe("at 375px", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("copying a command announces it in one shared live region", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/projects/");
+    const cmd = page.locator('[role="button"]:has([data-cmd-text])').first();
+    await expect(cmd).toHaveCount(1);
+    await expect(cmd.locator("xpath=ancestor::astro-island")).not.toHaveAttribute("ssr", { timeout: 10_000 });
+    await cmd.scrollIntoViewIfNeeded();
+    await cmd.click();
+    await expect(page.locator("#sr-announcer")).toHaveText("Command copied");
+    await cmd.click();
+    await expect(page.locator("#sr-announcer")).toHaveCount(1);
+  });
+
+  test("the contents bar sits on the bottom edge of a post, and the page end clears it", async ({ page }) => {
+    await page.goto("/blog/rag-breaks-earlier-than-people-think/");
+    const bar = page.locator(".mobile-toc-bar");
+    await expect(bar).toBeVisible();
+    const m = await bar.evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      bottom: window.innerHeight - el.getBoundingClientRect().bottom,
+      clearance: parseFloat(getComputedStyle(document.body).paddingBottom),
+    }));
+    expect(m.bottom).toBe(0);
+    expect(m.clearance).toBeGreaterThanOrEqual(Math.floor(m.height));
+  });
+
+  test("no bar takes the bottom edge on a page without contents", async ({ page }) => {
+    await page.goto("/projects/");
+    await expect(page.locator("astro-island[ssr][client=idle]")).toHaveCount(0);
+    expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px");
+    const fixed = await page.evaluate(() =>
+      [...document.querySelectorAll("body *")].filter((el) => {
+        const cs = getComputedStyle(el);
+        return cs.position === "fixed" && cs.display !== "none" && el.getBoundingClientRect().height > 1 && el.getBoundingClientRect().bottom >= window.innerHeight;
+      }).length,
+    );
+    expect(fixed).toBe(0);
+  });
+});

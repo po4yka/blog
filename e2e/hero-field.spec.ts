@@ -89,16 +89,6 @@ test.describe("hero field", () => {
     await expect(pauseButton(page)).toBeHidden();
   });
 
-  test("effects reduced draws one still frame", async ({ page }) => {
-    await setPrefs(page, { effects: "reduced" });
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("data-effects", "reduced");
-    await expect(page.locator(".hero-zone")).toHaveAttribute("data-field-mode", "still");
-    const a = await canvasHash(page);
-    await page.waitForTimeout(500);
-    expect(await canvasHash(page)).toBe(a);
-  });
-
   test("saveData keeps the poster and never creates the canvas", async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
     await page.goto("/");
@@ -109,30 +99,6 @@ test.describe("hero field", () => {
     // A canvas that was never sized keeps the 300x150 default.
     expect(await page.locator(".hero-field canvas").evaluate((c: HTMLCanvasElement) => c.width)).toBe(300);
     await expect(pauseButton(page)).toBeHidden();
-  });
-
-  test("effects off removes the field, the poster and the caption row", async ({ page }) => {
-    await setPrefs(page, { effects: "off" });
-    await page.goto("/");
-    await page.waitForTimeout(500);
-    expect(await page.locator(".hero-field canvas").evaluate((c: HTMLCanvasElement) => c.width)).toBe(300);
-    await expect(page.locator(".hero-field")).toBeHidden();
-    await expect(page.locator(".hero-field-poster")).toBeHidden();
-    await expect(page.locator(".hero-field-row")).toBeHidden();
-    await expect(page.locator("h1#hero-heading")).toBeVisible();
-  });
-
-  test("the effects setting changes from Settings and persists", async ({ page }) => {
-    await page.goto("/settings");
-    await expect(page.locator('astro-island[component-url*="SettingsIsland"]')).not.toHaveAttribute("ssr", { timeout: 10_000 });
-    const group = page.getByRole("group", { name: "effects" });
-    await group.getByRole("button", { name: "off" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-effects", "off");
-    const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
-    expect(stored.state.effects).toBe("off");
-    expect(stored.version).toBe(4);
-    await group.getByRole("button", { name: "full" }).click();
-    await expect(page.locator("html")).not.toHaveAttribute("data-effects", /.*/);
   });
 
   test("the layout does not move when the canvas takes over", async ({ page }) => {

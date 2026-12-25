@@ -4,7 +4,7 @@ import { switchTheme, centerOf, targetTheme } from "./themeTransition";
 import { scrollBehavior } from "./motion";
 import { blogIndexPath } from "./blog/paths";
 
-// The nav, status bar and lazy dialogs hydrate independently. Keep the requested
+// The nav and the lazy dialogs hydrate independently. Keep the requested
 // dialog here so the last open, toggle or Escape also works before the host mounts.
 export const useShortcutDialog = create<{
   active: "help" | "palette" | null;

@@ -222,10 +222,10 @@ describe("design rules (DESIGN.md)", () => {
     expectNone(hits);
   });
 
-  it("Fonts: font-family uses Geist, Geist Mono, Geist Pixel, Piazzolla or the --font-* stacks (DESIGN.md: Typography)", () => {
+  it("Fonts: font-family uses Geist, Geist Mono, Piazzolla or the --font-* stacks (DESIGN.md: Typography)", () => {
     const okFamily = new RegExp(
       "^(?:var\\(--font-[\\w-]+\\)|inherit|unset|initial|" +
-        "(?:Geist|Geist Mono|Geist Pixel|Piazzolla|Geist Variable|Geist Mono Variable|Piazzolla Variable|" +
+        "(?:Geist|Geist Mono|Piazzolla|Geist Variable|Geist Mono Variable|Piazzolla Variable|" +
         "Geist Fallback|Geist Mono Fallback|Piazzolla Fallback)|" +
         // Fallbacks listed in the --font-serif and --font-mono stacks in DESIGN.md.
         "Georgia|Iowan Old Style|Charter|Times New Roman|serif|sans-serif|monospace|ui-monospace|ui-sans-serif|system-ui|" +

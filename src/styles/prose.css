@@ -102,15 +102,10 @@
   }
 }
 
-/* Clearance for the fixed mobile TOC bar (below lg) at the true end of the page, footer included; md+ also clears the 28px StatusLine. */
+/* Clearance for the fixed mobile TOC bar (below lg) at the true end of the page, footer included. */
 @media (max-width: 1023.98px) {
   body:has(.mobile-toc-bar) {
     padding-bottom: calc(2.75rem + env(safe-area-inset-bottom));
-  }
-}
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  body:has(.mobile-toc-bar) {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
   }
 }
 

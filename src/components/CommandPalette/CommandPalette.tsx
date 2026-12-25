@@ -27,7 +27,7 @@ const PAGES: { key: TranslationKey; target: string }[] = [
 const THEMES = ["dark", "light", "system"] as const;
 const MAX_SECTIONS = 40;
 
-/** Every row is a real entry: a route, a generated post or project, a theme or locale, the email, or a heading on this page. */
+/** Every row is a real entry: a route, a generated post or project, a theme or locale, the email, the shortcuts dialog, or a heading on this page. */
 function buildItems(t: Translate, locale: Locale): PaletteItem[] {
   const items: PaletteItem[] = [];
   for (const p of PAGES) {
@@ -66,6 +66,7 @@ function buildItems(t: Translate, locale: Locale): PaletteItem[] {
     items.push({ id: `lang-${l}`, group: "actions", title: `${t("palette.language")}: ${l.toUpperCase()}`, command: `lang ${l}` });
   }
   items.push({ id: "copy-email", group: "actions", title: t("palette.copyEmail"), command: "copy email", meta: CONTACT_EMAIL });
+  items.push({ id: "shortcuts", group: "actions", title: t("shortcuts.title"), command: "shortcuts", keywords: ["keyboard", "hotkeys"] });
 
   for (const id of getSectionIds().slice(0, MAX_SECTIONS)) {
     const text = document.getElementById(id)?.innerText?.replace(/\s+/g, " ").trim();

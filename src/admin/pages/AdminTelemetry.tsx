@@ -52,7 +52,6 @@ export function AdminTelemetry() {
   return (
     <div className="px-6 md:px-10 py-8 md:py-10 max-w-[1000px]">
       <AdminPageHeader
-        number="05"
         label="TELEMETRY"
         meta={generated ? `GENERATED ${generated} · CACHED 5 MIN` : undefined}
         title="Telemetry"

@@ -25,9 +25,14 @@ export function KeyboardShortcuts() {
   }, []);
 
   return (
-    <Suspense fallback={null}>
-      {active === "help" && <ShortcutsDialog open onOpenChange={closeShortcutDialog} />}
-      {opener && <CommandPalette open={active === "palette"} onOpenChange={closeShortcutDialog} opener={opener} />}
-    </Suspense>
+    <>
+      {/* Two boundaries: the palette opens the help dialog, whose chunk may still load while the palette fades out. */}
+      <Suspense fallback={null}>
+        {active === "help" && <ShortcutsDialog open onOpenChange={closeShortcutDialog} opener={opener} />}
+      </Suspense>
+      <Suspense fallback={null}>
+        {opener && <CommandPalette open={active === "palette"} onOpenChange={closeShortcutDialog} opener={opener} />}
+      </Suspense>
+    </>
   );
 }

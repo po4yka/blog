@@ -2,18 +2,16 @@ import type { ReactNode } from "react";
 import { DrawnRule } from "@/components/Terminal/windows";
 
 /**
- * Admin page header in the SectionHeader voice: `NN / LABEL` meta row, the h1,
+ * Admin page header in the SectionHeader voice: a label and meta row, the h1,
  * an optional description and actions, then a hairline that draws on load.
  */
 export function AdminPageHeader({
-  number,
   label,
   meta,
   title,
   description,
   actions,
 }: {
-  number: string;
   label: string;
   meta?: ReactNode;
   title: string;
@@ -23,11 +21,7 @@ export function AdminPageHeader({
   return (
     <header className="relative mb-8 pb-5">
       <div className="flex items-baseline justify-between gap-4 mb-3">
-        <span className="label-meta min-w-0 truncate">
-          <span className="text-foreground">{number}</span>
-          <span className="text-muted-foreground-dim"> / </span>
-          {label}
-        </span>
+        <span className="label-meta min-w-0 truncate">{label}</span>
         {meta && (
           <span className="shrink-0 font-mono text-muted-foreground-dim" style={{ fontSize: 11, letterSpacing: "0.04em" }}>
             {meta}

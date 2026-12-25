@@ -176,7 +176,6 @@ export function ProjectsPage() {
     <div className="space-y-8">
       <SectionHeader
         level={1}
-        number="04"
         label="PROJECTS"
         heading={<T k="projects.pageHeading" />}
         meta={`${projects.length} ${t("projectsPage.entries")}`}

@@ -8,7 +8,6 @@ export function AdminExperience() {
   return (
     <div className="px-6 md:px-10 py-8 md:py-10 max-w-[900px]">
       <AdminPageHeader
-        number="04"
         label="EXPERIENCE"
         meta={<>{roles.length} {roles.length === 1 ? "role" : "roles"} in D1</>}
         title="Experience"

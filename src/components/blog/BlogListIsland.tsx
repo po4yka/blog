@@ -43,7 +43,6 @@ function BlogList({ posts, categories }: BlogListIslandProps) {
     <div className="space-y-12 md:space-y-14">
       <SectionHeader
         level={1}
-        number="07"
         label="WRITING"
         heading={t("blog.heading")}
         meta={pluralize(posts.length, locale, POST_FORMS)}
