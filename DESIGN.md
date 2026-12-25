@@ -324,7 +324,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 ### Decode
 
 - `src/lib/decode.ts`, one delegated observer started from `MainLayout.astro`. An element with `data-decode` swaps its letters and digits for mono Latin glyphs and settles left to right over `--dur-slow` (420 ms), once when it first enters the viewport and again when its value changes. Inline script, 1015 B gzip (budget 1 KB)
-- Only monospace values decode (a runtime check skips anything else): a same-length scramble then has the same width, so nothing is pinned and no layout changes. Used on the hero field caption numbers, on the build panel (date, hash, Astro version, counts), the release tag, the post cover section numbers and the plate captions. Not on prose, not on locale-dependent text React re-renders, never on SectionHeader numbers
+- Only monospace values decode (a runtime check skips anything else): a same-length scramble then has the same width, so nothing is pinned and no layout changes. Used on the hero field caption numbers, on the build panel (date, hash, Astro version, counts), the release tag and the plate captions. Not on prose, not on locale-dependent text React re-renders, never on SectionHeader numbers
 - `data-decode="hover"` also decodes when the pointer enters the element's `.group` row or keyboard focus lands inside it, in step with the plate dissolve (`.group:focus-within`)
 - The final text is in the server HTML; during a decode the element has `role="img"` and an `aria-label` with the final text. Frames write into the existing text node. React hydrates an island asynchronously, so an island never renders `data-decode` on the server: it adds the attribute after it mounts (`useClientValue`), and the observer picks it up then, so React never sees a scrambled frame
 - Off under `data-motion="reduce"` and when `data-effects` is not `full`
@@ -342,34 +342,29 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - On posts with a table of contents the MobileToc bar owns the bottom edge: the status bar is `display: none` there, and an open sheet closes as soon as the TOC bar appears (a MutationObserver on `documentElement`, which survives page swaps)
 - The command line's copy action is announced through one shared, visually hidden live region ("Command copied")
 
-### Post Covers
+### Post Header and Footer
 
-- Component: the `figure` at the end of `PostHeader` (`src/components/blog/PostHeader.tsx`), after the `h1`, its `time`, the tags and the "also available as" line, full prose width at a 9.2:1 ratio (4 CSS px per cell at the 46rem header width). The art is `aria-hidden`; the caption and the section numbers are real text
-- Source: `CoverArt` (`src/components/blog/CoverArt.tsx`) renders `coverArt` from `src/lib/cover.ts` as an inline SVG in the server HTML: a 184x20 1-bit minimap, one group per block, its pixels split by Bayer rank and its rule or frame as one stroke. `coverPixels` gives the same pixels as a raster for the OG card
-- Seed (rule A8): the post's outline, read from its MDX by `articleOutline` in `scripts/generate-blog-data.ts` and stored as `outline` in `blogData.ts` (tokens such as `h2 p38 f14 c6`). The x axis is reading order. Each block takes columns in proportion to its estimated rendered height in lines (prose and lists from their word count, code from its line count, a figure 14 lines), at least 3 columns, with one paper column between blocks
-- Marks: an h2 is a full-height 1-column rule, an h3 a shorter one, deeper headings match the content height; prose is a light ordered dither, code a dense one, a list rows of dots, a figure an empty frame. One cover per language, like the OG images
-- Each visible section number links to its heading. Below `sm` the numbers wrap in separate 44 × 44 px targets. At wider sizes align the numbers to the cover columns. Omit a number within 12 columns of its predecessor and keep its rule.
-- Caption: `cover: <words>, <sections>, <figures>, <code blocks>` in `.label-meta`, with localized plurals; a kind the post does not have is left out
-- Colour: strokes in `currentColor` at `var(--foreground)` 60%
-- Print-in (once, on load): rules draw top to bottom (`cover-stroke`, `--dur-base`, `--ease-step-8`), frames trace round 160 ms later, then the dither appears rank by rank, sparse pixels first (`dither-in`, 30 ms per rank), each block delayed by its position, so the cover prints in reading order in about 900 ms. Dense code settles last. A post opened from the blog list does not print again (`html[data-cover-arrived]`)
-- Reading progress (`useCoverMap`, rule A2): the read part keeps full ink and the rest falls to 35% once the reading line passes the top of the content. The position is linear inside each section, between the h2 anchors, so it matches the cover columns. A JS-written custom property, not a scroll animation, so it also works under reduced motion
-- Hover and focus (rule A3): pointing at a section on the cover, or focusing or hovering its number, dims the other blocks to 30% and swaps the caption by opacity for `§<n> <heading> · <figures>, <code blocks>`. A click on a section goes to its heading, a click on a frame to its figure. Figures link only when the page has exactly as many figures as the outline. The art is a pointer enhancement: the keyboard and screen reader path is the numbers (a `nav` named "Sections on the cover", each link padded to a 44 px hit area) and the TOC
-- TOC map: on `lg` and up the sticky TOC shows the same cover turned to run top to bottom (2 px a cell, 40 px wide) beside the list. It follows reading progress, and the frame of the figure in the middle band of the viewport fills at 40%
-- Blog list strip: each `/blog` row shows the cover at the header width, 46rem (4 px a cell and 736 px at the 16px root; the row width on phones), so the strip is the row's image and the morph into the header cover keeps its size. At rest only ranks 0 and 1 show; on row hover or focus the later ranks dissolve in, 40 ms per rank. Under `(hover: none)` the strip and the plates show full density at rest. The strip and the header cover share `view-transition-name: post-cover-<slug>`, so opening a post morphs the strip into the header cover (`--dur-base`, rule A1)
-- Home rows: the first `06 / WRITING` row on the home page (the newest post) shows the same strip under its title. Only one row has it, so the section holds one signature (rule A11). It has no `view-transition-name` (only the `/blog` list marks the cover as arrived)
-- OG card: the same pixels, in the meta grey, as a 992px band between the title and the footer row of `public/og/<lang>-<slug>.png`
-- Budget: no new JS on the list; on the post page the hover state and `useCoverMap` (one scroll listener throttled to a frame, one IntersectionObserver)
+- The text comes first: the first paragraph starts on the first screen, above the fixed contents bar, at 375x812 and in the top three quarters of the screen at 1280x900 (`e2e/blog.spec.ts`)
+- Header (`src/components/blog/PostHeader.tsx`): the `h1`, then one `.label-meta` line with the publication date, the updated date when it differs, and the reading time. No links, no image and no other metadata
+- Footer (`src/components/blog/PostFooter.tsx`): the category and the tags (links to the filtered list), the "also available as" links (Markdown, RSS, `llms-full.txt`), the author, the copy buttons and the related posts
+
+### Post OG Card
+
+- `scripts/generate-og-images.ts` renders `public/og/<lang>-<slug>.png` at 1200x630: `Writing` and `po4yka.dev` in the top row, the post title at 68px, and the author and the publication date (in the language of the post) in the bottom row. No image
 
 ### Tags / Platform Badges
 
 Two styles, both flat with a `2px` radius (never pill-shaped):
 
-- **Status tag** — the `Tag` primitive (`src/components/Terminal/ui.tsx`): transparent, `1px solid var(--border)`, Geist Mono 11px (`text-xs`) uppercase, tracking 0.08em, `--muted-foreground`. The `highlight` variant uses `--emphasis` text and a `var(--foreground)` border. Use it for states and types: `FEATURED`, `NEW`, changelog types (`feat`, `fix`, `perf`; `highlight` marks a breaking change)
+- **Status tag** — the `Tag` primitive (`src/components/Terminal/ui.tsx`): transparent, `1px solid var(--border)`, Geist Mono 11px (`text-xs`) uppercase, tracking 0.08em, `--muted-foreground`. The `highlight` variant uses `--emphasis` text and a `var(--foreground)` border. Use it for states and types: `NEW`, changelog types (`feat`, `fix`, `perf`; `highlight` marks a breaking change)
 - **Tech chip** — `var(--muted)` fill, `--muted-foreground` text, no border, Geist Sans 11px (`text-xs` on `/projects` and `/experience`, `text-label` in the home Experience list; both tokens are 11px). Use it for stack and skill lists
 - Use both sparingly. The Tag primitive has no hover state; the `/experience` tech chips shift to `--foreground` text on hover and draw their connector lines (see `draw-line`)
 
 ### Blog List Items
 
+- Content: title, date, the whole summary, category and reading time on `/blog` (`PostRow`); date, title and the whole summary on the home page (`BlogPreview`). Do not cut a summary. Do not show an index number, an image or a `FEATURED` tag
+- `/blog` and `/blog/ru` link the RSS feed in their language above the list
+- The category filter and the tag list show from `MIN_POSTS_FOR_FILTERS` posts (6, `src/lib/blog/filter.ts`). Links with `?category=` and `?tag=` filter the list at any count. Each filter from a link shows as a chip with a clear button
 - Hover interaction: underline appears via `clip-path: inset(0 100% 0 0)` → `inset(0 0 0 0)`
 - Underline: a 2px `var(--foreground)` line at 0.85 opacity
 - Transition: `clip-path` over 0.35s with `--ease-step-8` (stepped)
@@ -467,7 +462,7 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 - Use IBM 3270-style field codes (`[01] KEY ......: value`) in InfoTable for dense data display
 - Use `.label-meta` (mono 11px uppercase letter-spaced) for all metadata strips and the section label after the number (the number itself is Geist Pixel, rule A10)
 - Use `font-variant-numeric: tabular-nums` on all numeric data
-- Seed generative art from real inputs only and print the seed in its caption (rule A8): the first platform and the slug for project plates (the caption prints the slug; its hash picks the pixels); the outline of the post (its headings, prose, lists, code and figures in reading order) for post covers. Allowed seeds are build-time `git log` day counts, GitHub public events, `projects.json` fields, and a post's slug, word count, block structure and publish date
+- Seed generative art from real inputs only and print the seed in its caption (rule A8): the first platform and the slug for project plates (the caption prints the slug; its hash picks the pixels). Allowed seeds are build-time `git log` day counts, GitHub public events and `projects.json` fields. Blog posts have no generative art
 
 ### Don't
 - No chromatic accent colors — no purple, no teal, no amber as accent
@@ -628,9 +623,7 @@ Permitted:
 - Pointer response (rule A6): the pointer displaces the hero field's dither only, on fine pointers, while the field is live; nothing else follows the cursor
 - Decode (`src/lib/decode.ts`): monospace values settle from glyphs to their final text over `--dur-slow`, once on entering the viewport and again when the value changes (see "Decode")
 - `arch-draw` keyframe on the architecture diagram flows (`.arch-flow`): a scroll-linked `stroke-dashoffset` draw under rule A2, finished by default
-- Post cover print-in: the `cover-stroke` and `dither-in` keyframes, once on load (see "Post Covers")
-- Dither dissolve on row hover or focus: the late Bayer ranks of a plate or a blog list strip appear 40 ms apart, by opacity
-- Reading progress on the post cover and the TOC map (rule A2), and the list-to-post cover morph (rule A1)
+- Dither dissolve on row hover or focus: the late Bayer ranks of a plate appear 40 ms apart, by opacity
 - `cell-in` keyframe on the activity heatmap cells (`ActivityCalendar`): a one-shot `--dur-fast` opacity fade after the data arrives, delayed 20 ms per week column. The hero sparkline path draws once with `rule-draw`
 - `progress-rail` keyframe on the blog reading progress rail (`src/styles/scroll.css`, rule A2)
 - `theme-wipe` keyframe for the circular theme change (`src/styles/transitions.css`)
@@ -706,6 +699,8 @@ The following components were removed during the Swiss refactor and its follow-u
 | `AnimatedNumber` (+ `_animatedNumber.utils`) | Phase 12.4 | Count-up from 0; the static HTML showed 0 and count-ups are not a permitted motion class |
 | `BlogStats` category bar chart and count summary | Phase 12.4 | A scaleX bar-grow animation outside rule A1, under an invented `wc -l` line; the tag filter stays |
 | `BlogStatsPanel` | _editorial pass_ | Statistics about the site itself (post counts, minutes of reading) under a two-post blog: self-referential, and it emphasised how little was there |
+| Post covers (`CoverArt`, `useCoverMap`, `src/lib/cover.ts`, the `outline` field, the `post-cover` view transition, the OG card band) | _text-first pass_ | The strip repeated the table of contents, showed twice on one desktop screen, and pushed the article text below the first screen of a phone |
+| `ls posts` line, `FEATURED` tag and index numbers on blog rows | _text-first pass_ | Decoration around a two-post list |
 
 Real-data equivalents that cover every functional use-case:
 

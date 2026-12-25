@@ -53,14 +53,17 @@ test.describe("React island hydration", () => {
   test("blog list island becomes interactive", async ({ page }) => {
     const errors = setupConsoleCapture(page);
 
-    await page.goto("/blog");
+    await page.goto("/blog?tag=RAG");
     await page.waitForLoadState("networkidle");
 
-    // Category filter buttons should be clickable after hydration
-    const allBtn = page.getByRole("button", { name: "All" });
-    await expect(allBtn).toBeVisible();
-    // Clicking "All" should work without errors (verifies island hydration)
-    await allBtn.click();
+    // The filter of the link applies, and clearing it brings every post back.
+    const rows = page.locator("main li h2");
+    const clear = page.getByRole("button", { name: "Clear filter: #RAG" });
+    await expect(clear).toBeVisible();
+    const tagged = await rows.count();
+    await clear.click();
+    await expect(clear).toHaveCount(0);
+    expect(await rows.count()).toBeGreaterThan(tagged);
 
     expectNoHydrationErrors(errors);
   });

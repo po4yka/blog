@@ -1,17 +1,24 @@
 import { useLocale } from "@/stores/settingsStore";
 import { blogUrl, type Locale } from "@/lib/i18n";
-import { categoryLabel, pickRelated, postDate } from "@/lib/blog/format";
+import { alsoAsLinks, categoryLabel, pickRelated, postDate } from "@/lib/blog/format";
 import { CopyLinkButton, CopyMarkdownButton } from "./CopyButtons";
-import type { RelatedPost } from "./types";
+import type { PostMeta, RelatedPost } from "./types";
 
-// Footer — author micro-block + related posts
+const FILTER_LINK_CLASS =
+  "hit-44 inline-flex items-center text-muted-foreground hover:text-foreground transition-colors duration-150 no-underline";
+
+// Footer — category, tags and machine-readable twins, author micro-block, related posts
 export function PostFooter({
+  post,
   slug,
   lang,
+  listHref,
   related,
 }: {
+  post: PostMeta;
   slug: string;
   lang: Locale;
+  listHref: string;
   related?: RelatedPost[];
 }) {
   const { t } = useLocale();
@@ -19,6 +26,37 @@ export function PostFooter({
 
   return (
     <div className="mt-8 pt-4 border-t border-border space-y-6" style={{ maxWidth: "46rem" }}>
+      <div className="space-y-4">
+        <div className="label-meta text-muted-foreground-dim">
+          {t("blogPost.category")}{" "}
+          <a href={`${listHref}?category=${encodeURIComponent(post.category)}`} className={FILTER_LINK_CLASS}>
+            {categoryLabel(post.category, lang)}
+          </a>
+        </div>
+        <ul
+          role="list"
+          aria-label={t("blogPost.tags")}
+          className="flex flex-wrap items-center gap-x-3 gap-y-4 sm:gap-y-3 list-none m-0 p-0"
+        >
+          {post.tags.map((tag) => (
+            <li key={tag} role="listitem">
+              <a href={`${listHref}?tag=${encodeURIComponent(tag)}`} className={`${FILTER_LINK_CLASS} font-mono text-label`}>
+                #{tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+        {/* Machine-readable twins of this post, for coding agents and feed readers. */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-4 sm:gap-y-1 label-meta text-muted-foreground-dim">
+          <span>{t("blogPost.alsoAs")}</span>
+          {alsoAsLinks(slug, lang).map((f) => (
+            <a key={f.label} href={f.href} className={`${FILTER_LINK_CLASS} hover:underline underline-offset-4`}>
+              {f.label}
+            </a>
+          ))}
+        </div>
+      </div>
+
       {/* Author row */}
       <div className="space-y-2">
         <div className="font-sans text-[0.9375rem] leading-snug">
