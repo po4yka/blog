@@ -281,18 +281,21 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 
 ### Changelog Filter
 
-- Component: `ChangelogIsland.tsx` (`/changelog`), a `role="group"` of toggle buttons (`aria-pressed`) above the release list: `all`, `feat`, `fix`, `perf`, each with its real entry count from `changelog.ts`
-- Buttons follow the Settings toggles: 2px radius, 1px `var(--border)` and `var(--muted)` when pressed, a transparent border otherwise, 44px tall below `sm`
-- A filter hides entries of other types and any release left with none. A `label-meta` line (`N / total entries shown`, `aria-live="polite"`) reports the result
-- The default is `all`, on the server and on hydration, so the static HTML holds every entry
+- Page order on `/changelog`: header (`ChangelogHeader.tsx`, server-only), build facts (`BuildStats.tsx`, server-only), the filter and releases (`ChangelogIsland.tsx`), the architecture diagram. The build facts are one strip from `md` and one row per fact on phones. Their last item links to `#architecture`, so a visitor reaches the diagram without a scroll past the releases
+- Releases: the newest ones are open. `splitReleases` (`src/lib/changelogGroups.ts`) takes whole releases until they hold at least 12 entries. All older releases go into one native `<details>` per calendar month, closed by default. The summary shows the month and the real counts of releases and entries
+- Use native `<details>` only. The browser then opens a group for find-in-page, for a link to a release inside it, and on a page without JavaScript. Each release has its version as its `id`, and the version text links to it (`/changelog#2026.03.27`). A small effect in the island opens the group in a browser that does not do it for a link
+- Filter: a `role="group"` of toggle buttons (`aria-pressed`) above the releases: `all`, `feat`, `fix`, `perf`, each with its real entry count from `changelog.ts`
+- Buttons follow the Settings toggles: 2px radius, 1px `var(--border)` and `var(--muted)` when pressed, a transparent border otherwise, 44px tall below `md`
+- A filter hides entries of other types and any release or month left with none. It opens every month that has a match, and the counts in the summaries follow it. `all` closes the months again. A `label-meta` line (`N / total entries`, `aria-live="polite"`) reports the result
+- The default is `all`, on the server and on hydration, so the static HTML holds every entry, also inside the closed groups
 
 ### Architecture Diagram
 
-- Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `08 / ARCHITECTURE`
+- Component: `src/components/Architecture.tsx`, server-only (no client directive), static HTML at the end of `/changelog` (the page about the site itself), section `08 / ARCHITECTURE`, anchor `#architecture`. The build facts at the top of the page and the site footer link to the anchor
 - Content: one inline SVG of the real request paths: browser, the Cloudflare edge route `po4yka.dev/*`, static assets (`.cloudflare/output`), the Worker `po4yka-blog`, `caches.default`, `api.github.com` and D1 `blog-db` (`env.DB`). Three numbered flows: a prerendered page, `/api/github/*` through the cache to GitHub on a miss, and `/admin/*` plus `/api/admin/*` through `withAdmin()` to D1. Every label names code in `cloudflare.config.ts`, `astro.config.mjs`, `src/lib/cf-cache.ts`, `src/pages/api/github/*` or `src/lib/admin-handler.ts`
 - No latency, throughput or uptime numbers: the site has no source for them. The only number is `CACHE_TTL_S`, read from the routes
 - Text: the SVG is `role="img"` with a summary label; the figcaption is a real, bilingual numbered list (`T`), one item per flow
-- Style: 1px `var(--border)` boxes with square corners, the edge as a dashed frame, flows in `currentColor` at 1.5px, labels in Geist Mono 11px
+- Style: 1px `var(--border)` boxes with square corners, the edge as a dashed frame, flows in `currentColor` at 1.5px, labels in Geist Mono 11px. On phones the diagram scrolls sideways at 1:1, so the labels stay 11px. The numbered list and the scroll hint are 14px
 - Motion: the flows draw in order as the diagram scrolls into view (`arch-draw`, `src/styles/scroll.css`, rule A2). The default and reduced-motion state is fully drawn
 - Budget: 0 KB JS, the SVG under 4 KB
 
