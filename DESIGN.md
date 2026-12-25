@@ -371,7 +371,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 Two styles, both flat with a `2px` radius (never pill-shaped):
 
 - **Status tag** — the `Tag` primitive (`src/components/Terminal/ui.tsx`): transparent, `1px solid var(--border)`, Geist Mono 11px (`text-xs`) uppercase, tracking 0.08em, `--muted-foreground`. The `highlight` variant uses `--emphasis` text and a `var(--foreground)` border. Use it for states and types: `NEW`, changelog types (`feat`, `fix`, `perf`; `highlight` marks a breaking change)
-- **Tech chip** — `var(--muted)` fill, `--muted-foreground` text, no border, Geist Sans: 13px (`text-mono`) on `/experience`, 11px (`text-xs`) on `/projects`. Use it for stack and skill lists
+- **Tech chip** — `var(--muted)` fill, `--muted-foreground` text, no border, Geist Sans 13px (`text-mono`). Use it for the stack of a role on `/experience`
 - Use both sparingly. The Tag primitive has no hover state; the `/experience` tech chips shift to `--foreground` text on hover and draw their connector lines (see `draw-line`)
 
 ### Blog List Items
