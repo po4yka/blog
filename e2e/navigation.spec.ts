@@ -9,7 +9,7 @@ test.describe("navigation", () => {
     ["/blog", "projects", "/projects", "Projects — Nikita Pochaev"],
     ["/projects", "experience", "/experience", "Experience — Nikita Pochaev"],
     ["/experience", "settings", "/settings", "Settings — Nikita Pochaev"],
-    ["/settings", "home", "/", "Nikita Pochaev — AI Engineer & Senior Mobile Developer"],
+    ["/settings", "home", "/", "Nikita Pochaev — AI Engineer & Senior Android Developer"],
   ] as const) {
     test(`primary link from ${from} to ${to}`, async ({ page }) => {
       await page.goto(from, { waitUntil: "domcontentloaded" });
