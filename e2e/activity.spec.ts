@@ -14,16 +14,16 @@ async function mockGitHub(page: Page) {
 
 test.describe("activity heatmap", () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  // The calendar left the home page and comes back on /projects in its own change.
-  test.fixme();
 
   test("every day is reachable by keyboard, with a readout and a hidden table", async ({ page }) => {
     await mockGitHub(page);
-    await page.goto("/projects");
+    await page.goto("/projects/");
     const section = page.locator('[data-section-name="activity-calendar"]');
     await section.scrollIntoViewIfNeeded();
     await expect(section).toContainText("GitHub contributions");
     await expect(section).toContainText("5 CONTRIBUTIONS · 3 DAYS ACTIVE");
+    // The legend prints the counts behind each shade, and only the shades in use.
+    await expect(section.locator("[data-legend] > span")).toHaveText(["Per day", "0", "1", "3"]);
 
     const grid = section.getByRole("group", { name: /Activity calendar/ });
     // The year scrolls inside the panel, starting at today.
@@ -53,7 +53,7 @@ test.describe("activity heatmap", () => {
 
   test("a failed fetch keeps the frame height and says the data is unavailable", async ({ page }) => {
     await page.route("**/api/github/**", (r) => r.abort());
-    await page.goto("/projects");
+    await page.goto("/projects/");
     const section = page.locator('[data-section-name="activity-calendar"]');
     await section.scrollIntoViewIfNeeded();
     const svg = section.locator("svg").first();

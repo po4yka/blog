@@ -24,7 +24,7 @@ If a generic design skill or a user-level skill disagrees with `DESIGN.md`, `DES
 | Entrance fade | `Reveal`, with `delay` in seconds | `src/components/ui/Reveal.tsx`; section 4, rule A1 |
 | Server-only bilingual text | `T` | `src/components/ui/T.tsx` |
 | Metadata strip, label after a number | `.label-meta` | `src/styles/theme.css` |
-| Project identity mark | Plate (`plateArt`, `ditherField`) | `src/lib/plate.ts`, `src/lib/dither.ts`; section 4, "Project Plates", rule A8 |
+| Project row or entry | Name first, then facts from `projects.json` and the GitHub API | `src/components/Projects.tsx`, `src/components/ProjectsPageIsland.tsx`; section 4, "Project Entries" |
 | Blog prose | `.prose-blog` (Piazzolla body only); `.display-serif` on post, blog-index and home post-row titles | `src/styles/prose.css` (`.prose-blog`), `src/styles/theme.css` (`.display-serif`); section 9, "Typography guidance" |
 
 Piazzolla lanes: body text of `.prose-blog`, plus post titles, blog-index titles and the post titles in the home writing rows. Headings inside prose stay Geist Sans. Geist Mono is for code, terminal output and `.label-meta`. Geist Pixel is for decorative counters only.
@@ -76,7 +76,7 @@ Ports of upstream skills must not bring these back. The site chose the opposite 
 | Press feedback with `scale(0.97)` | emil-design-eng | `active:opacity-70` only (rule A3) |
 | Motion floors ("every list must animate"), spring and bounce | emil-design-eng, animate | Only the rule A1 list; calm by default |
 | Word budgets and hero copy limits | Hallmark, unslop | Voice rules live in the `voice` skill |
-| Generated hero imagery, gradient blobs | Hallmark, taste | Plates and covers seeded by real inputs (rule A8) |
+| Generated hero imagery, gradient blobs | Hallmark, taste | Post covers seeded by real inputs (rule A8) |
 
 Take from these families only the ideas that do not contradict `DESIGN.md`: contrast, touch targets, focus order, hierarchy, alignment.
 
@@ -115,7 +115,7 @@ Take from these families only the ideas that do not contradict `DESIGN.md`: cont
 
 - [ ] Name the real data source of every panel on the page. If you cannot, delete the panel.
 - [ ] Does any fact appear twice on the page (intro, sections, meta row, footer)? Keep one.
-- [ ] Which element exists only on this site (real output, a seeded plate, a real revision)? If none, the page is generic.
+- [ ] Which element exists only on this site (real output, a real star count, a real revision)? If none, the page is generic.
 - [ ] Count the decorative signatures in one viewport. More than one fails rule A11.
 - [ ] Read every new string aloud. Apply the `voice` skill.
 - [ ] Could this page belong to another developer after a name swap? If yes, rework it.

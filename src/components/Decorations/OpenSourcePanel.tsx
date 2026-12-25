@@ -1,127 +1,107 @@
-import { useState, useEffect } from "react";
-import { m } from "motion/react";
-import { useInView } from "@/hooks/useInView";
-import { MotionProvider } from "@/components/MotionProvider";
+import { Star } from "lucide-react";
 import { PanelShell } from "./_helpers";
 import { pluralize } from "@/lib/plural";
 import { useLocale } from "@/stores/settingsStore";
 import type { GitHubRepoSummary } from "@/types";
-import { ease, stagger } from "@/lib/motion";
 
-const MAX_REPOS = 6;
+// Two rows of two on desktop: the project list below stays in the first viewport.
+const MAX_REPOS = 4;
 
-const LANG_GLYPH: Record<string, string> = {
-  TypeScript: "TS",
-  JavaScript: "JS",
-  Python: "PY",
-  Go: "GO",
-  Rust: "RS",
-  Kotlin: "KT",
-  Java: "JV",
-  Swift: "SW",
-  Ruby: "RB",
-  "C++": "C+",
-  Shell: "SH",
-  HTML: "HT",
-  CSS: "CS",
-  Dart: "DA",
+const STAR_FORMS = {
+  en: ["star", "stars"] as [string, string],
+  ru: ["звезда", "звезды", "звёзд"] as [string, string, string],
 };
 
-function langGlyph(language: string | null): string {
-  if (!language) return "--";
-  return LANG_GLYPH[language] ?? language.slice(0, 2).toUpperCase();
+const REPO_FORMS = {
+  en: ["repository", "repositories"] as [string, string],
+  ru: ["репозиторий", "репозитория", "репозиториев"] as [string, string, string],
+};
+
+const ROW = "flex h-full min-h-11 flex-col justify-center px-4 py-2.5";
+// Two lines at a fixed height, so the frame keeps its size when the data arrives.
+const DESCRIPTION = "max-sm:hidden mt-1 h-10 text-sm leading-5 line-clamp-2 text-muted-foreground";
+
+/** A star count: an icon and the number on screen, "95 stars" to a screen reader. */
+export function Stars({ count }: { count: number }) {
+  const { locale } = useLocale();
+  return (
+    <span className="shrink-0 tabular-nums text-foreground">
+      <span aria-hidden="true" className="inline-flex items-center gap-1">
+        <Star size={13} strokeWidth={1.75} />
+        {count}
+      </span>
+      <span className="sr-only">{pluralize(count, locale, STAR_FORMS)}</span>
+    </span>
+  );
 }
 
-export function OpenSourcePanel({ delay = 0 }: { delay?: number }) {
+/** The most-starred public repositories, each linked. The page fetches the list, because the project entries use it too. */
+export function OpenSourcePanel({
+  repos,
+  status,
+  delay = 0,
+}: {
+  repos: GitHubRepoSummary[];
+  status: "loading" | "ready" | "unavailable";
+  delay?: number;
+}) {
   const { t, locale } = useLocale();
-  const { ref, inView } = useInView(0.1);
-  const [repos, setRepos] = useState<GitHubRepoSummary[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
-
-  useEffect(() => {
-    fetch("/api/github/repos")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then((data: unknown) => {
-        const list = Array.isArray(data) ? [...(data as GitHubRepoSummary[])] : [];
-        const sorted = list.sort((a, b) => b.stars - a.stars).slice(0, MAX_REPOS);
-        setRepos(sorted);
-        setStatus(sorted.length > 0 ? "ready" : "unavailable");
-      })
-      .catch(() => setStatus("unavailable"));
-  }, []);
-
+  const top = [...repos].sort((a, b) => b.stars - a.stars).slice(0, MAX_REPOS);
   const totalStars = repos.reduce((sum, r) => sum + r.stars, 0);
 
   return (
-    <MotionProvider>
-      <div ref={ref}>
-        <PanelShell
-          label="po4yka / github"
-          labelRight={
-            status === "ready"
-              ? pluralize(totalStars, locale, { en: ["star", "stars"], ru: ["звезда", "звезды", "звёзд"] }).toUpperCase()
-              : "\u00a0"
-          }
-          delay={delay}
-        >
-          <div className="space-y-0">
-            {repos.map((repo, i) => (
-              <m.a
-                key={repo.name}
-                href={repo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-start gap-3 py-2.5 px-5 no-underline border-b border-border/30 last:border-b-0"
-                initial={{ opacity: 0 }}
-                animate={inView ? { opacity: 1 } : {}}
-                transition={{ duration: 0.3, delay: delay + i * stagger.fast, ease }}
-              >
-                <span
-                  className="label-meta shrink-0 w-[18px] text-center"
-                  style={{ color: "var(--muted-foreground-dim)" }}
-                  title={repo.language ?? t("projects.unknownLanguage")}
+    <PanelShell
+      label={t("projects.openSource")}
+      labelRight={
+        status === "ready" ? (
+          <span className="uppercase">
+            {pluralize(totalStars, locale, STAR_FORMS)}
+            {/* No room beside the Russian title on a phone. */}
+            <span className="max-sm:hidden"> · {pluralize(repos.length, locale, REPO_FORMS)}</span>
+          </span>
+        ) : (
+          "\u00a0"
+        )
+      }
+      delay={delay}
+    >
+      <ul className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 font-sans *:border-b *:border-rule *:last:border-b-0 sm:*:nth-last-2:border-b-0 sm:*:odd:border-r">
+        {status === "ready"
+          ? top.map((repo) => (
+              <li key={repo.name} className="min-w-0">
+                <a
+                  href={repo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${ROW} group no-underline hover:bg-muted transition-colors duration-150`}
+                  data-umami-event="click-repository"
+                  data-umami-event-target={repo.name}
                 >
-                  {langGlyph(repo.language)}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-foreground/80 group-hover:text-foreground group-hover:underline transition-colors duration-200 text-mono-sm truncate">
+                  {/* Fixed height: the icon's baseline would stretch the line past the 24px of a loading row. */}
+                  <span className="flex h-6 items-baseline gap-3">
+                    <span className="min-w-0 truncate font-medium text-foreground group-hover:underline underline-offset-4">
                       {repo.name}
-                      {/* The visible name, stars and description stay in the link's name; this only adds the new-window note. */}
-                      <span className="sr-only"> ({t("links.opensNewWindow")})</span>
                     </span>
-                    <span
-                      className="text-label shrink-0"
-                      style={{ color: "var(--muted-foreground-dim)" }}
-                    >
-                      &#9733; {repo.stars}
+                    {repo.language && <span className="text-sm text-muted-foreground">{repo.language}</span>}
+                    <span className="ml-auto font-medium">
+                      <Stars count={repo.stars} />
                     </span>
-                  </div>
-                  {repo.description && (
-                    <p className="text-muted-foreground text-label line-clamp-2 mt-0.5">
-                      {repo.description}
-                    </p>
-                  )}
-                </div>
-              </m.a>
+                  </span>
+                  <span className={DESCRIPTION}>{repo.description}</span>
+                  <span className="sr-only"> ({t("links.opensNewWindow")})</span>
+                </a>
+              </li>
+            ))
+          : // The same rows without data, so the project list below never moves.
+            Array.from({ length: MAX_REPOS }, (_, i) => (
+              <li key={i} className={ROW}>
+                <span className="text-sm leading-6 text-muted-foreground">
+                  {i > 0 ? "\u00a0" : status === "loading" ? t("release.loading") : t("projects.repoListUnavailable")}
+                </span>
+                <span className={DESCRIPTION} />
+              </li>
             ))}
-            {/* Until repos arrive (or if the list is unavailable) the frame keeps
-                placeholder rows of the usual one-line-description height. */}
-            {status !== "ready" &&
-              Array.from({ length: MAX_REPOS }, (_, i) => (
-                <div key={`placeholder-${i}`} className="flex items-start gap-3 py-2.5 px-5 border-b border-border/30 last:border-b-0">
-                  <span className="label-meta shrink-0 w-[18px]">{"\u00a0"}</span>
-                  <div className="flex-1 min-w-0">
-                    <span className="text-muted-foreground text-mono-sm">
-                      {i === 0 && status === "unavailable" ? t("projects.repoListUnavailable") : i === 0 && status === "loading" ? t("release.loading") : "\u00a0"}
-                    </span>
-                    <p className="text-label mt-0.5">{"\u00a0"}</p>
-                  </div>
-                </div>
-              ))}
-          </div>
-        </PanelShell>
-      </div>
-    </MotionProvider>
+      </ul>
+    </PanelShell>
   );
 }
