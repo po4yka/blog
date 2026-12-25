@@ -6,9 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import satori, { type SatoriOptions } from "satori";
 import { Resvg } from "@resvg/resvg-js";
-import { COVER_H, COVER_W, coverPixels } from "../src/lib/cover.js";
-import { pixelsToSvg } from "../src/lib/dither.js";
-import { readBlogPosts } from "./generate-blog-data.js";
+import { postDate } from "../src/lib/blog/format.js";
 
 // Satori accepts plain VDOM objects `{ type, props }` at runtime, but its
 // TypeScript signature uses `ReactNode` which includes `ReactPortal`
@@ -25,6 +23,7 @@ async function loadBlogPosts(): Promise<
     lang?: string;
     title: string;
     date: string;
+    isoDate?: string;
   }>
 > {
   const mod = await import("../src/data/blogData.ts");
@@ -39,9 +38,6 @@ const FONT_MEDIUM = path.resolve("node_modules/geist/dist/fonts/geist-sans/Geist
 const OUTPUT_DIR = path.resolve("public/og");
 const DEFAULT_OUTPUT = path.resolve("public/og-default.png");
 
-/** Section label of a post card: posts belong to the blog index, 07 in the DESIGN.md section number list. */
-const OG_WRITING_LABEL = "07 / WRITING";
-
 const SATORI_FONTS_CACHE: { regular?: Buffer; medium?: Buffer } = {};
 
 function loadFonts(): { regular: Buffer; medium: Buffer } {
@@ -54,16 +50,7 @@ function svgToPng(svg: string): Buffer {
   return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng());
 }
 
-/** Cover band of the card: 992px wide, the full inner width, in the meta grey. */
-const OG_COVER_W = 992;
-const OG_COVER_H = Math.round((OG_COVER_W * COVER_H) / COVER_W);
-
-async function renderCard(post: {
-  slug: string;
-  lang?: string;
-  title: string;
-  date: string;
-}, cover: string | undefined): Promise<Buffer> {
+async function renderCard(post: { title: string; date: string }): Promise<Buffer> {
   const { regular: fontRegular, medium: fontMedium } = loadFonts();
 
   const svg = await renderSvg(
@@ -110,7 +97,7 @@ async function renderCard(post: {
                       fontWeight: 400,
                     },
                     children: [
-                      { type: "span", props: { children: OG_WRITING_LABEL } },
+                      { type: "span", props: { children: "Writing" } },
                       { type: "span", props: { children: "po4yka.dev" } },
                     ],
                   },
@@ -120,7 +107,8 @@ async function renderCard(post: {
                   props: {
                     style: {
                       display: "flex",
-                      fontSize: "56px",
+                      fontSize: "68px",
+                      textWrap: "balance",
                       lineHeight: "1.1",
                       letterSpacing: "-0.02em",
                       fontWeight: 500,
@@ -131,19 +119,6 @@ async function renderCard(post: {
                     children: post.title,
                   },
                 },
-                ...(cover
-                  ? [
-                      {
-                        type: "img",
-                        props: {
-                          src: `data:image/svg+xml;base64,${Buffer.from(cover).toString("base64")}`,
-                          width: OG_COVER_W,
-                          height: OG_COVER_H,
-                          style: { display: "flex", marginBottom: "24px" },
-                        },
-                      },
-                    ]
-                  : []),
                 {
                   type: "div",
                   props: {
@@ -155,7 +130,7 @@ async function renderCard(post: {
                       color: "#a6a6ac",
                     },
                     children: [
-                      { type: "span", props: { children: "@po4yka" } },
+                      { type: "span", props: { children: "Nikita Pochaev" } },
                       { type: "span", props: { children: post.date } },
                     ],
                   },
@@ -226,7 +201,6 @@ async function renderDefaultCard(): Promise<Buffer> {
                       fontWeight: 400,
                     },
                     children: [
-                      { type: "span", props: { children: "00 / HOME" } },
                       { type: "span", props: { children: "po4yka.dev" } },
                     ],
                   },
@@ -267,7 +241,7 @@ async function renderDefaultCard(): Promise<Buffer> {
                             color: "#d4d3cf",
                             marginTop: "20px",
                           },
-                          children: "AI Engineer · Senior Mobile Developer",
+                          children: "AI Engineer & Senior Android Developer",
                         },
                       },
                     ],
@@ -312,13 +286,10 @@ export async function generateOgImages(): Promise<void> {
   const posts = await loadBlogPosts();
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-  const outlines = new Map(readBlogPosts().map((e) => [`${e.lang}-${e.slug}`, e.outline]));
   for (const post of posts) {
-    const lang = post.lang ?? "en";
+    const lang = post.lang === "ru" ? "ru" : "en";
     const outFile = path.join(OUTPUT_DIR, `${lang}-${post.slug}.png`);
-    const outline = outlines.get(`${lang}-${post.slug}`);
-    const cover = outline && pixelsToSvg(coverPixels(outline), COVER_W, COVER_H, "#6f6f75");
-    const png = await renderCard(post, cover);
+    const png = await renderCard({ title: post.title, date: postDate(post, lang) });
     fs.writeFileSync(outFile, png);
     console.log(`Generated ${outFile}`);
   }
