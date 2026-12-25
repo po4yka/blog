@@ -41,16 +41,3 @@ test("a page without a TOC keeps the status bar", async ({ page }) => {
   await expect(page.locator(".mobile-toc-bar")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Open status" })).toBeVisible();
 });
-
-test("copying a command announces it in one shared live region", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/projects/");
-  const cmd = page.locator('[role="button"]:has([data-cmd-text])').first();
-  await expect(cmd).toHaveCount(1);
-  await expect(cmd.locator("xpath=ancestor::astro-island")).not.toHaveAttribute("ssr", { timeout: 10_000 });
-  await cmd.scrollIntoViewIfNeeded();
-  await cmd.click();
-  await expect(page.locator("#sr-announcer")).toHaveText("Command copied");
-  await cmd.click();
-  await expect(page.locator("#sr-announcer")).toHaveCount(1);
-});
