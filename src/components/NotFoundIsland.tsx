@@ -22,7 +22,7 @@ function RouteList({ routes }: { routes: KnownRoute[] }) {
           <a
             href={r.href}
             lang={r.lang}
-            className={`inline-flex items-center min-h-11 md:min-h-0 min-w-11 md:min-w-0 wrap-anywhere text-foreground/80 hover:text-foreground hover:underline underline-offset-4 transition-colors duration-150 ${r.kind === "page" ? "font-mono text-mono-sm" : "font-sans text-sm"}`}
+            className={`inline-flex items-center min-h-11 md:min-h-0 min-w-11 md:min-w-0 py-1.5 md:py-0 wrap-anywhere text-foreground/80 hover:text-foreground hover:underline underline-offset-4 transition-colors duration-150 ${r.kind === "page" ? "font-mono text-mono-sm" : "font-sans text-sm"}`}
           >
             {r.label}
           </a>
