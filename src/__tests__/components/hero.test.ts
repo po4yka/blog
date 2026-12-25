@@ -17,10 +17,9 @@ describe("Hero", () => {
   });
 
   it("keeps the hyphenated job title on one line without changing its text", () => {
-    expect(out).toContain('<span class="whitespace-nowrap">Android-разработчик</span>');
-    const text = out.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&");
-    expect(text).toContain(t("en", "hero.role"));
-    expect(text).toContain(t("ru", "hero.role"));
+    const [before, after] = t("ru", "hero.role").split("Android-разработчик");
+    expect(out).toContain(`${before}<span class="whitespace-nowrap">Android-разработчик</span>${after}</span>`);
+    expect(out).toContain(`>${renderToStaticMarkup(t("en", "hero.role"))}</span>`);
   });
 
   it("fades nothing, so the name and the intro can be the LCP element", () => {
