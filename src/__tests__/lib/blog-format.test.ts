@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   alsoAsLinks,
   countReadingMinutes,
+  feedUrl,
   formatIsoDate,
   isUpdated,
   markdownUrl,
@@ -45,6 +46,13 @@ describe("markdownUrl and alsoAsLinks", () => {
     const ru = alsoAsLinks("a", "ru");
     expect(ru[0]?.href).toBe("/blog/ru/a.md");
     expect(ru[1]?.href).toBe("/rss.ru.xml");
+  });
+});
+
+describe("feedUrl", () => {
+  it("is the feed in the language of the page", () => {
+    expect(feedUrl("en")).toBe("/rss.xml");
+    expect(feedUrl("ru")).toBe("/rss.ru.xml");
   });
 });
 

@@ -1,14 +1,14 @@
-import { useEffect } from "react";
-import { Cmd, Em } from "@/components/Terminal";
 import { SectionHeader } from "@/components/SectionHeader";
 import { MotionProvider } from "@/components/MotionProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { PageLocaleProvider, useLocale } from "@/stores/settingsStore";
 import type { BlogPostMeta } from "@/types";
 
+import { ALL_CATEGORY, MIN_POSTS_FOR_FILTERS } from "@/lib/blog/filter";
+import { categoryLabel, feedUrl } from "@/lib/blog/format";
 import { pluralize } from "@/lib/plural";
 import { BlogStats } from "./BlogStats";
-import { ActiveTagChip, CategoryFilter } from "./Filters";
+import { ActiveFilterChip, CategoryFilter } from "./Filters";
 import { PostRow } from "./PostRow";
 import { usePostFilters } from "./usePostFilters";
 
@@ -35,7 +35,7 @@ function BlogList({ posts, categories }: BlogListIslandProps) {
   const { t, locale } = useLocale();
   const { activeCategory, setActiveCategory, activeTag, selectTag, clearTag, clearFilters, filtered } =
     usePostFilters(posts);
-  useCoverArrival();
+  const showFilters = posts.length >= MIN_POSTS_FOR_FILTERS;
 
   return (
     <ErrorBoundary>
@@ -50,13 +50,23 @@ function BlogList({ posts, categories }: BlogListIslandProps) {
 
       {/* Post listing */}
       <div className="space-y-5">
-        <Cmd>
-          ls <Em>posts</Em>
-        </Cmd>
+        <div className="flex flex-wrap items-center justify-between gap-x-6">
+          {showFilters && (
+            <CategoryFilter categories={categories} activeCategory={activeCategory} onSelect={setActiveCategory} />
+          )}
+          <a
+            href={feedUrl(locale)}
+            className="inline-flex items-center min-h-11 md:min-h-0 font-mono text-mono-sm text-muted-foreground hover:text-foreground underline underline-offset-4 transition-colors duration-150"
+          >
+            {t("blog.rss")}
+          </a>
+        </div>
 
-        <CategoryFilter categories={categories} activeCategory={activeCategory} onSelect={setActiveCategory} />
-
-        {activeTag && <ActiveTagChip tag={activeTag} onClear={clearTag} />}
+        {/* With the controls hidden, a category from a link needs its own way out. */}
+        {!showFilters && activeCategory !== ALL_CATEGORY && (
+          <ActiveFilterChip label={categoryLabel(activeCategory, locale)} onClear={() => setActiveCategory(ALL_CATEGORY)} />
+        )}
+        {activeTag && <ActiveFilterChip label={`#${activeTag}`} onClear={clearTag} />}
 
         {/* Announces the result count after a filter change (live regions skip their first render). */}
         <p role="status" className="sr-only">
@@ -69,12 +79,7 @@ function BlogList({ posts, categories }: BlogListIslandProps) {
           <ul className="list-none m-0 p-0">
             {filtered.map((post) => (
               <li key={post.slug}>
-                <PostRow
-                  post={post}
-                  lang={locale}
-                  featuredLabel={t("blog.featured")}
-                  minLabel={t("blogPost.min")}
-                />
+                <PostRow post={post} lang={locale} minLabel={t("blogPost.min")} />
               </li>
             ))}
           </ul>
@@ -88,30 +93,9 @@ function BlogList({ posts, categories }: BlogListIslandProps) {
         </div>
       </div>
 
-      {/* Blog stats */}
-      <BlogStats posts={posts} activeTag={activeTag} onTagClick={selectTag} />
+      {showFilters && <BlogStats posts={posts} activeTag={activeTag} onTagClick={selectTag} />}
     </div>
     </MotionProvider>
     </ErrorBoundary>
   );
-}
-
-/**
- * A post opened from this list morphs its cover out of the row's strip
- * (transitions.css), so the header cover must not print in again: mark the
- * incoming document before the swap (theme.css, html[data-cover-arrived]).
- */
-function useCoverArrival() {
-  useEffect(() => {
-    const onBeforeSwap = (e: Event) => {
-      const next = (e as Event & { newDocument?: Document }).newDocument;
-      const slug = next?.querySelector<SVGElement>(".cover-header[data-cover-slug]")?.dataset.coverSlug;
-      // Without view transitions there is no morph, so the cover prints in as usual.
-      if (next && slug && "startViewTransition" in document && document.querySelector(`.cover-strip[data-cover-slug="${CSS.escape(slug)}"]`)) {
-        next.documentElement.dataset.coverArrived = "";
-      }
-    };
-    document.addEventListener("astro:before-swap", onBeforeSwap);
-    return () => document.removeEventListener("astro:before-swap", onBeforeSwap);
-  }, []);
 }

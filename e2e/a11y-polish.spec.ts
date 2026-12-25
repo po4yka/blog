@@ -39,13 +39,17 @@ test("the experience page prints real counts in its static HTML", async ({ reque
   }
 });
 
-test("filtering the blog by tag presses the tag and announces the count", async ({ page }) => {
-  await page.goto("/blog/");
-  await expect(page.locator('astro-island[component-url*="BlogListIsland"]')).not.toHaveAttribute("ssr", { timeout: 10_000 });
-  const tag = page.locator("button[aria-pressed]").first();
-  await tag.click();
-  await expect(tag).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator('main [role="status"]').first()).toHaveText(/\d/);
+test("a tag link filters the blog, and clearing the tag announces the new count", async ({ page }) => {
+  await page.goto("/blog/?tag=RAG");
+  const status = page.locator('main [role="status"]').first();
+  const clear = page.getByRole("button", { name: "Clear filter: #RAG" });
+  await expect(clear).toBeVisible();
+  const tagged = await status.innerText();
+  expect(tagged).toMatch(/^\d+ posts?$/);
+  await clear.click();
+  await expect(status).toHaveText(/^\d+ posts?$/);
+  await expect(status).not.toHaveText(tagged);
+  await expect(page).toHaveURL(/\/blog\/?$/);
 });
 
 test("g g jumps to the top without smooth scrolling under reduced motion", async ({ page }) => {
@@ -73,30 +77,20 @@ test("g g jumps to the top without smooth scrolling under reduced motion", async
 test.describe("at 375px", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("copying a command announces it in one shared live region", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/blog");
-    const cmd = page.locator('[role="button"]:has([data-cmd-text])').first();
-    await expect(cmd).toHaveCount(1);
-    await expect(cmd.locator("xpath=ancestor::astro-island")).not.toHaveAttribute("ssr", { timeout: 10_000 });
-    await cmd.scrollIntoViewIfNeeded();
-    await cmd.click();
-    await expect(page.locator("#sr-announcer")).toHaveText("Command copied");
-    await cmd.click();
-    await expect(page.locator("#sr-announcer")).toHaveCount(1);
-  });
-
   test("the contents bar sits on the bottom edge of a post, and the page end clears it", async ({ page }) => {
-    await page.goto("/blog/rag-breaks-earlier-than-people-think/");
+    await page.goto("/blog/rag-breaks-earlier-than-people-think");
     const bar = page.locator(".mobile-toc-bar");
-    await expect(bar).toBeVisible();
-    const m = await bar.evaluate((el) => ({
-      height: el.getBoundingClientRect().height,
-      bottom: window.innerHeight - el.getBoundingClientRect().bottom,
-      clearance: parseFloat(getComputedStyle(document.body).paddingBottom),
-    }));
-    expect(m.bottom).toBe(0);
-    expect(m.clearance).toBeGreaterThanOrEqual(Math.floor(m.height));
+    for (const width of [375, 820]) {
+      await page.setViewportSize({ width, height: 812 });
+      await expect(bar).toBeVisible();
+      const m = await bar.evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        bottom: window.innerHeight - el.getBoundingClientRect().bottom,
+        clearance: parseFloat(getComputedStyle(document.body).paddingBottom),
+      }));
+      expect(m.bottom).toBe(0);
+      expect(m.clearance).toBeGreaterThanOrEqual(Math.floor(m.height));
+    }
   });
 
   test("no bar takes the bottom edge on a page without contents", async ({ page }) => {

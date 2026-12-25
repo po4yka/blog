@@ -113,7 +113,7 @@ const listRow = (page: Page) => page.locator("a:has(h2.display-serif)").first();
 /** Open the first blog post from the list and return its slug. */
 async function openFirstPost(page: Page): Promise<string> {
   await page.goto("/blog/");
-  await page.getByRole("button", { name: "All" }).waitFor({ state: "visible" });
+  await listRow(page).waitFor({ state: "visible" });
   const href = (await listRow(page).getAttribute("href")) ?? "";
   await listRow(page).click();
   await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === href.replace(/\/$/, ""));
@@ -147,7 +147,7 @@ test.describe("page transitions", () => {
   // (an unnamed persist hashes the props, so islands with a `pathname` prop used to remount).
   test("persisted islands keep their node", async ({ page }) => {
     await page.goto("/blog/");
-    await page.getByRole("button", { name: "All" }).waitFor({ state: "visible" });
+    await listRow(page).waitFor({ state: "visible" });
     await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
     await page.evaluate(() => {
       const w = window as unknown as Record<string, Element | null>;

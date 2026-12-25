@@ -39,17 +39,17 @@ export function CategoryFilter({
   );
 }
 
-/** Active tag filter chip */
-export function ActiveTagChip({ tag, onClear }: { tag: string; onClear: () => void }) {
+/** The filter a link or a control set, with a button that clears it. */
+export function ActiveFilterChip({ label, onClear }: { label: string; onClear: () => void }) {
   const { t } = useLocale();
 
   return (
     <div className="pl-1 flex flex-wrap items-center gap-2 font-mono text-label">
       <span className="text-muted-foreground-dim">{t("blogPost.filteredBy")}</span>
-      <span className="text-foreground/80 min-w-0 wrap-anywhere">#{tag}</span>
+      <span className="text-foreground/80 min-w-0 wrap-anywhere">{label}</span>
       <button
         onClick={onClear}
-        aria-label={t("blogPost.clearFilter")}
+        aria-label={`${t("blogPost.clearFilter")}: ${label}`}
         className="text-muted-foreground hover:text-foreground transition-colors duration-150 cursor-pointer inline-flex items-center justify-center min-h-11 min-w-11 md:min-h-0 md:min-w-0 sm:my-0"
       >
         ×

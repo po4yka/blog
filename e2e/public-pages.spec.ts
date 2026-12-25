@@ -20,7 +20,7 @@ test.describe("public pages", () => {
     await expect(page).toHaveTitle(/Blog — Nikita Pochaev/);
     await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
     // Blog list island should hydrate and show content (posts or empty state)
-    await page.getByRole("button", { name: "All" }).waitFor({ state: "visible" });
+    await expect(page.locator("main li h2").first()).toBeVisible();
   });
 
   test("projects page renders", async ({ page }) => {
