@@ -40,6 +40,14 @@ async function installRecorder(page: Page) {
   });
 }
 
+/** The section numbers under a post cover are the values that decode. They get the mark when the island mounts. */
+async function openPost(page: Page) {
+  await page.goto("/blog/ru/rag-breaks-earlier-than-people-think");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await expect(page.locator("[data-decode]").first()).toBeAttached();
+  await page.locator("[data-decode]").first().scrollIntoViewIfNeeded();
+}
+
 const readLog = (page: Page) => page.evaluate(() => (window as unknown as { __decodeLog: Log }).__decodeLog);
 
 async function walk(page: Page) {
@@ -53,19 +61,19 @@ async function walk(page: Page) {
 }
 
 test.describe("decode", () => {
-  test("no section number is marked for decode", async ({ page }) => {
+  test("nothing on the home page is marked for decode", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("[data-decode]").first()).toBeAttached();
-    // Section numbers live in SectionHeader's <header>; data values may decode.
-    expect(await page.locator("header [data-decode]").count()).toBe(0);
+    await expect(page.locator("#hero-heading")).toBeVisible();
+    await expect(page.locator("[data-decode]")).toHaveCount(0);
   });
 
   test("at 375px in Russian no decoded value changes its box", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.addInitScript(() => localStorage.setItem("site_preferences", JSON.stringify({ state: { locale: "ru" }, version: 4 })));
     await installRecorder(page);
-    await page.goto("/blog/ru/rag-breaks-earlier-than-people-think");
-    await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+    await openPost(page);
+    // Scroll on only after a value has changed, or it can leave the viewport before it decodes.
+    await expect.poll(async () => Object.values(await readLog(page)).some((e) => e.texts.length > 1)).toBe(true);
     await walk(page);
     const visible = Object.values(await readLog(page)).filter((e) => e.visible);
     expect(visible.length).toBeGreaterThan(0);
@@ -76,7 +84,7 @@ test.describe("decode", () => {
   test("with effects off nothing decodes", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("site_preferences", JSON.stringify({ state: { effects: "off" }, version: 4 })));
     await installRecorder(page);
-    await page.goto("/");
+    await openPost(page);
     await expect(page.locator("html")).toHaveAttribute("data-effects", "off");
     await walk(page);
     const log = Object.values(await readLog(page));

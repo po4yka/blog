@@ -328,7 +328,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 ### Decode
 
 - `src/lib/decode.ts`, one delegated observer started from `MainLayout.astro`. An element with `data-decode` swaps its letters and digits for mono Latin glyphs and settles left to right over `--dur-slow` (420 ms), once when it first enters the viewport and again when its value changes. Inline script, 1015 B gzip (budget 1 KB)
-- Only monospace values decode (a runtime check skips anything else): a same-length scramble then has the same width, so nothing is pinned and no layout changes. Used on the build panel (date, hash, Astro version, counts) and the post cover section numbers. Not on prose, not on locale-dependent text React re-renders, never on SectionHeader numbers
+- Only monospace values decode (a runtime check skips anything else): a same-length scramble then has the same width, so nothing is pinned and no layout changes. Used on the post cover section numbers only. Not on prose, not on locale-dependent text React re-renders, never on SectionHeader numbers
 - `data-decode="hover"` also decodes when the pointer enters the element's `.group` row or keyboard focus lands inside it (`.group:focus-within`). No element uses it now
 - The final text is in the server HTML; during a decode the element has `role="img"` and an `aria-label` with the final text. Frames write into the existing text node. React hydrates an island asynchronously, so an island never renders `data-decode` on the server: it adds the attribute after it mounts (`useClientValue`), and the observer picks it up then, so React never sees a scrambled frame
 - Off under `data-motion="reduce"` and when `data-effects` is not `full`
