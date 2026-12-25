@@ -7,6 +7,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const nodeServerVersion = "2.2.0";
+const nodeServerMinimumNode = ">=22.12.0";
 const honoVersion = "4.13.28";
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packageRoots = [
@@ -24,6 +25,7 @@ function dependencyModuleUrl(packageRoot, modulePath) {
 async function verifyPackage(relativePackageRoot) {
   const packageRoot = resolve(repositoryRoot, relativePackageRoot);
   const manifest = await readJson(resolve(packageRoot, "package.json"));
+  const lock = await readJson(resolve(packageRoot, "package-lock.json"));
   const nodeServerManifest = await readJson(
     resolve(packageRoot, "node_modules/@hono/node-server/package.json"),
   );
@@ -41,7 +43,9 @@ async function verifyPackage(relativePackageRoot) {
     nodeServerVersion,
     `${relativePackageRoot} must apply ${nodeServerVersion} to the SDK dependency`,
   );
-  assert.equal(manifest.engines?.node, ">=20");
+  assert.equal(manifest.engines?.node, nodeServerMinimumNode);
+  assert.equal(lock.packages?.[""]?.engines?.node, nodeServerMinimumNode);
+  assert.equal(nodeServerManifest.engines?.node, nodeServerMinimumNode);
   assert.equal(nodeServerManifest.version, nodeServerVersion);
   assert.equal(
     manifest.overrides?.hono,
