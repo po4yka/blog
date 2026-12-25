@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { FILTERS_SHOWN } from "./helpers/blog-filters";
 
 const post = "/blog/rag-breaks-earlier-than-people-think";
 
@@ -71,6 +72,7 @@ test("the last changelog filter wins", async ({ page }) => {
 });
 
 test("early category and tag choices both reach the URL and results", async ({ page }) => {
+  test.skip(!FILTERS_SHOWN, "the list has too few posts to show its filters");
   await beforeHydration(page, "/blog", "BlogListIsland", async () => {
     await page.getByRole("button", { name: "Networking" }).click();
     await page.getByRole("button", { name: "#RAG" }).click();
@@ -128,6 +130,7 @@ test("a code copy click reaches the static code block while the article loads", 
 });
 
 test("early category selection preserves a tag from a shared URL", async ({ page }) => {
+  test.skip(!FILTERS_SHOWN, "the list has too few posts to show its filters");
   await beforeHydration(page, "/blog?tag=RAG", "BlogListIsland", () =>
     page.getByRole("button", { name: "Networking" }).click(),
   );

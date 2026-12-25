@@ -76,7 +76,7 @@ Ports of upstream skills must not bring these back. The site chose the opposite 
 | Press feedback with `scale(0.97)` | emil-design-eng | `active:opacity-70` only (rule A3) |
 | Motion floors ("every list must animate"), spring and bounce | emil-design-eng, animate | Only the rule A1 list; calm by default |
 | Word budgets and hero copy limits | Hallmark, unslop | Voice rules live in the `voice` skill |
-| Generated hero imagery, gradient blobs | Hallmark, taste | Post covers seeded by real inputs (rule A8) |
+| Generated hero imagery, gradient blobs | Hallmark, taste | None. Art seeded by a real input follows rule A8 |
 
 Take from these families only the ideas that do not contradict `DESIGN.md`: contrast, touch targets, focus order, hierarchy, alignment.
 

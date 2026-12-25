@@ -8,8 +8,6 @@ export interface PostMeta {
   category: string;
   readingTime?: number;
   wordCount?: number;
-  /** Blocks in reading order; with wordCount, the cover's inputs. */
-  outline?: string;
 }
 
 export interface AdjacentPost {

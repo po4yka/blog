@@ -93,10 +93,6 @@ test("a denied clipboard write never reports success", async ({ page }) => {
     value: { writeText: async () => { throw new DOMException("Denied", "NotAllowedError"); } },
   }));
   await ready(page, "/blog");
-  const cmd = page.locator("main [data-cmd-text]").first();
-  await expect(cmd).toHaveText("ls posts");
-  await cmd.click();
-  await expect(page.locator("#sr-announcer")).toHaveText("Copy failed");
   await (await palette(page, "Copy email")).press("Enter");
   await expect(page.getByRole("dialog")).toContainText("Copy the address manually");
   await expect(page.getByRole("dialog")).not.toContainText(/copied/i);
@@ -125,13 +121,9 @@ test("palette separates projects from pages and follows the selected translation
 
 test("a filter intersection survives reload and history, and unknown tags cannot widen the page", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await ready(page, "/blog?source=reader");
-  const network = page.getByRole("button", { name: "Networking", exact: true });
-  await network.click();
-  await page.getByRole("button", { name: "#RAG", exact: true }).click();
+  await ready(page, "/blog?source=reader&category=Networking&tag=RAG");
   const clear = page.getByRole("button", { name: "Clear filters", exact: true });
   await expect(clear).toBeVisible();
-  expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ source: "reader", category: "Networking", tag: "RAG" });
   await page.reload();
   await expect(clear).toBeVisible();
   await clear.click();
@@ -139,7 +131,7 @@ test("a filter intersection survives reload and history, and unknown tags cannot
   await page.goBack();
   await expect(clear).toBeVisible();
   await ready(page, "/blog?tag=" + "x".repeat(120));
-  await expect(page.locator("main .cover-strip").first()).toBeVisible();
+  await expect(page.locator("main h2").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
 
@@ -148,7 +140,7 @@ test("the Russian index renders its own language without scripts", async ({ brow
   try {
     await page.goto("/blog/ru");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Посты");
-    await expect(page.getByRole("button", { name: "Все", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "RSS-лента" })).toHaveAttribute("href", "/rss.ru.xml");
     await expect(page.locator("main")).toContainText(/июн 2026/i);
     await expect(page.locator("main")).not.toContainText("Networking");
   } finally {
@@ -160,15 +152,13 @@ for (const width of [320, 375]) {
   test(`separate touch targets and bounded terminal output at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
     await ready(page, article);
-    for (const selector of [".post-cover nav a", "article .no-print button"]) {
-      const boxes = await page.locator(selector).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
-      expect(boxes.length).toBeGreaterThan(1);
-      for (const [i, a] of boxes.entries()) {
-        expect(a.height).toBeGreaterThanOrEqual(44);
-        expect(a.width).toBeGreaterThanOrEqual(44);
-        for (const b of boxes.slice(i + 1)) {
-          expect(a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left).toBe(true);
-        }
+    const boxes = await page.locator("article .no-print button").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    expect(boxes.length).toBeGreaterThan(1);
+    for (const [i, a] of boxes.entries()) {
+      expect(a.height).toBeGreaterThanOrEqual(44);
+      expect(a.width).toBeGreaterThanOrEqual(44);
+      for (const b of boxes.slice(i + 1)) {
+        expect(a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left).toBe(true);
       }
     }
     await ready(page, "/");
