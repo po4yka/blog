@@ -14,16 +14,9 @@ const ROUTES = [
 
 // Regions whose content changes without a design change: live GitHub data and build metadata.
 const dynamicRegions = (page: Page) => [
-  page.locator('[data-section-name="git-log"]'),
   page.locator('[data-section-name="open-source"]'),
   page.locator('[data-section-name="activity-calendar"]'),
-  page.locator('[data-section-name="hero"] time'),
   page.locator('a[href*="/commit/"]'),
-  // The field caption's week count and seed hash.
-  page.locator(".hero-field-row [data-decode]"),
-  page.locator('[data-section-name="hero"] div.font-mono', {
-    has: page.locator("span.label-meta", { hasText: /^activity$/i }),
-  }),
 ];
 
 // client:visible islands hydrate when they enter the viewport, so walk the page once before a full-page shot.

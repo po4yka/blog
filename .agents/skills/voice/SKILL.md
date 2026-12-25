@@ -26,19 +26,17 @@ Fix these when you touch the file. Do not copy them.
 
 | Where | Text | Why it fails |
 |---|---|---|
-| `src/lib/i18n.ts`, `about.p1` | "cares equally about the code ... the invisible infrastructure that lets a team ship with confidence" | Claims a value. It names no fact. "Ship with confidence" is a stock phrase. |
-| `src/lib/i18n.ts`, `about.p2suffix` | "I like teams that deploy often and debug rarely." | Slogan cadence. No fact behind it. |
 | `src/lib/i18n.ts` | "coming soon" (`links.comingSoon`, `experiencePage.comingSoon`) | A placeholder on a live page. |
 | `src/components/ProjectsPageIsland.tsx`, `src/components/ExperiencePageIsland.tsx` | "Loaded po4yka.dev/projects" | Narrates a page load (see `site-design`). |
 
 ## Rules
 
 1. Every number must exist in `src/content/*.json`, an MDX file or generated repo data. If you cannot point to the source, delete the number.
-2. Say each fact once per page. Hero, about, spec sheet, meta row and footer must not repeat each other.
+2. Say each fact once per page. Intro, sections, meta row and footer must not repeat each other.
 3. No hype adjectives: passionate, innovative, scalable, robust, seamless, powerful, cutting-edge, deep expertise, impactful. `docs/Guidelines.md` also bans "crafting digital experiences" and "building the future".
 4. No "not X, but Y" cadence ("not just an app, but a platform"). State Y.
 5. No placeholders and no "coming soon". Remove the slot or fill it with a real link.
-6. Use one role string: "AI Engineer & Senior Mobile Developer" (`hero.role`). Use the term "Kotlin Multiplatform". Do not write "KMM" or "Kotlin Multiplatform Mobile" in new text.
+6. Use one role string: "AI Engineer & Senior Android Developer" (`hero.role`). Use the term "Kotlin Multiplatform". Do not write "KMM" or "Kotlin Multiplatform Mobile" in new text.
 7. Write Russian as Russian. Re-think the sentence. Keep tool names in Latin script (Gradle, Kotlin, CI). Do not translate word by word.
 8. Do not use emoji. Do not use exclamation marks.
 9. Write English documentation in ASD-STE100 Simplified Technical English. Blog posts and personal copy may keep a human rhythm, but stay concrete.

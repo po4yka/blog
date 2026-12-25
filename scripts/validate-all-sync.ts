@@ -8,8 +8,6 @@ import { generateBlogDataSource } from "./generate-blog-data.js";
 import { generateProjectsDataSource } from "./generate-projects-data.js";
 import { generateExperienceDataSource } from "./generate-experience-data.js";
 import { generateSeedSource } from "./generate-seed.js";
-import { FIELD_SEED_FILE, parseFieldSeed } from "./generate-field-seed.js";
-import { posterDrift } from "./generate-field-poster.js";
 
 const BLOG_DIR = path.resolve("src/content/blog");
 
@@ -80,20 +78,6 @@ for (const target of targets) {
       console.error(`  ... and ${diffCount - 10} more differences.`);
     }
   }
-}
-
-// The field seed refreshes only in CI (like buildMeta.ts), so it is checked for shape, not against git.
-// The posters are checked against the committed seed, so a refreshed seed alone cannot fail them.
-try {
-  const seed = parseFieldSeed(fs.readFileSync(FIELD_SEED_FILE, "utf-8"));
-  console.log("fieldSeed.ts: valid");
-  const drifted = posterDrift(seed.counts);
-  for (const file of drifted) console.error(`${file}: OUT OF SYNC. Run "npm run generate:all".`);
-  failures += drifted.length;
-  if (!drifted.length) console.log("field posters: in sync");
-} catch (err) {
-  failures++;
-  console.error(`fieldSeed.ts: INVALID (${err instanceof Error ? err.message : err})`);
 }
 
 // --- Extra structural assertions ---

@@ -1,6 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const day = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toISOString();
 // Local YYYY-MM-DD; the browser runs in the same time zone as the test.
 const date = (daysAgo: number) => {
   const d = new Date(Date.now() - daysAgo * 86_400_000);
@@ -10,9 +9,6 @@ const date = (daysAgo: number) => {
 async function mockGitHub(page: Page) {
   await page.route("**/api/github/calendar", (r) =>
     r.fulfill({ json: [{ date: date(0), count: 3 }, { date: date(1), count: 1 }, { date: date(9), count: 1 }] }),
-  );
-  await page.route("**/api/github/events", (r) =>
-    r.fulfill({ json: { dates: Array.from({ length: 14 }, (_, i) => day(13 - i).slice(0, 10)), truncated: false, buckets: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 3], total: 5, latest: day(0) } }),
   );
 }
 
@@ -66,18 +62,4 @@ test.describe("activity heatmap", () => {
     expect((await svg.boundingBox())!.height).toBe(before);
     expect(before).toBeGreaterThan(100);
   });
-});
-
-test("hero sparkline draws a path, labels today, and reads days by keyboard", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await mockGitHub(page);
-  await page.goto("/");
-  // The operator strip sits below the one-line name, under the fold at 800px; the sparkline is client:visible.
-  await page.evaluate(() => window.scrollTo(0, 400));
-  const panel = page.locator("section[aria-labelledby='hero-heading']").getByRole("group", { name: /Public GitHub events/ });
-  await expect(panel.locator("path")).toHaveCount(1);
-  await expect(page.locator("section[aria-labelledby='hero-heading']")).toContainText("TODAY 3");
-  await panel.focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(panel.locator("xpath=preceding-sibling::p[1]")).toHaveText(/ · 1 EVENT$/);
 });
