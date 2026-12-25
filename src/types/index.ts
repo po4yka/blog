@@ -62,6 +62,8 @@ export interface Role {
   company: string;
   title: string;
   description: string;
+  /** One line for the home page; the full text is on /experience. */
+  summary?: string;
   tags?: string[];
   sortOrder?: number;
   highlights?: string[];

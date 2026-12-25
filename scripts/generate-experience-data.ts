@@ -8,12 +8,13 @@ const INPUT_FILE = path.resolve("src/content/experience.json");
 const OUTPUT_FILE = path.resolve("src/data/experienceData.ts");
 
 interface RoleJSON {
-  ru: { title: string; description: string; period: string; location: string; highlights: string[] };
+  ru: { title: string; description: string; summary?: string; period: string; location: string; highlights: string[] };
   id: string;
   period: string;
   company: string;
   title: string;
   description: string;
+  summary?: string;
   tags?: string[];
   sortOrder?: number;
   highlights?: string[];
@@ -59,6 +60,9 @@ function generateRoleEntry(r: RoleJSON): string {
   lines.push(`${indent(2)}title: "${escapeDoubleQuoted(r.title)}",`);
   lines.push(`${indent(2)}description:`);
   lines.push(`${indent(3)}"${escapeDoubleQuoted(r.description)}",`);
+  if (r.summary !== undefined) {
+    lines.push(`${indent(2)}summary: "${escapeDoubleQuoted(r.summary)}",`);
+  }
   if (r.tags !== undefined) {
     lines.push(`${indent(2)}tags: ${stringifyStringArray(r.tags)},`);
   }
@@ -89,7 +93,7 @@ import type { Role, SkillGroup } from "@/types";
 
 export type { Role, SkillGroup };
 
-export const roles: Array<Role & { ru: { title: string; description: string; period: string; location: string; highlights: string[] } }> = [
+export const roles: Array<Role & { ru: { title: string; description: string; summary?: string; period: string; location: string; highlights: string[] } }> = [
 ${roleEntries}
 ];
 
