@@ -58,7 +58,6 @@ export function NotFound({ routes }: { routes: KnownRoute[] }) {
             label="NOT FOUND"
             heading={t("notFound.windowTitle")}
             className="pb-0"
-            marks={false}
           />
         </div>
 
