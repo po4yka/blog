@@ -13,7 +13,7 @@ Typography leads with **Geist Sans** for headings, navigation, UI labels, and si
 - No chromatic accent. Emphasis = `--emphasis` (pure white dark / pure black light) + weight + underline
 - Geist Sans as the primary type voice; Geist Mono for code and operator labels only; **Piazzolla** (variable serif) exclusively for `.prose-blog` long-form reading and `.display-serif` blog titles
 - Flat operator panels: `1px solid var(--border)`, `2px border-radius`, no shadow, no window chrome
-- Numbered section system: every section except the hero opens with `SectionHeader` — `02 / ABOUT`, `03 / CONTACT`, `04 / PROJECTS`, `05 / EXPERIENCE`, `06 / WRITING` (blog preview), `07 / WRITING` (blog index), `08 / CHANGELOG` and `08 / ARCHITECTURE` (both on `/changelog`), `09 / SETTINGS`, `10 / PRIVACY`, `!! / 404`. The hero has a plain `01 / IDENTITY` label above the name and a `whois` OperatorPanel also numbered `01`
+- Numbered section system: every section except the home intro opens with `SectionHeader` — `04 / PROJECTS`, `05 / EXPERIENCE`, `06 / WRITING` (blog preview), `07 / WRITING` (blog index), `08 / CHANGELOG` and `08 / ARCHITECTURE` (both on `/changelog`), `09 / SETTINGS`, `10 / PRIVACY`, `!! / 404`. The home intro has no label and no number
 - Hairline rules as structural dividers — `var(--rule)` token
 - 12-column grid with faint column guides and registration marks on wide screens (see "Grid guides and registration marks" in section 5)
 - Restrained motion that carries state: fade-in on mount, rules and frames that draw on, opacity shift on hover (rule A1, section 9)
@@ -43,7 +43,6 @@ Typography leads with **Geist Sans** for headings, navigation, UI labels, and si
 | `--nav-glass` | `rgba(11,11,12,0.85)` | Sticky nav backdrop after the page scrolls (with blur, rule A7) |
 | `--nav-glass-subtle` | `rgba(11,11,12,0.55)` | Sticky nav backdrop at the top of the page (no blur) |
 | `--overlay-shadow` | `0 16px 48px rgba(0,0,0,0.5)` | Floating overlays only (dialogs, dropdowns) |
-| `--field-opacity` | `0.20` | Hero field ink over `--background`; keeps `--muted-foreground` and brighter text at 4.5:1 or more (see "Hero Field") |
 | `--popover` | `#141416` | Dialog and popover surface |
 | `--ring` | `rgba(255,255,255,0.28)` | Focus ring |
 | `--mobile-menu-bg` | `rgba(11,11,12,0.96)` | Mobile menu overlay fill |
@@ -69,7 +68,6 @@ Typography leads with **Geist Sans** for headings, navigation, UI labels, and si
 | `--nav-glass` | `rgba(245,243,238,0.85)` | Sticky nav backdrop after the page scrolls (with blur, rule A7) |
 | `--nav-glass-subtle` | `rgba(245,243,238,0.55)` | Sticky nav backdrop at the top of the page (no blur) |
 | `--overlay-shadow` | `0 12px 32px rgba(16,16,18,0.18)` | Floating overlays only (dialogs, dropdowns) |
-| `--field-opacity` | `0.20` | Hero field ink over `--background`; keeps `--muted-foreground` and brighter text at 4.5:1 or more (see "Hero Field") |
 | `--popover` | `#fefefc` | Dialog and popover surface |
 | `--ring` | `rgba(0,0,0,0.32)` | Focus ring |
 | `--mobile-menu-bg` | `rgba(245,243,238,0.96)` | Mobile menu overlay fill |
@@ -97,14 +95,13 @@ Primary families (the full stacks add fallbacks):
 --font-sans:  "Geist Variable", "Geist", system-ui, sans-serif;
 --font-mono:  "Geist Mono Variable", "Geist Mono", "Fira Code", ui-monospace, monospace;
 --font-pixel: "Geist Pixel", "Geist Mono Variable", ui-monospace, monospace;
---font-serif: "Piazzolla Variable", "Piazzolla", "Piazzolla Fallback", Georgia, "Iowan Old Style", "Charter", "Times New Roman", serif;
+--font-serif: "Piazzolla Variable", "Piazzolla", "Piazzolla Fallback", "Piazzolla Fallback Times", Georgia, "Iowan Old Style", "Charter", "Times New Roman", serif;
 ```
 
 The full stacks are defined once, in the `@theme static` block of `src/styles/tailwind.css`; that block is the only source of the variables and the `font-*` utilities.
 
 - **`--font-sans`** — headings (including inside blog prose), navigation, labels, button text, UI copy, site chrome
 - **`--font-mono`** — code blocks, terminal output (`Cmd`, `BootBlock`, `InfoTable`), `.label-meta` metadata strips. Code blocks are syntax-highlighted in monochrome only (`src/lib/shiki-mono.ts`): keywords at `--emphasis` weight 500, identifiers at `--foreground`, strings at `--muted-foreground`, comments at `--muted-foreground-dim` italic. Never introduce a chromatic Shiki theme
-  - Exception: the single-line role subtitle directly beneath the hero name (`display-name`) may use `--font-mono` (`text-mono-lg`). It's load-bearing terminal voice — not body copy — and rendering it in sans dilutes the identity. Cap at one line. No other prose surface uses mono.
 - **`--font-pixel`** — rule A10: decorative counters only, never body text or labels. There is no cap on the number of uses per page
 - **`--font-serif`** — blog post body prose only (`.prose-blog` block-level text). Variable wght 100–900. Latin + Latin-Ext + Cyrillic + Cyrillic-Ext subsets self-hosted in `public/fonts/piazzolla-*.woff2`. Never ship on non-post surfaces.
 
@@ -114,9 +111,8 @@ Fira Code is an optional fallback in the mono stack for code blocks where progra
 
 | Class | Size | Weight | Tracking | Use |
 |-------|------|--------|----------|-----|
-| `display-name` | `--step-6`, `clamp(3rem, 24.5cqi, 7.5rem)` below 1024px; `clamp(3rem, 14.4cqi, 10.5rem)` from 1024px (48 to 120px and 48 to 168px at the 16px root) | 300 and 650 | -0.035em | Hero name only: two lines below 1024px, one line across the 12 columns from 1024px, rule A9 |
 | `display-1` | clamp(40px–64px) | 500 | -0.028em | Page-level identity |
-| `display-2` | clamp(28px–40px) | 500 | -0.020em | Major section heads; with `.display-serif` (Piazzolla, wt 560, clamp 30–44px) for blog post titles and blog-index titles; `.display-serif-row` sets the same face at `--step-3` (28–36px) for the post titles in the home `06 / WRITING` rows |
+| `display-2` | clamp(28px–40px) | 500 | -0.020em | The author's name on the home page and major section heads; with `.display-serif` (Piazzolla, wt 560, clamp 30–44px) for blog post titles and blog-index titles; `.display-serif-row` sets the same face at `--step-3` (28–36px) for the post titles in the home `06 / WRITING` rows |
 | `h1` | clamp(28px–36px) | 500 | -0.015em | Page headings |
 | `h2` | 20px | 500 | -0.010em | Section headings |
 | `h3` | 17px | 500 | 0 | Sub-section headings |
@@ -148,7 +144,7 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 **Primitives** (`src/components/ui/`, styles in `src/styles/primitives.css`)
 - `Panel` draws every flat panel frame: `var(--card)` (or `tone="translucent"`, `var(--panel-bg)`), `1px solid var(--border)`, 2px radius. `clip` sets overflow: `hidden` (default), `clip` (clips without a scroll container, so `position: sticky` children such as the blog TOC keep working) or `visible`. Do not hand-write the border, radius and background again.
 - `Reveal` is the entrance fade: a CSS `@starting-style` opacity fade on first render, with `delay` (seconds, for staggers) and `speed` (`fast`, `base`, `slow` = `--dur-*`). The static HTML is already in its final state, so content shows without JS, without `@starting-style` support and under reduced motion. Never ship content at `opacity: 0` in the server HTML. A `transition-*` utility on the same element replaces the fade, so its property list must include `opacity` (as the nav and the blog back link do), or the element goes inside a wrapper Reveal. `instant` skips the fade for above-the-fold LCP content.
-- `T` renders a translated string in both languages for server-only sections; `html[data-locale]`, set before paint by `ThemeScript.astro` and kept in sync by `settingsStore`, shows one, so there is no wrong-language flash and no client JS. Sections with no interactive state (the home Links, Projects, Experience and Blog sections) render with no `client:*` directive and use `T`; hydrated islands keep `useLocale().t`.
+- `T` renders a translated string in both languages for server-only sections; `html[data-locale]`, set before paint by `ThemeScript.astro` and kept in sync by `settingsStore`, shows one, so there is no wrong-language flash and no client JS. Sections with no interactive state (all home sections) render with no `client:*` directive and use `T`; hydrated islands keep `useLocale().t`.
 - Data panels that load on the client (commit log, open source, activity) render their full frame in every state (loading, loaded, unavailable), so the page never shifts, and say plainly when their data is unavailable.
 
 **OperatorPanel**
@@ -189,7 +185,7 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 - Font: `--font-mono`; the caller sets size and opacity
 
 **InfoTable**
-- Two-column key-value table for structured data (`whois`, project metadata)
+- Two-column key-value table for structured data (figure facts, sign-in status)
 - `fieldCodes` mode: IBM 3270 format `[01] KEY ......: value`
 - `fieldCodes` mode: key column `--font-mono` 12px (`text-mono-sm`), left-aligned; rows separated by `1px dashed var(--rule)`
 - Plain mode: key column `--font-mono` 14px; rows separated by `1px solid var(--border)`
@@ -201,7 +197,7 @@ Flat bordered containers replace the former macOS window chrome. No traffic ligh
 - Row 2: the heading (`h2`, or `h1` with `level={1}`) at 20px Geist Sans — visible, not `sr-only`
 - Row 3: `border-bottom: 1px solid var(--rule)`. The rule draws as the header scrolls into view where scroll timelines exist, and on load otherwise (rule A2)
 - `marks` prop (default `true`) puts a registration mark on each end of the rule (see "Grid guides and registration marks" in section 5). Set `marks={false}` on narrow or nested headers, for example in `NotFoundIsland` and `PrivacyPageIsland`
-- Applied to every home section except the hero, and to every primary page header
+- Applied to every home section except the intro, and to every primary page header
 
 **Error flash** (`form-flash` keyframe — for invalid form feedback)
 - One-shot `@keyframes form-flash { from { outline-color: var(--destructive); } to { outline-color: transparent; } }`
@@ -253,7 +249,7 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - Panel: flat, 1px `var(--border)`, 2px radius, `var(--overlay-shadow)` like other dialogs, max width 40rem, placed in the top third of the viewport, full width and anchored to the top below `sm`. Rows are at least 44px high. The active row uses `bg-muted`, `var(--emphasis)` text and a 2px `var(--emphasis)` left rule, with no accent color. The input border changes to `var(--emphasis)` on focus
 - Type: Geist Sans for row titles, Geist Mono for the input, the typed command and the row fields (`label-meta` for group names)
 - Motion: opacity only on open and close, none under reduced motion
-- Shortcuts: Cmd+K or Ctrl+K (matched by physical key, so it works on any keyboard layout) opens it. This is a modifier shortcut, so the Settings toggle for single-key shortcuts does not gate it. Opener buttons are in the desktop nav and the mobile menu. The hero shows a static hint line. `/` still focuses the footer shell
+- Shortcuts: Cmd+K or Ctrl+K (matched by physical key, so it works on any keyboard layout) opens it. This is a modifier shortcut, so the Settings toggle for single-key shortcuts does not gate it. Opener buttons are in the desktop nav and the mobile menu. The home page has no hint line. `/` still focuses the footer shell
 - Data rule: every row is a real entry (a route, a generated post or project, a theme or locale, the contact email, or a heading on the current page) and shows the equivalent typed command. Rows run through `run()` in `src/lib/commands.ts`, the same registry the footer shell uses. A typed command line also runs on Enter, and its output (or the unknown-command error) shows inside the palette. Post rows show the date label and word count. Project rows show the year and platforms. No invented commands, fields or counts
 - Loading: the palette chunk is requested on first open, or on idle after the first pointer or key event. It is not part of the first page load
 
@@ -310,14 +306,14 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - Motion: the flows draw in order as the diagram scrolls into view (`arch-draw`, `src/styles/scroll.css`, rule A2). The default and reduced-motion state is fully drawn
 - Budget: 0 KB JS, the SVG under 4 KB
 
-### Activity Heatmap and Sparkline
+### Activity Heatmap
 
-- Components: `ActivityCalendar` (`/projects`, below the project list, 53 weeks) and `ActivitySparkline` (hero strip, up to 14 UTC dates) in `src/components/Decorations/`. Data: `/api/github/calendar` is the GitHub contribution calendar (GraphQL `contributionsCollection`, needs `GITHUB_TOKEN`; dates are in the GitHub profile time zone, so the grid can differ from the profile graph by a day at the edges); `/api/github/events` returns at most 100 public GitHub events. If a full page ends inside the date range, show only the observed dates, label the sample, mark the first count as a lower bound and omit the average. The heatmap header says "GitHub contributions"
-- Heatmap: one `aria-hidden` SVG of 13px cells on a 16px pitch, Sunday-first columns; days after today are not drawn. The SVG stretches to the panel width and never renders below 1:1; a narrower panel scrolls the grid, starting at today. A month label that starts in the last two columns is dropped so it is never cut off. The sparkline is one SVG path with the latest value labelled `TODAY n`
+- Component: `ActivityCalendar` (53 weeks) in `src/components/Decorations/`. It is on `/projects`, below the project list, and not on the home page. Data: `/api/github/calendar` is the GitHub contribution calendar (GraphQL `contributionsCollection`, needs `GITHUB_TOKEN`; dates are in the GitHub profile time zone, so the grid can differ from the profile graph by a day at the edges). The heatmap header says "GitHub contributions"
+- Heatmap: one `aria-hidden` SVG of 13px cells on a 16px pitch, Sunday-first columns; days after today are not drawn. The SVG stretches to the panel width and never renders below 1:1; a narrower panel scrolls the grid, starting at today. A month label that starts in the last two columns is dropped so it is never cut off.
 - Heatmap shades: level 0 is no contributions. Levels 1 to 4 split at the quartiles of the active days (`levelScale` in `src/lib/activity.ts`), because a split by share of the maximum put 276 of 306 active days in one shade. Equal counts share a level, and the busiest day is always level 4. The ranges are unequal, so the legend prints the counts behind each swatch and leaves out a shade that no day has
-- Readout: a mono line above the chart shows the hovered or focused day (`MAR 14 · 3 CONTRIBUTIONS` on the heatmap, `· 3 EVENTS` on the sparkline), and the totals otherwise. The chart is one tab stop; arrow keys, Home and End move a cursor (a 1.5px outline on a cell, or a 1px guide on the sparkline). A visually hidden table holds every value for screen readers
+- Readout: a mono line above the chart shows the hovered or focused day (`MAR 14 · 3 CONTRIBUTIONS`), and the totals otherwise. The chart is one tab stop; arrow keys, Home and End move a cursor (a 1.5px outline on a cell). A visually hidden table holds every value for screen readers
 - States: the frame and chart box render before data arrives, so the height never changes. Loading and fetch failure show `LOADING` or `ACTIVITY UNAVAILABLE` in the readout, inside the same frame
-- Motion: heatmap cells use `cell-in`; the sparkline path uses `rule-draw` (rule A1). Under reduced motion both show the final state at once
+- Motion: the cells use `cell-in` (rule A1). Under reduced motion they show the final state at once
 
 ### Experience Timeline
 
@@ -326,26 +322,24 @@ No pill-shaped buttons (9999px radius). No gradient buttons. No oversized CTAs.
 - From `sm`: a 9rem date column (start, end, location in mono) left of the rail, and the title, company and body right of it. Below `sm`: the rail sits at the left edge, and the dates stack above the title
 - No motion on the rail
 
-### Hero Field (rules A4 and A6)
+### Home Intro
 
-- Components: `src/components/Hero/DitherField.tsx` (`client:idle` island) inside `.hero-zone` (`position: relative; isolation: isolate`). `.hero-field` is absolute, `z-index: -1`, `pointer-events: none`, `aria-hidden`, with a bottom fade mask; it holds `.hero-field-poster` and a `<canvas>`. `.hero-field-row` holds the caption and the pause control. The server renders the poster, the caption and the button, so the static HTML is complete
-- Data (rule A8): `src/data/fieldSeed.ts`, generated by `scripts/generate-field-seed.ts` from `git log`: commits per day for the last 13 weeks (91 numbers) and the build hash. It refreshes like `buildMeta.ts` (CI or `BLOG_REFRESH_BUILD_META=1`). The caption names it: `FIELD: 13 weeks of commits to po4yka/blog, built <hash>`, or `FIELD: no data` when the seed is empty
-- Look: ink is `--foreground` at `--field-opacity` (0.20), nothing chromatic. Cells are 2 CSS px (coarser only past 720 cells on an axis). Density follows the seed from oldest week (left) to newest (right); the live name is echoed through a glyph mask drawn after `document.fonts.ready` with the CSS weights; a slow triangle-wave drift runs down the rows. `--field-opacity` keeps `--muted-foreground` and every brighter text token at 4.5:1 or more over a solid ink pixel in both themes (worst case `--muted-foreground`: 4.92:1 dark, 5.15:1 light). `--muted-foreground-dim` is 3.47:1 on field ink, so no text over the field uses it: the hero meta strip and the shortcut hint are `--muted-foreground`, and text inside the solid `whois` panel does not sit on the field. The value was 0.10 until the field read as noise; 0.20 makes the 13 weeks of commits a visible relief. Recompute before raising it
-- Loop (A4): 15 fps at most, half resolution, DPR 1; paused off-screen, when the document is hidden and by the visitor. Per frame, column density and row wave are tabled once and the pointer math runs only inside the pointer box. Lazy JS 2.6 KB gzip (budget 6 KB)
-- Pointer (A6): only under `(pointer: fine) and (hover: hover)`, only while the field is live and not paused. The dither near the pointer samples up to 7 cells further out inside an 18 cell radius. No listener exists on coarse pointers or in any still or paused state. It never moves layout and nothing depends on it
-- Poster: frame 0 of the same field without the name mask, painted through `mask-image`, never the LCP element. It shows before the canvas draws and stays under data saver. One poster per layout range (`public/field-poster-{phone,small,tablet,desktop}.png`, below 480px, 480 to 767px, 768 to 1023px, 1024px and up), generated by `scripts/generate-field-poster.ts` at 1 image px per cell and drawn at 2 CSS px per cell, never stretched, so its cells match the canvas. Each is sized to the largest field in its range; a narrower field shows the poster's left part, so the density spread differs a little from the canvas, which fits all weeks into the layer's width. A visitor loads only the one their layout matches (7.4 to 11.4 KB, budget 20 KB each). The media queries in `theme.css` mirror the generator's `POSTERS` table
-- Pause control: a real `<button>`; its label names the action (`pause field` or `resume field`, localised) and there is no `aria-pressed`, so the state is said once. Paused, it has the `var(--muted)` background. Its 44px hit area is a `::after`, so the caption row keeps its one-line height. It is hidden (keeping its space) until the field is live
-- States by `html[data-effects]` and motion: live (effects full, motion allowed) is canvas, loop and pointer. Reduced (effects `reduced` or `data-motion="reduce"`) is one still canvas frame with the name mask. Data saver (`navigator.connection.saveData`) creates no canvas and keeps the poster. Off removes the canvas, the poster and the caption row
+- Component: `src/components/Hero.tsx`, server-only, with both languages in the HTML. It has no panel, no label, no field and no GitHub data
+- Content, in this order: the name (`h1`, `.display-2`), the role (`hero.role`), one sentence about the work (`hero.intro`, 17px), one 14px line with the location and the availability, and the contact links
+- Contacts: email, GitHub, LinkedIn and Telegram as underlined 14px text links with a 44px target. They are the only contact block and the only GitHub profile link in the page body
+- Nothing in the intro fades. The `h1` or the intro sentence is the largest contentful paint element
+- The post list starts on the first screen at 1280×900 and at 375×812 (`e2e/home.spec.ts`). Do not add a block between the intro and the posts
+- Rules A4 (one ambient loop) and A6 (pointer response) covered the dither field that stood here. They are withdrawn with it: the site has no ambient loop, and nothing follows the pointer
 
 ### Effects Setting
 
 - Settings shows `effects: full / reduced / off` (`settingsStore.ts`, persisted, storage version 4 with a migrate that keeps every other preference). `ThemeScript.astro` sets `html[data-effects="reduced|off"]` before paint; no attribute means full. Every effect reads only the DOM: motion runs when `data-motion` is not `reduce` and `data-effects` is absent or `full`
-- It governs the hero field, decode, the lightbox morph and the theme wipe (reduced and off use the plain fade). It is the rollback switch for the new effects: a visitor can turn them off without a deploy
+- It governs decode, the lightbox morph and the theme wipe (reduced and off use the plain fade). It is the rollback switch for the new effects: a visitor can turn them off without a deploy
 
 ### Decode
 
 - `src/lib/decode.ts`, one delegated observer started from `MainLayout.astro`. An element with `data-decode` swaps its letters and digits for mono Latin glyphs and settles left to right over `--dur-slow` (420 ms), once when it first enters the viewport and again when its value changes. Inline script, 1015 B gzip (budget 1 KB)
-- Only monospace values decode (a runtime check skips anything else): a same-length scramble then has the same width, so nothing is pinned and no layout changes. Used on the hero field caption numbers, on the build panel (date, hash, Astro version, counts), and the release tag. Not on prose, not on locale-dependent text React re-renders, never on SectionHeader numbers
+- Only monospace values decode (a runtime check skips anything else): a same-length scramble then has the same width, so nothing is pinned and no layout changes. No element uses it now. Not on prose, not on locale-dependent text React re-renders, never on SectionHeader numbers
 - `data-decode="hover"` also decodes when the pointer enters the element's `.group` row or keyboard focus lands inside it (`.group:focus-within`). No element uses it now
 - The final text is in the server HTML; during a decode the element has `role="img"` and an `aria-label` with the final text. Frames write into the existing text node. React hydrates an island asynchronously, so an island never renders `data-decode` on the server: it adds the attribute after it mounts (`useClientValue`), and the observer picks it up then, so React never sees a scrambled frame
 - Off under `data-motion="reduce"` and when `data-effects` is not `full`
@@ -403,13 +397,13 @@ Two styles, both flat with a `2px` radius (never pill-shaped):
 - **Whitespace:** generous. Panels need breathing room. Never pack sections tightly.
 
 **Grid column assignments:**
-- Hero: from 1024px the name is one line across cols 1–12 (it is the page's one display moment and the only element that uses the full grid as type); under it, identity (role, intro, meta strip, CTAs) cols 1–7 and the `whois` spec-sheet panel cols 8–12; the latest post spans half the strip beside GitHub activity and releases. Below `sm` only the post remains. The build panel follows the release notes on `/changelog`. The name is on two lines (given name, family name) at `--step-6` (`.display-name`). The hero is static server markup in `src/components/Hero/` with no island on the identity path, so the name is in the HTML in both languages and the `h1` paints at once with no reveal. Only `ActivitySparkline` and `LatestReleasePanel` (both `client:visible`) are islands; the sparkline draws its dated labels only after its data arrives, so the static HTML never bakes in the build date. Both fetch from GitHub, and neither hydrates on mobile, where both are hidden
+- Home: one column in this order: intro (max 42rem), posts, projects, experience. Every block is static HTML from repo data. No block is an island and no block asks GitHub for data
 - Blog post: two-track layout on `lg+` — article column (capped at 46rem prose) + `14rem` sticky TOC sidebar (`lg:grid-cols-[minmax(0,1fr)_14rem] gap-10`). Below `lg` the sidebar hides and the article spans full width of the `LessViewer` panel, prose still capped at 46rem. The TOC is built at build time from the headings, so it is in the static HTML. On `lg+` the active item shows a 1px `--emphasis` line on its left edge that grows with the scroll position inside that section (`--section-progress`). Below `lg` a fixed bottom bar shows the active section and a "Contents" button that opens a native `<dialog>` bottom sheet with the same list. A 1px reading progress rail (`.progress-rail`) at the top of the viewport shows the scroll position of the post. The post body has no entrance fade (`LessViewer instant`), because it is the largest contentful paint element. On touch devices (`hover: none`) the heading permalinks are always visible and have a 44px tap target.
 - Project list: a single column on the home page and on `/projects` a sticky index (3 cols) beside the entry list (9 cols)
 - Experience timeline: a 9rem date column left of the rail, entries right of it (see "Experience Timeline")
 
 **Good layout patterns:**
-- Split hero: identity display + operator sidebar (desktop only)
+- Home intro as plain text, with the post list directly under it
 - Project rows that start with the name, then the facts (platforms, year, status) and a short description
 - Experience roles on a rail with the dates on the left
 - Editorial stacked blog list with strong metadata
@@ -424,7 +418,7 @@ Two styles, both flat with a `2px` radius (never pill-shaped):
 
 The page shows its 12-column grid as faint vertical hairlines (guides) and a small crosshair (registration mark) on each end of a `SectionHeader` rule. Styles are in `src/styles/grid.css`. Both are decoration only.
 
-**Body column** (`.col-body`, `src/styles/grid.css`): from 1024px the content of each numbered home section (`02` to `06`) starts on column 4. The `SectionHeader` keeps the full 12 columns and its text starts on column 1, so the label and heading stand left of the body and the body text keeps a short measure. Full-width data panels (git log, activity calendar) and the hero keep all 12 columns. Use it only on a direct child of a container that spans the page grid
+**Body column** (`.col-body`, `src/styles/grid.css`): from 1024px the content of each numbered home section starts on column 4. The `SectionHeader` keeps the full 12 columns and its text starts on column 1, so the label and heading stand left of the body and the body text keeps a short measure. The home intro starts on column 1. Use it only on a direct child of a container that spans the page grid
 
 **Tokens** (`src/styles/tokens.css`, "Layout grid" block)
 - `--grid-max`: 1240px
@@ -444,9 +438,7 @@ The page shows its 12-column grid as faint vertical hairlines (guides) and a sma
 
 **Print and forced colors.** Guides and marks are hidden in `@media print` and in `@media (forced-colors: active)`. The hiding is on purpose: in those modes the lines add noise and no meaning.
 
-**Hero exception (rule A11).** The hero does not use `SectionHeader`, so the hero panel has no marks. The first marks are on the About header below it, which shows in the first viewport only on tall screens.
-
-**Guides and marks are the baseline (rule A11).** They are the page grid, not a signature: they do not count toward the one signature per viewport, and a signature (for example the hero field) sits on top of them.
+**Guides and marks are the baseline (rule A11).** They are the page grid, not a signature: they do not count toward the one signature per viewport, and a signature (for example a post cover) sits on top of them.
 
 **Alignment rule.** Full-width panels and the 12-column grid on `/projects` sit on the guides. A new layout uses the same gutter (`--grid-pad`), the same gap (`--grid-gap`) and column spans of the `.page-grid`. Do not add a second grid with other values.
 
@@ -473,10 +465,10 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 
 ### Do
 - Use operator panels (`OperatorPanel`, `PanelShell`, both built on `Panel`) as the primary content framing unit
-- Use `SectionHeader` with numbered labels (`04 / PROJECTS`) at the top of every major section except the hero
+- Use `SectionHeader` with numbered labels (`04 / PROJECTS`) at the top of every major section except the home intro
 - Build hierarchy through weight (400→500), opacity layers, and hairline rules — not color
 - Keep terminal output real, not invented: it comes from real data or a real captured run of a real tool (`adb`, `gradle`, `xcode`, `fastlane`, `git`, `ktlint`). Never write output for a tool that did not run
-- Hide the GitHub-fed hero panels on mobile (`hidden sm:block`) to keep content scannable
+- Keep GitHub-fed panels off the home page
 - Use underline-on-hover via `clip-path` animation — not color jumps
 - Respect reduced motion — `<html data-motion="reduce">` is set before paint when the OS asks for it or the visitor turns motion off in Settings; `tokens.css` cuts CSS animations and transitions under it, and Motion animations follow the same setting because `MotionProvider` reads the settings store (not the attribute)
 - Use tree-branch unicode (`├──` `└──` `│`) inside panel list content for terminal density
@@ -513,9 +505,7 @@ Depth comes from **background tone shifts** and **hairline borders** — not sha
 
 | Element | Mobile | Desktop |
 |---------|--------|---------|
-| Hero `whois` panel | Stacked below the identity | Cols 8–12 |
-| Hero panel strip | Latest post only below `sm` | Latest post on the left, activity above releases on the right |
-| Hero layout | Stacked, identity-first, two-line name | One-line display name across 12 columns; under it identity text left + `whois` right |
+| Home intro | One column; the contact links wrap | Same, capped at 42rem |
 | Projects | Single column, with technical details on `/projects` | Same, with a sticky index on `/projects` |
 | Navigation | Hamburger → `var(--mobile-menu-bg)` overlay | Horizontal with border-bottom rule |
 | Blog post body | Full width, prose capped at 46rem; fixed bottom TOC bar with a bottom sheet | Article + 14rem sticky TOC; prose capped at 46rem |
@@ -545,12 +535,9 @@ Grid: 12-column, max-width 1240px
 
 ### Section number convention
 
-Every home section except the hero, and every primary page header, uses `<SectionHeader>`. The hero has a plain `01 / IDENTITY` label (`HeroText`) and a `whois` `OperatorPanel` numbered `01` (`HeroWhois`). `/changelog` carries two headers that share `08`, one per section of the page:
+Every home section except the intro, and every primary page header, uses `<SectionHeader>`. `/changelog` carries two headers that share `08`, one per section of the page:
 
 ```
-01 / IDENTITY    — Hero (plain label + whois OperatorPanel, not SectionHeader)
-02 / ABOUT       — About
-03 / CONTACT     — Links
 04 / PROJECTS    — Projects
 05 / EXPERIENCE  — Experience
 06 / WRITING     — Blog preview (home)
@@ -588,9 +575,9 @@ border, 2px radius. Top row: label-meta left, mono 11px muted-foreground-dim rig
 Fetch once on hydration; never poll. Keep the frame and height while loading or on failure.
 ```
 
-**Identity display:**
+**Key-value facts:**
 ```
-Use <InfoTable fieldCodes> inside <OperatorPanel label="whois — po4yka" sectionNumber="01">.
+Use <InfoTable fieldCodes>.
 Key column: --font-mono 12px muted-foreground, left-aligned.
 Value column: --font-sans 14px foreground left-aligned.
 Row separator: border-bottom 1px dashed var(--rule) (fieldCodes mode).
@@ -600,7 +587,7 @@ Row separator: border-bottom 1px dashed var(--rule) (fieldCodes mode).
 
 - Use `--font-sans` for everything except code, terminal output, `.label-meta` strips, and `.prose-blog` body paragraphs
 - Use `--font-serif` inside `.prose-blog` body text and, via `.display-serif`, on the post title, blog-index titles and home post-row titles only. Headings inside the prose stay in `--font-sans` — do not switch the TOC or h2/h3 to serif
-- Use `display-name` (`--step-6`, 3 to 7.5rem, and 3 to 10.5rem on one line from 1024px, wt 300 given name and 650 family name, tracking -0.035em) for the hero name only; use `display-1` (clamp 40–64px, wt 500, tracking -0.028em) for other page-level identity
+- Use `display-2` for the author's name on the home page; use `display-1` (clamp 40–64px, wt 500, tracking -0.028em) for other page-level identity
 - Use `display-2 display-serif` (Piazzolla, clamp 30–44px, wt 560) for blog post titles and blog-index titles (the home post rows add `.display-serif-row`, `--step-3`); plain `display-2` elsewhere
 - Use `h2` (20px, wt 500) for section headings inside `SectionHeader`
 - Never use `--font-mono` for prose or headings
@@ -619,15 +606,15 @@ Durations and easings come from the tokens in `src/styles/tokens.css`: `--dur-in
 
 - Live figure state transitions, under rule A12. Added with the first live figure, the fat-header probe in "The Network Isn't Broken Everywhere"
 
-Existing state feedback stays as it is (menu open, form flash and the terminal caret blink). It is not a new class, and no new loop may use it. All other motion stays banned. A later phase adds a class (text decode, chart transitions, the hero field) only with its own amendment in the PR that first uses it.
+Existing state feedback stays as it is (menu open, form flash and the terminal caret blink). It is not a new class, and no new loop may use it. All other motion stays banned. A later phase adds a class (text decode, chart transitions) only with its own amendment in the PR that first uses it.
 
 **Rule A2. Scroll effects.** Use CSS `animation-timeline` first, behind `@supports (animation-timeline: view())` and `@media (prefers-reduced-motion: no-preference)`, and not under `data-motion="reduce"`, except for a position-state indicator (the blog reading progress rail), which keeps tracking under reduced motion because it shows where the visitor is and not decoration. The default state is the finished, visible state: content, full-page capture, print and no-JS views show the end state, and a rule whose header is 48px or more above the bottom of the viewport is fully drawn. Do not move content to `opacity: 0` and wait for scroll. Scroll-jacking and smooth-scroll libraries stay banned. `Reveal` stays a load-time fade, so below-the-fold content fades at load before the visitor reaches it. The `SectionHeader` rule (`.rule-scroll`, `src/styles/scroll.css`) is the first scroll-linked effect.
 
 **Rule A3. Hover and tap.** Hover, press and focus states (CSS or `whileHover` and `whileTap`) may change opacity, background, underline and outline. They never change width, height, margin, position or scale.
 
-**Rule A12. Live figures.** An `<AnatomyFigure>` (a live isometric figure from havamal's anatomy pipeline, or an interactive diagram: a diagram-design figure whose live layer lights the path the reader picks) may move its parts to the state the reader picks with a key or a click: the cards of the fat-header probe feed in and its blade drops. The motion shows the figure's state: the parts and the readout come from one model. Nothing moves until the reader acts, and each transition settles and stops. There is no idle tour, no auto-advance and no loop (the hero field stays the one ambient loop, rule A4). Under reduced motion, the site's or the system's, the figure jumps to the end state and still answers input. Off-screen it does not animate. Without JavaScript the still SVG shows the same end state.
+**Rule A12. Live figures.** An `<AnatomyFigure>` (a live isometric figure from havamal's anatomy pipeline, or an interactive diagram: a diagram-design figure whose live layer lights the path the reader picks) may move its parts to the state the reader picks with a key or a click: the cards of the fat-header probe feed in and its blade drops. The motion shows the figure's state: the parts and the readout come from one model. Nothing moves until the reader acts, and each transition settles and stops. There is no idle tour, no auto-advance and no loop. Under reduced motion, the site's or the system's, the figure jumps to the end state and still answers input. Off-screen it does not animate. Without JavaScript the still SVG shows the same end state.
 
-**Rule A9. Weights.** Use weights 400 and 500 for body and chrome, and 600 for emphasis (`.prose-blog strong` is 600; `.display-serif` is Piazzolla 560). The one exception is a variable-weight display moment on the hero name: the `.display-name-given` span at 300 and the `.display-name-family` span at 650 on the `wght` axis of Geist Sans (the `h1` itself stays 500). No other element uses 300 or 650.
+**Rule A9. Weights.** Use weights 400 and 500 for body and chrome, and 600 for emphasis (`.prose-blog strong` is 600; `.display-serif` is Piazzolla 560). No element uses 300 or 650.
 
 Permitted:
 - Fade-in stagger on mount (signals list structure) through `Reveal`: terminal rows 40–60ms (`stagger.fast`, `stagger.base`), editorial list rows 120ms (`stagger.list`): an `@starting-style` opacity fade on first render at `--dur-fast`, `--dur-base` or `--dur-slow`, no travel
@@ -640,17 +627,16 @@ Permitted:
 - `blink` keyframe on TerminalPrompt caret (focused-input indicator)
 - `rule-draw` keyframe on SectionHeader hairline, the panel header hairline (`DrawnRule`) and the active nav-link underline (steps(24) left→right plotter wipe). The SectionHeader rule draws as the header scrolls into view where scroll timelines exist (rule A2), and on load otherwise. Panel rules always draw on load, after their Reveal delay. The nav underline replays on route change
 - `draw-line` keyframe on the /experience tag connectors (`TagConnections`, `src/styles/theme.css`): a one-shot `--dur-base` `stroke-dashoffset` draw when a tag is hovered, delayed `stagger.base` per line. Hover enrichment only; the connector SVG is `aria-hidden`
-- The hero field loop (rule A4): the one ambient loop on the site, at 15 fps and half resolution, paused off-screen, when hidden and by the visitor, with a visible pause control and the effects setting (see "Hero Field")
-- Pointer response (rule A6): the pointer displaces the hero field's dither only, on fine pointers, while the field is live; nothing else follows the cursor
 - Decode (`src/lib/decode.ts`): monospace values settle from glyphs to their final text over `--dur-slow`, once on entering the viewport and again when the value changes (see "Decode")
 - `arch-draw` keyframe on the architecture diagram flows (`.arch-flow`): a scroll-linked `stroke-dashoffset` draw under rule A2, finished by default
-- `cell-in` keyframe on the activity heatmap cells (`ActivityCalendar`): a one-shot `--dur-fast` opacity fade after the data arrives, delayed 20 ms per week column. The hero sparkline path draws once with `rule-draw`
+- `cell-in` keyframe on the activity heatmap cells (`ActivityCalendar`): a one-shot `--dur-fast` opacity fade after the data arrives, delayed 20 ms per week column.
 - `progress-rail` keyframe on the blog reading progress rail (`src/styles/scroll.css`, rule A2)
 - `theme-wipe` keyframe for the circular theme change (`src/styles/transitions.css`)
 - Live figure transitions (rule A12): the parts of an `<AnatomyFigure>` move to the state the reader picked and stop; no tour or loop
 
 Not permitted:
-- Parallax, cursor-follow (the hero field's rule A6 pointer response is the one exception), scroll-velocity tickers
+- Parallax, cursor-follow, scroll-velocity tickers
+- Ambient loops of any kind
 - Color jumps or accent flash on hover
 - Blob physics, floating elements, intro animations
 - `whileTap` scale / rotate / translate — use `active:opacity-70`
@@ -719,6 +705,13 @@ The following components were removed during the Swiss refactor and its follow-u
 | `AnimatedNumber` (+ `_animatedNumber.utils`) | Phase 12.4 | Count-up from 0; the static HTML showed 0 and count-ups are not a permitted motion class |
 | `BlogStats` category bar chart and count summary | Phase 12.4 | A scaleX bar-grow animation outside rule A1, under an invented `wc -l` line; the tag filter stays |
 | `BlogStatsPanel` | _editorial pass_ | Statistics about the site itself (post counts, minutes of reading) under a two-post blog: self-referential, and it emphasised how little was there |
+| `DitherField`, `fieldSeed.ts`, the field posters | home simplification | The dither claimed to show 13 weeks of commits, but it had no axis and no scale and it moved, so nobody could read it |
+| `ActivitySparkline` | home simplification | The events API returns at most 100 events, so the 14-day chart drew two points |
+| `LatestReleasePanel` | home simplification | It sampled three repositories and said "NO RELEASE" while other projects had releases; `/projects` shows the release of each project |
+| `RealGitLog` and `MobileTerminal/` | home simplification | Mostly dependency updates, with no repository name and no link |
+| `LatestPostPanel` | home simplification | Repeated the first row of `BlogPreview` |
+| `HeroWhois`, `Links` | home simplification | Merged into the home intro |
+| `About` | home simplification | Retold the experience section |
 | Post covers (`CoverArt`, `useCoverMap`, `src/lib/cover.ts`, the `outline` field, the `post-cover` view transition, the OG card band) | _text-first pass_ | The strip repeated the table of contents, showed twice on one desktop screen, and pushed the article text below the first screen of a phone |
 | `ls posts` line, `FEATURED` tag and index numbers on blog rows | _text-first pass_ | Decoration around a two-post list |
 | `Plate` (`plateArt`, `plateCaption`) | content pass | An 8x8 picture from the hash of the slug with a `<kind> · seed <slug>` caption: it repeated the platform and the name shown beside it |
@@ -728,12 +721,10 @@ Real-data equivalents that cover every functional use-case:
 
 | Need | Use |
 |---|---|
-| Recent commits | `RealGitLog` (GitHub API) |
 | Repo inventory and stars | `OpenSourcePanel` (GitHub API) |
 | Activity heatmap | `ActivityCalendar` (GitHub contributions) |
-| Recent activity | `ActivitySparkline` (GitHub events) |
 | Build metadata | `BuildStats` (from `buildMeta.ts`) |
-| Latest post | `LatestPostPanel` (from `blogData`) |
-| Latest release | `LatestReleasePanel` (GitHub API) |
+| Latest posts | `BlogPreview` (from `blogMeta`) |
+| Latest release | The release line of each project on `/projects` (GitHub API) |
 
 If a new widget need appears and there is no real data source for it, **do not render a fake one** — leave the slot empty or add a real data source first.

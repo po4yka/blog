@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// The four static home sections (Links, Projects, Experience, Blog) render both
+// The static home sections render both
 // languages in the HTML; html[data-locale], set before paint, shows one. Text is
 // read with innerText, which skips the hidden (display: none) language.
 
@@ -107,7 +107,7 @@ test.describe("Blog language", () => {
     const hrefs = await page.locator('a[href="/blog"], a[href="/blog/ru"]').evaluateAll((links) =>
       links.filter((a) => a.getClientRects().length > 0).map((a) => a.getAttribute("href")),
     );
-    expect(hrefs.length).toBeGreaterThanOrEqual(3);
+    expect(hrefs.length).toBeGreaterThanOrEqual(2);
     expect(new Set(hrefs)).toEqual(new Set(["/blog/ru"]));
   });
 
@@ -148,13 +148,5 @@ test.describe("hero name", () => {
         expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
       });
     }
-  }
-});
-
-test("the static home sections ship no island", async ({ page }) => {
-  await page.goto("/");
-  for (const name of ["about", "links", "projects", "experience", "blog"]) {
-    await expect(page.locator(`[data-section-name="${name}"]`)).toBeAttached();
-    await expect(page.locator(`[data-section-name="${name}"] astro-island`)).toHaveCount(0);
   }
 });

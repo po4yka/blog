@@ -36,14 +36,7 @@ interface Allowed {
   reason: string;
 }
 
-const ALLOWED: Allowed[] = [
-  {
-    rule: "gradient",
-    file: "src/styles/theme.css",
-    snippet: "mask-image: linear-gradient",
-    reason: "DESIGN.md hero field: a bottom fade mask on .hero-field. A mask is not a gradient background.",
-  },
-];
+const ALLOWED: Allowed[] = [];
 
 interface Hit {
   file: string;
@@ -226,7 +219,7 @@ describe("design rules (DESIGN.md)", () => {
     const okFamily = new RegExp(
       "^(?:var\\(--font-[\\w-]+\\)|inherit|unset|initial|" +
         "(?:Geist|Geist Mono|Geist Pixel|Piazzolla|Geist Variable|Geist Mono Variable|Piazzolla Variable|" +
-        "Geist Fallback|Geist Mono Fallback|Piazzolla Fallback)|" +
+        "Geist Fallback|Geist Mono Fallback|Piazzolla Fallback|Piazzolla Fallback Times)|" +
         // Fallbacks listed in the --font-serif and --font-mono stacks in DESIGN.md.
         "Georgia|Iowan Old Style|Charter|Times New Roman|serif|sans-serif|monospace|ui-monospace|ui-sans-serif|system-ui|" +
         // System fallbacks in the --font-sans and --font-mono stacks in src/styles/tailwind.css.

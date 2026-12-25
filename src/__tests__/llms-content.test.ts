@@ -100,7 +100,7 @@ describe("identity strings", () => {
   });
 
   it("every profile link uses one LinkedIn URL", () => {
-    for (const path of ["scripts/generate-seed.ts", "src/components/JsonLd.astro", "src/components/Links.tsx", "src/pages/site-index.json.ts"]) {
+    for (const path of ["scripts/generate-seed.ts", "src/components/JsonLd.astro", "src/components/Hero.tsx", "src/pages/site-index.json.ts"]) {
       expect(readFileSync(path, "utf8")).toContain("linkedin.com/in/pochaev-nikita");
     }
   });

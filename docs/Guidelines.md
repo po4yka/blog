@@ -28,7 +28,7 @@ The site should not feel corporate, over-marketed, gimmicky, or visually overdes
 - Every section should have a clear purpose.
 - Use **responsive layouts** by default.
 - Prefer **grid and flex layouts** over unnecessary absolute positioning.
-- On screens 1024px and wider the page shows its 12-column grid as faint guides, with registration marks on the ends of section rules, and a Settings toggle turns them off. The hero panel has no marks. Guides and marks are the page grid, not a signature, so they do not count toward one signature per viewport. Full-width panels and the 12-column grid on `/projects` sit on the guides (see "Grid guides and registration marks" in `DESIGN.md`).
+- On screens 1024px and wider the page shows its 12-column grid as faint guides, with registration marks on the ends of section rules, and a Settings toggle turns them off. Guides and marks are the page grid, not a signature, so they do not count toward one signature per viewport. Full-width panels and the 12-column grid on `/projects` sit on the guides (see "Grid guides and registration marks" in `DESIGN.md`).
 - Keep the structure modular and reusable.
 - Keep code and layout clean and easy to extend.
 - Use a small number of reusable components with consistent spacing and behavior.
@@ -64,7 +64,7 @@ The website must **not** look like a generic AI-generated portfolio.
 
 ## Operator panels
 
-System-style panels (build stats, GitHub activity, latest post, latest release) are permitted only when they render real data from a build-time file or an API. Simulated metrics (CPU monitors, network graphs, invented CI output, hardcoded process tables or git logs) were removed and must not return; `DESIGN.md` section 10 lists them. If an idea has no real data source, leave the slot empty.
+System-style panels (build stats, GitHub activity) are permitted only when they render real data from a build-time file or an API. Simulated metrics (CPU monitors, network graphs, invented CI output, hardcoded process tables or git logs) were removed and must not return; `DESIGN.md` section 10 lists them. If an idea has no real data source, leave the slot empty.
 
 Generative art (rule A8 in `DESIGN.md`) follows the same rule: it is seeded by a real input, its caption names that input, and it never poses as a metric.
 
@@ -121,10 +121,10 @@ The visual language combines:
 - terminal authenticity (real CLI patterns, not decorative approximations)
 - Geist Sans as the primary type voice; Geist Mono demoted to code and operator labels; Piazzolla (variable serif with Cyrillic) carries blog post body prose
 - neutral greyscale palette — dark graphite (`#0b0b0c`) / warm paper (`#f5f3ee`)
-- numbered section labels (`01 / IDENTITY`, `04 / PROJECTS`) with hairline dividers
+- numbered section labels (`04 / PROJECTS`) with hairline dividers
 - calm whitespace between operator panels
 - restrained motion that carries state: fade-in on mount, rules that draw on (also while scrolling into view), opacity shift on hover
-- real-data operator panels (build, activity, latest post, latest release) that reinforce the workstation feel
+- real-data operator panels (build, activity) on the pages they belong to, not on the home page
 
 The terminal metaphor must stay grounded and credible:
 
@@ -174,7 +174,7 @@ The site should feel like a **well-used workstation**, not a freshly opened one.
 
 ## Good layout patterns
 
-- split hero: text + visual / artifact
+- home intro as plain text, with the post list directly under it
 - project rows that start with the name, then real facts (platforms, year, status) and a description
 - editorial stacked sections
 - image-text asymmetric modules
@@ -183,7 +183,7 @@ The site should feel like a **well-used workstation**, not a freshly opened one.
 
 ## Decorative blocks as layout rhythm
 
-- Terminal-styled blocks (real-data panels such as `RealGitLog`) function as section dividers and breathing space between content sections.
+- The home page has no decorative block. On other pages a terminal-styled block with real data can separate content sections.
 - Alternate content and decorative sections for rhythm -- never stack two decorative blocks back-to-back.
 - Hide excess decoration on mobile (`hidden sm:block`) to keep content scannable on small screens.
 - Each decorative block should relate to a real mobile dev tool (adb, gradle, xcode, fastlane, git, ktlint).
@@ -206,10 +206,9 @@ Typography should carry the design.
 - **Geist Sans** (`--font-sans`) is the primary font for site chrome: headings (including inside blog prose), UI copy, navigation, labels, and button text. It replaces the former monospace-everywhere approach.
 - **Piazzolla** (`--font-serif`) is reserved for the blog: body prose plus the post title, blog-index titles and home post-row titles (`.display-serif`) — a variable-weight high-contrast serif with native Cyrillic. It gives long-form reading surfaces editorial warmth while site chrome stays geometric.
 - **Geist Mono** (`--font-mono`) is demoted to code blocks, terminal output components (`Cmd`, `BootBlock`, `InfoTable`), and `.label-meta` metadata strips.
-  - Exception: the single-line role subtitle directly beneath the hero name may render in Geist Mono (`text-mono-lg`). Anchors the terminal voice on first paint. One line max; no other prose surface uses mono.
 - **Geist Pixel** (`--font-pixel`) is for decorative counters only, never body text or labels (rule A10 in `DESIGN.md`). There is no cap on uses per page.
 - Create a clear type hierarchy using **weight** (400→500), **opacity**, and **size** -- not font switching between families.
-- Headings should feel deliberate and confident; use `display-name` (hero), `display-1` / `display-2` at display sizes with negative tracking.
+- Headings should feel deliberate and confident; use `display-1` / `display-2` at display sizes with negative tracking.
 - Body prose (blog posts) uses Piazzolla (`--font-serif`) at a fluid 15 to 17px at the default 16px root (`--step-0`, rem-based, so it follows the Settings size), line-height 1.7, `letter-spacing: 0`, max-width 46rem (~70ch). Headings *inside* the prose stay in Geist Sans so they match the TOC and the rest of the site.
 - Avoid too many font sizes and weights.
 - Use consistent line-height and spacing rhythm.
@@ -218,8 +217,8 @@ Typography should carry the design.
 
 | Class | Size | Use |
 |-------|------|-----|
-| `display-1` | clamp(40–64px), wt 500, tracking -0.028em | Other page-level identity (the hero name uses `display-name`, `--step-6`) |
-| `display-2` | clamp(28–40px), wt 500, tracking -0.020em | Post titles, major section heads |
+| `display-1` | clamp(40–64px), wt 500, tracking -0.028em | Page-level identity |
+| `display-2` | clamp(28–40px), wt 500, tracking -0.020em | The author's name on the home page, post titles, major section heads |
 | `h1` | clamp(28–36px) | Page headings |
 | `h2` | 20px | Section headings (inside SectionHeader) |
 | `h3` | 17px | Sub-section headings |
@@ -352,7 +351,7 @@ Cards may be used, but do not rely on them for every layout.
 The project uses a flat operator-panel kit as its primary design system. All components use `1px solid var(--border)`, `border-radius: 2px`, no shadow, no traffic lights, no window chrome gradients.
 
 - **OperatorPanel** -- flat operator panel with a `.label-meta` header row (`sectionNumber / LABEL` left, `titleExt` right); opt-in `statusLine` prop; replaces former macOS window mockup
-- **SectionHeader** -- shared component; numbered label row + heading (`h2`, or `h1` with `level={1}` on page headers) + `border-bottom: 1px solid var(--rule)`; applied to every home section and primary page header
+- **SectionHeader** -- shared component; numbered label row + heading (`h2`, or `h1` with `level={1}` on page headers) + `border-bottom: 1px solid var(--rule)`; applied to every home section except the intro, and to every primary page header
 - **BootBlock** -- status output lines prefixed with `OK ·` / `INFO ·` / `WARN ·` in `--muted-foreground`; no color coding; keep to 4–6 lines
 - **Cmd** -- `$ command` prompt line in `--font-mono`; prompt `$` at full `--emphasis` weight 500, command at 0.92 opacity, 15px; click or Enter copies; introduces content sections
 - **OutputBlock** -- indented output wrapper with fade-in stagger; `1px solid var(--rule)` left border
@@ -367,43 +366,23 @@ These components are the project's equivalent of cards and panels. Keep them con
 
 ## Hero / Intro
 
-This section should immediately explain who the site belongs to, using the terminal boot/whois pattern.
+This section says who the site belongs to and how to reach the author. It is plain text and short, so the post list starts on the first screen.
 
-### Hero structure
+### Structure
 
-1. **Identity** -- name, role line, short intro, and CTAs.
-2. **Profile panel**. Show company, location, handle and availability once, in an InfoTable.
-3. **Operator panels**. Give the latest article half the desktop strip. Show the activity and release samples beside it. Keep build data on the changelog page.
+1. **Name**: a visible `h1` at a normal heading size.
+2. **Role**: the `hero.role` string.
+3. **One sentence** about the work.
+4. **One line** with the location and the availability.
+5. **Contacts**: email, GitHub, LinkedIn and Telegram, once each.
 
-### Must include
-
-- name: **Nikita Pochaev** -- must have visual prominence, not just buried in a data table row
-- handle: **@po4yka**
-- role statement: AI Engineer & Senior Android Developer -- Android, iOS, Kotlin Multiplatform, MobileOps
-- status or availability line
-- **A visible heading** (name + role) must exist beyond sr-only -- can be styled within terminal chrome but must have clear visual weight
-- **Above-fold CTAs or navigation** -- either inline action links (terminal-styled is fine) or a clear path to the Links section
-
-### Hero rules
+### Rules
 
 - Keep it precise
 - Avoid generic marketing copy
-- Use one strong compositional idea
-- The hero should feel instantly credible
-
-## About / Profile
-
-This section should be compact and readable.
-
-Focus on:
-
-- who Nikita is as an engineer
-- mobile engineering focus
-- Android / iOS / KMP / MobileOps
-- engineering taste
-- release, build, tooling, and product craft mindset
-
-Avoid long autobiography text.
+- Do not repeat the experience section
+- Do not add a panel, a chart or a decorative layer
+- The home page order is: intro, posts, projects, experience
 
 ## Selected Apps / Projects
 
